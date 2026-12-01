@@ -27,7 +27,8 @@ pnpm dev
 
 Pregunta cómo lo quiere (Enter acepta lo recomendado): el menú a un lado o arriba; vidrio, sin vidrio o minimalista; claro
 y oscuro o solo claro; los colores de Stackcraft, los de MUI o uno propio; formik o react-hook-form; los textos de Calcita o
-i18next; las pantallas de entrar, «¿Olvidó su contraseña?» y Mi perfil; y si se puede instalar como app (PWA). Con `--yes`
+i18next; las pantallas de entrar, «¿Olvidó su contraseña?» y Mi perfil; si se puede instalar como app (PWA); y la guía de
+Calcita para Claude Code, en español o en inglés (ver «Con agentes de IA»). Con `--yes`
 no pregunta, y cada respuesta también va como opción (`--forms=react-hook-form`, `--menu-position=top`…;
 `calcita --help` las dice todas).
 
@@ -67,6 +68,33 @@ que los idiomas tengan las mismas llaves). Sirve también en un proyecto que no 
 textos puede reexportar otro con ruta relativa o con `@/` (aquí apunta a la carpeta del código, como en Vite; pide Node 22.15
 o más). Nunca da un verde falso: sin la carpeta, sin ningún archivo de textos o con uno
 que no se pudo leer, sale con problema y no compara llaves.
+
+## Con agentes de IA
+
+Calcita viaja con una guía para que un agente (Claude Code, Codex, Cursor u otro) arme pantallas con sus piezas y sus reglas,
+en español y en inglés, dentro del paquete (`node_modules/@stackcraftmx/calcita/dist/agents/`):
+
+- `llms.txt`: el índice, qué leer y dónde;
+- `es/guia.md` y `en/guide.md`: cómo se arma una app con Calcita, las reglas de la casa, lo que cambia entre MUI 7 y MUI 9,
+  ejemplos cortos y cómo revisar antes de decir «listo»;
+- `es/piezas/<puerta>.md` y `en/pieces/<entry>.md`: el catálogo de cada puerta, sacado del código al armar el paquete. De
+  cada pieza da qué hace, sus props, su nombre en el tema, sus textos, su archivo de tipos y su demo, y de cada puerta, qué
+  hay que instalar para usarla.
+
+Como sale del paquete instalado, siempre es la de su versión. Para Claude Code, `calcita new` pone en el proyecto una guía
+corta que apunta ahí (`.claude/skills/calcita/SKILL.md`; pregunta en qué idioma, o `--agent-guide=en|no`). En un proyecto
+que ya existe, también uno de Laravel, se pone en la raíz con:
+
+```bash
+pnpm exec calcita make:agent-guide        # en español
+pnpm exec calcita make:agent-guide en     # en inglés
+```
+
+Al subir de versión, si esa guía corta cambió, el comando lo dice: se borra y se vuelve a correr. Otro agente se apunta a
+`dist/agents/llms.txt` desde sus propias instrucciones.
+
+La prueba de que sirve está en `evals/agents/`: un agente arma encargos desde cero en un proyecto nuevo, con la guía y sin
+ella, y las pruebas de navegador revisan cada resultado.
 
 ## Arrancar en un proyecto que ya existe
 
@@ -1697,6 +1725,10 @@ pnpm run build   # dist/ con un archivo por módulo y sus tipos en dist/types
 pnpm run check   # pruebas, build, cada componente pintado con el tema por omisión de MUI, el CLI, un proyecto en TypeScript y los ejemplos
 pnpm run examples  # construye el paquete y abre los ejemplos sin backend en http://localhost:5173
 ```
+
+`pnpm run build` también arma la guía para agentes (`dist/agents/`, ver «Con agentes de IA»). Su catálogo en inglés sale de
+`agents/en/translations.json`: si cambia la primera oración del comentario de arriba de un archivo, o se agrega una pieza,
+el build se detiene y dice qué oración falta traducir (y cuáles sobran).
 
 Los ejemplos ([examples/](examples/README.md)) usan el paquete ya construido, como un proyecto nuevo: tabla de servidor,
 formulario, avisos, descargas y Excel, y métricas, con datos inventados en memoria. No viajan a npm.
