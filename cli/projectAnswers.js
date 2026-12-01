@@ -32,6 +32,10 @@ export const QUESTIONS = Object.freeze([
     {key: 'texts', text: 'Textos de la app', options: [['calcita', 'Los de Calcita (archivos JS por módulo)'], ['i18next', 'Con i18next']]},
     {key: 'auth', text: 'Pantallas de entrar, «¿Olvidó su contraseña?» y Mi perfil, con un servidor de mentira', options: [['yes', 'Sí'], ['no', 'No']]},
     {key: 'pwa', text: 'Que se pueda instalar como app (PWA, sin modo sin conexión)', options: [['yes', 'Sí'], ['no', 'No']]},
+    {
+        key: 'agentGuide', text: 'La guía de Calcita para Claude Code (.claude/skills/calcita): cómo usar Calcita en este proyecto',
+        options: [['es', 'Sí, en español'], ['en', 'Sí, en inglés'], ['no', 'No']],
+    },
 ]);
 
 /**

@@ -15,3 +15,5 @@ graphify-out
 /tunnel/
 # la construcción del paquete se arma aquí y se cambia a dist/ de golpe (scripts/swapBuild.js)
 .dist-next
+# lo que deja cada corrida de la prueba con agentes (evals/agents/runEval.mjs): se ve en local, no se sube
+/evals/agents/results/

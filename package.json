@@ -1,6 +1,6 @@
 {
     "name": "@stackcraftmx/calcita",
-    "version": "0.73.0",
+    "version": "0.74.0",
     "description": "Componentes y utilidades de React con MUI para arrancar proyectos rápido: tabla de servidor, diálogos, avisos, descargas, formularios, formatos y reportes en Excel.",
     "license": "FSL-1.1-MIT",
     "author": "calcifux",
@@ -45,7 +45,8 @@
     "files": [
         "dist",
         "cli",
-        "!cli/**/*.test.js"
+        "!cli/**/*.test.js",
+        "CHANGELOG.md"
     ],
     "bin": {
         "calcita": "./cli/calcita.js"
@@ -147,7 +148,8 @@
     },
     "scripts": {
         "prepublishOnly": "pnpm run check",
-        "build": "vite build --outDir .dist-next && node scripts/swapBuild.js && pnpm run types",
+        "build": "vite build --outDir .dist-next && node scripts/swapBuild.js && pnpm run types && pnpm run agents",
+        "agents": "node scripts/agentGuide/buildAgentGuide.mjs",
         "types": "tsc -p tsconfig.types.json && tsc-alias -p tsconfig.types.json && node scripts/stripStyleImportsFromTypes.js",
         "test": "node --import ./testing/registerAliasHooks.js --test \"src/**/*.test.js\" \"cli/**/*.test.js\"",
         "check": "pnpm test && pnpm run build && node testing/smokeRender.js && node testing/cliProjects.js && tsc -p testing/typescriptConsumer/tsconfig.json && pnpm --filter @stackcraftmx/calcita-examples run check",
@@ -342,6 +344,7 @@
         "leaflet": "1.9.4",
         "next": "16.4.2",
         "nuqs": "2.10.1",
+        "playwright-core": "1.64.1",
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-filepond": "7.1.3",

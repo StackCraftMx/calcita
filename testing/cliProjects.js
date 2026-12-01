@@ -2,7 +2,9 @@
 // i18next + menú arriba + MUI + solo claro + minimalista, sin entrar ni PWA), corre los make:* en el segundo y revisa que:
 //   - cada .js y .jsx se pueda compilar (esbuild de Vite);
 //   - cada import con @/ lleve a un archivo que existe;
-//   - cada pieza que se importa de @stackcraftmx/calcita exista en el dist/ del paquete (lo que de verdad se publica).
+//   - cada pieza que se importa de @stackcraftmx/calcita exista en el dist/ del paquete (lo que de verdad se publica);
+//   - la guía para Claude Code: en el recomendado, en español; en el otro, que nace sin ella, la pone make:agent-guide en
+//     inglés; y las dos apuntan a una guía que existe en dist/agents.
 // No instala ni construye los proyectos (eso pide internet): la prueba completa, con pnpm install, build y Chrome, se
 // hace a mano antes de publicar. Se corre después de construir el paquete:
 //   node testing/cliProjects.js
@@ -80,7 +82,7 @@ try {
     runCli(workFolder, ['new', 'recommended-app']);
     runCli(workFolder, [
         'new', 'other-app', '--forms=react-hook-form', '--texts=i18next', '--menu-position=top', '--colors=mui', '--color-modes=lightOnly',
-        '--style=minimal', '--auth=no', '--pwa=no',
+        '--style=minimal', '--auth=no', '--pwa=no', '--agent-guide=no',
     ]);
     const otherApp = join(workFolder, 'other-app');
     runCli(otherApp, ['make:module', 'purchase-orders', '--label-es', 'Órdenes de compra', '--label-en', 'Purchase orders']);
@@ -88,6 +90,8 @@ try {
     runCli(otherApp, ['make:form', 'purchase-orders', 'SupplierForm']);
     runCli(otherApp, ['make:component', 'StatusBadge']);
     runCli(otherApp, ['make:component', 'OrderTotals', '--module', 'purchase-orders']);
+    // un proyecto que nació sin la guía para agentes se la pone después, en inglés
+    runCli(otherApp, ['make:agent-guide', 'en']);
 
     for (const project of ['recommended-app', 'other-app']) {
         const problems = await problemsOf(join(workFolder, project));
@@ -106,7 +110,17 @@ try {
         ['recommended-app/.gitignore', true], ['other-app/src/modules/purchaseOrders/components/OrderTotals.jsx', true],
         ['recommended-app/src/core/accountConnector.js', true], ['other-app/src/core/accountConnector.js', false],
         ['recommended-app/src/modules/auth/ResetPasswordPage.jsx', true],
+        ['recommended-app/.claude/skills/calcita/SKILL.md', true], ['other-app/.claude/skills/calcita/SKILL.md', true],
     ];
+    // la guía de cada uno en su idioma, apuntando a la del paquete instalado (que exista de verdad en dist/agents)
+    const guideLanguages = [['recommended-app', 'es/guia.md'], ['other-app', 'en/guide.md']];
+    for (const [project, guideFile] of guideLanguages) {
+        const skill = await readFile(join(workFolder, project, '.claude/skills/calcita/SKILL.md'), 'utf8');
+        if (!skill.includes(`dist/agents/${guideFile}`) || !existsSync(join(ROOT, 'dist', 'agents', guideFile))) {
+            failures += 1;
+            console.log(`FALLA  ${project}: su guía para agentes no apunta a dist/agents/${guideFile} o esa guía no existe`);
+        }
+    }
     for (const [path, shouldExist] of checks) {
         if (existsSync(join(workFolder, path)) !== shouldExist) {
             failures += 1;
