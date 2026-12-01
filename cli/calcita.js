@@ -15,6 +15,7 @@ import {parseArgs} from 'node:util';
 
 import {askQuestions} from './askQuestions.js';
 import {checkTexts} from './checkTexts.js';
+import {AGENT_GUIDE_LANGUAGES, AGENT_GUIDE_PATH, makeAgentGuide} from './makeAgentGuide.js';
 import {makeComponent} from './makeComponent.js';
 import {makeForm} from './makeForm.js';
 import {makeModule} from './makeModule.js';
@@ -34,6 +35,8 @@ const HELP = `Calcita: proyectos y esqueletos con la forma de los ejemplos.
   calcita make:form <módulo> <Formulario>    un formulario con sus reglas y sus textos
   calcita make:component <Componente>        un componente en src/core (lo usan varios módulos)
        --module <módulo>                     … o solo de un módulo
+  calcita make:agent-guide [es|en]           la guía de Calcita para Claude Code en .claude/skills/calcita (el proyecto
+                                             nuevo ya la trae; esto es para uno que ya existe, también uno de Laravel)
   calcita check:texts                        revisa que cada t('llave') exista en todos los idiomas, y que los idiomas tengan
                                              las mismas llaves (lo que si no se descubre en la pantalla)
        --source <carpeta>                    … con el código en otra carpeta (por omisión src; en Laravel, resources/js)
@@ -130,6 +133,16 @@ async function runMakeComponent(componentName) {
     stdout.write('\nListo.\n');
 }
 
+async function runMakeAgentGuide(language = AGENT_GUIDE_LANGUAGES[0]) {
+    const {written, isUpToDate} = await makeAgentGuide({projectRoot: cwd(), language});
+    if (isUpToDate) {
+        stdout.write(`${AGENT_GUIDE_PATH} ya es el de esta versión: no se tocó.\n`);
+        return;
+    }
+    printWritten(written);
+    stdout.write('\nListo: Claude Code la lee sola en este proyecto. Apunta a la guía que viaja en node_modules/@stackcraftmx/calcita/dist/agents/.\n');
+}
+
 async function runCheckTexts() {
     const {problems, checkedKeys, textFiles, languages, sourceFolder} = await checkTexts({projectRoot: cwd(), sourceFolder: options.source});
     stdout.write(`Revisé ${checkedKeys} llaves escritas en el código de ${sourceFolder}/ contra ${textFiles.length} archivos de textos (${languages.join(', ') || 'sin idiomas'}).\n`);
@@ -148,6 +161,7 @@ const COMMANDS = Object.freeze({
     'make:page': runMakePage,
     'make:form': runMakeForm,
     'make:component': runMakeComponent,
+    'make:agent-guide': runMakeAgentGuide,
     'check:texts': runCheckTexts,
 });
 

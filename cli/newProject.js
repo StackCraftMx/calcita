@@ -1,6 +1,7 @@
 // calcita new <carpeta>: un proyecto nuevo de Vite + React + MUI con Calcita, armado con lo que se contestó (projectAnswers.js):
 // el marco con su menú, el tema, los textos en español e inglés, las rutas que se descubren solas, el servidor de
-// mentira, las pantallas de entrar (si se pidieron) y un módulo de ejemplo (contacts) hecho con «make:module».
+// mentira, las pantallas de entrar (si se pidieron), un módulo de ejemplo (contacts) hecho con «make:module» y la guía de
+// Calcita para Claude Code (make:agent-guide), si se pidió.
 //
 // Nunca escribe en una carpeta con archivos: si ya existe y no está vacía, se detiene sin tocar nada.
 //
@@ -9,6 +10,7 @@ import {mkdir, readdir} from 'node:fs/promises';
 import {basename, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
+import {makeAgentGuide} from './makeAgentGuide.js';
 import {makeModule} from './makeModule.js';
 import {isValidName, namesOf} from './names.js';
 import {calcitaPackageJson} from './packageVersions.js';
@@ -99,5 +101,9 @@ export async function newProject({folder, answers}) {
 
     const sample = await makeModule({projectRoot, moduleName: SAMPLE_MODULE.name, labels: SAMPLE_MODULE.labels});
     written.push(...sample.written);
+    // la guía para Claude Code, en el idioma que se eligió (con «no», el proyecto sale sin ella)
+    if (answers.agentGuide !== 'no') {
+        written.push(...(await makeAgentGuide({projectRoot, language: answers.agentGuide})).written);
+    }
     return {projectRoot, written};
 }
