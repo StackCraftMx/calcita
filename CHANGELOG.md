@@ -4,6 +4,36 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.74.0] - 2026-11-30
+
+### Agregado
+
+- **Guía para agentes de IA dentro del paquete** (`dist/agents/`), en español y en inglés, para que un agente (Claude Code,
+  Codex, Cursor u otro) arme pantallas con las piezas y las reglas de Calcita:
+  - `llms.txt`, el índice;
+  - `es/guia.md` y `en/guide.md`, con las reglas de la casa, lo que cambia entre MUI 7 y MUI 9, ejemplos cortos y cómo
+    revisar;
+  - el catálogo de cada puerta, sacado del código en cada build. Por pieza da qué hace, sus props, su nombre en el tema,
+    sus textos, su archivo de tipos y su demo (con la etiqueta de la versión); por puerta, qué hay que instalar.
+  El inglés del catálogo vive en `agents/en/translations.json`: si una oración del código cambia, el build se detiene y
+  dice cuál falta.
+- **La guía para Claude Code en el proyecto** (`.claude/skills/calcita/SKILL.md`), que apunta a la del paquete instalado.
+  - `calcita new` la pone y pregunta el idioma (`--agent-guide=es|en|no`).
+  - `calcita make:agent-guide [es|en]` la pone en un proyecto que ya existe, también uno de Laravel. Nunca pisa una que
+    ya esté distinta: dice que se borre y se vuelva a correr.
+- **La prueba con agentes** (`evals/agents/`): el mismo encargo en un proyecto nuevo, con la guía y sin ella, hecho por
+  Claude Code y revisado con build, lint, textos, pruebas, reglas de la casa y Chrome. Trae tres encargos: lista del
+  servidor, cancelar con confirmación y alta con error del servidor. Con la lista de pedidos (una corrida de cada lado,
+  con Sonnet), con guía pasó 14 de 14 y sin guía 12 de 14: sin guía manejó el dinero con decimales en lugar de centavos
+  y dejó tamaños sueltos.
+- **`CHANGELOG.md` viaja en el paquete**, para que un agente (o una persona) vea qué cambió al subir de versión.
+
+### Arreglado
+
+- La guía dice lo que un proyecto de `calcita new` no trae para la tabla de servidor: sus librerías, el `<NuqsAdapter>` y
+  `nuqs` en `test.server.deps.inline` para las pruebas de pantalla. Sin lo último, la prueba truena con «useNavigate() may
+  be used only in the context of a <Router> component»; los dos agentes de la prueba se tropezaron ahí.
+
 ## [0.73.0] - 2026-11-22
 
 ### Agregado
