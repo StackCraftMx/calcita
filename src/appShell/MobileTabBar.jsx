@@ -49,7 +49,7 @@ import SubmenuActionsMenu, {SUBMENU_PLACEMENT} from '@/appShell/SubmenuActionsMe
 import TabBarEditor from '@/appShell/TabBarEditor.jsx';
 import {usePinnedMobileTabs} from '@/appShell/usePinnedMobileTabs.js';
 import {useTabBarMinimized} from '@/appShell/useTabBarMinimized.js';
-import {PINNABLE_TAB_LIMIT, menuBadgeOf, menuItemKeyOf, mobileTabsOf} from '@/navigation/appMenu.js';
+import {PINNABLE_TAB_LIMIT, menuBadgeOf, menuItemContains, menuItemKeyOf, mobileTabsOf} from '@/navigation/appMenu.js';
 import {textSizeOf} from '@/theme/appleTracking.js';
 import {minimalFloatingStylesOf} from '@/theme/components/minimalComponents.js';
 import {GLASS_SURFACE, accentTextStylesOf, isGlassTheme, surfaceStylesOf} from '@/theme/glassSurface.js';
@@ -338,7 +338,8 @@ function MobileTabBarContent(props) {
         return `translateX(${accountBox.distanceToEdge}px) scale(${MINIMIZED_PIXELS[orientation] / accountHeight})`;
     };
     const closeSubmenu = () => setSubmenu({anchorElement: null, menuItem: null});
-    const isInside = (menuItem) => menuItem === activeItem || (menuItem.children ?? []).includes(activeItem);
+    // la pantalla abierta es esa pestaña o está en su submenú, en cualquier nivel
+    const isInside = (menuItem) => menuItem === activeItem || menuItemContains(menuItem, activeItem);
     const moreHasActive = more.some(isInside);
     // la cápsula chica enseña dónde está la persona: su pestaña, «Más» si está en algo de ahí, o la primera
     const activeTab = tabs.find(isInside);

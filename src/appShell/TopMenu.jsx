@@ -1,5 +1,5 @@
 // El menú dentro de la barra (menuPosition="top"), para apps de pocos módulos: cada entrada es un botón; la que tiene
-// submenú abre una lista debajo. Las secciones no se pintan aquí (en una fila no hay dónde); en el teléfono el menú es
+// submenú abre el mismo menú flotante que el menú lateral encogido (SubmenuActionsMenu), con sus submenús de adentro. Las secciones no se pintan aquí (en una fila no hay dónde); en el teléfono el menú es
 // el mismo cajón del estilo lateral, con sus secciones.
 //
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaTopMenu con defaultProps y
@@ -11,13 +11,11 @@ import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {useToolkitNavigation} from '@/toolkit/toolkitContext.js';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import {menuItemLabelOf, menuLinkPropsOf} from '@/appShell/menuItemText.js';
+import SubmenuActionsMenu, {SUBMENU_PLACEMENT} from '@/appShell/SubmenuActionsMenu.jsx';
+import {menuItemContains} from '@/navigation/appMenu.js';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
@@ -39,7 +37,8 @@ function TopMenuEntry({menuItem, activeItem}) {
     const {Link: RouterLink} = useToolkitNavigation();
     const [anchorElement, setAnchorElement] = useState(null);
     const hasChildren = Array.isArray(menuItem.children) && menuItem.children.length > 0;
-    const isActive = menuItem === activeItem || (hasChildren && menuItem.children.includes(activeItem));
+    // la pantalla abierta es esta entrada o está en su submenú, en cualquier nivel
+    const isActive = menuItem === activeItem || menuItemContains(menuItem, activeItem);
     const Icon = menuItem.Icon;
     const buttonSx = {
         color: 'inherit', borderRadius: 1, px: 1.5, whiteSpace: 'nowrap', fontWeight: isActive ? 600 : 500,
@@ -60,17 +59,8 @@ function TopMenuEntry({menuItem, activeItem}) {
                     startIcon={Icon ? <Icon fontSize="small" /> : undefined} endIcon={<ExpandMoreIcon fontSize="small" />} ownSx={buttonSx}>
                 {menuItemLabelOf(menuItem, t)}
             </TopMenuLink>
-            <Menu anchorEl={anchorElement} open={Boolean(anchorElement)} onClose={() => setAnchorElement(null)} slotProps={{paper: {sx: {minWidth: 220, mt: 0.5}}}}>
-                {menuItem.children.map((child) => {
-                    const ChildIcon = child.Icon;
-                    return (
-                        <MenuItem key={child.to ?? child.href} {...menuLinkPropsOf(child, RouterLink)} selected={child === activeItem} onClick={() => setAnchorElement(null)}>
-                            {ChildIcon && <ListItemIcon><ChildIcon fontSize="small" /></ListItemIcon>}
-                            <ListItemText primary={menuItemLabelOf(child, t)} />
-                        </MenuItem>
-                    );
-                })}
-            </Menu>
+            <SubmenuActionsMenu anchorElement={anchorElement} onClose={() => setAnchorElement(null)} menuItem={menuItem} activeItem={activeItem}
+                                placement={SUBMENU_PLACEMENT.below} />
         </>
     );
 }

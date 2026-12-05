@@ -4,6 +4,7 @@
 // access es la regla de quién lo ve; la misma protege sus rutas (withAccess en app/appRouter.jsx).
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import FormatListNumberedOutlinedIcon from '@mui/icons-material/FormatListNumberedOutlined';
+import GroupAddOutlinedIcon from '@mui/icons-material/GroupAddOutlined';
 import PlaylistAddOutlinedIcon from '@mui/icons-material/PlaylistAddOutlined';
 import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
@@ -30,8 +31,16 @@ export function buildMenuItem() {
         // un submenú: en el menú lateral se abre en su lugar; en las tarjetas del inicio la entrada lleva a la primera. Cada
         // hija con su ícono, como las barras laterales de Apple: se recorren con la vista sin leer
         children: [
-            {to: CUSTOMERS_PATHS.formik, labelKey: 'customers:nav.formik', Icon: PersonAddAltOutlinedIcon},
-            {to: CUSTOMERS_PATHS.hookForm, labelKey: 'customers:nav.hookForm', Icon: PersonAddAlt1OutlinedIcon},
+            // un submenú dentro del submenú: las dos altas juntas. En el menú lateral se abre con un escalón más; encogido,
+            // en el teléfono y en el menú de arriba, dentro del mismo menú flotante, con «‹ Regresar»
+            {
+                labelKey: 'customers:nav.newCustomer',
+                Icon: GroupAddOutlinedIcon,
+                children: [
+                    {to: CUSTOMERS_PATHS.formik, labelKey: 'customers:nav.formik', Icon: PersonAddAltOutlinedIcon},
+                    {to: CUSTOMERS_PATHS.hookForm, labelKey: 'customers:nav.hookForm', Icon: PersonAddAlt1OutlinedIcon},
+                ],
+            },
             {to: CUSTOMERS_PATHS.creditRequest, labelKey: 'customers:nav.creditRequest', Icon: FormatListNumberedOutlinedIcon},
             {to: CUSTOMERS_PATHS.terms, labelKey: 'customers:nav.terms', Icon: PlaylistAddOutlinedIcon},
         ],

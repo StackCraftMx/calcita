@@ -26,6 +26,9 @@
 // buildMenuItem puede regresar null (una pantalla apagada por configuración): no sale. Un submenú se filtra igual que las
 // entradas, y si se queda sin hijas (y no lleva a ninguna pantalla propia) no sale.
 //
+// Una hija puede tener su propio submenú, en cualquier nivel («Ajustes › Facturación › Datos fiscales»). Todo
+// lo de aquí recorre el árbol completo: los permisos, la pantalla abierta, las migas y los numeritos.
+//
 // El proyecto le pasa los módulos con el glob de Vite (o una lista, en otro empaquetador):
 //   const menuModules = import.meta.glob('@/modules/*/menu.js', {eager: true});
 //   const menuItems = composeMenu(menuModules, {canAccess, context: {session}});
@@ -79,8 +82,14 @@ function iconComponentOf(icon) {
     return MenuIcon;
 }
 
+/** Las hijas de una entrada; ninguna si no tiene submenú. */
+function childrenOf(menuItem) {
+    return Array.isArray(menuItem.children) ? menuItem.children : [];
+}
+
 /**
- * La entrada con solo las hijas que la sesión puede ver (una entrada sin submenú se queda igual).
+ * La entrada con solo las hijas que la sesión puede ver, en todos los niveles (una entrada sin submenú se queda igual).
+ * Un submenú de adentro que se queda sin hijas (y no lleva a ninguna pantalla propia) tampoco sale, como los de arriba.
  *
  * @param {object} menuItem
  * @param {(access: object|undefined) => boolean} canAccess
@@ -90,28 +99,69 @@ function withAllowedChildren(menuItem, canAccess) {
     if (!Array.isArray(menuItem.children)) {
         return menuItem;
     }
-    return {...menuItem, children: menuItem.children.filter((child) => Boolean(child) && canAccess(child.access))};
+    const children = menuItem.children
+        .filter((child) => Boolean(child) && canAccess(child.access))
+        .map((child) => withAllowedChildren(child, canAccess))
+        .filter((child) => !Array.isArray(child.children) || child.children.length > 0 || Boolean(child.to) || Boolean(child.href));
+    return {...menuItem, children};
 }
 
 /**
- * Las entradas que llevan a una pantalla, con las de los submenús (las de arriba primero).
+ * Todas las entradas del árbol, cada una seguida de las de su submenú (las de arriba primero).
+ *
+ * @param {object[]} menuItems
+ * @returns {object[]}
+ */
+function allMenuItemsOf(menuItems) {
+    return menuItems.flatMap((menuItem) => [menuItem, ...allMenuItemsOf(childrenOf(menuItem))]);
+}
+
+/**
+ * Las entradas que llevan a una pantalla, con las de los submenús en todos los niveles (las de arriba primero).
  *
  * @param {object[]} menuItems lo que regresa composeMenu
  * @returns {object[]}
  */
 export function screenMenuItemsOf(menuItems) {
-    return menuItems.flatMap((menuItem) => [menuItem, ...(menuItem.children ?? [])]).filter((menuItem) => Boolean(menuItem.to));
+    return allMenuItemsOf(menuItems).filter((menuItem) => Boolean(menuItem.to));
 }
 
 /**
- * ¿Está la entrada dentro de un submenú?
+ * ¿Está target dentro del submenú de menuItem, en cualquier nivel? «Ajustes» contiene a «Datos fiscales» aunque
+ * esté dentro de «Facturación». Una entrada no se contiene a sí misma.
  *
- * @param {object[]} menuItems
+ * Lo usan las piezas del menú para marcar el grupo de la pantalla abierta y abrirlo.
+ *
  * @param {object} menuItem
+ * @param {object|null} target
  * @returns {boolean}
  */
-function isChildMenuItem(menuItems, menuItem) {
-    return menuItems.some((candidate) => candidate.children?.includes(menuItem));
+export function menuItemContains(menuItem, target) {
+    if (!target) {
+        return false;
+    }
+    return childrenOf(menuItem).some((child) => child === target || menuItemContains(child, target));
+}
+
+/**
+ * Los submenús que contienen a una entrada, del de arriba al que la tiene directo: [«Ajustes», «Facturación»]
+ * para «Datos fiscales». Vacío si la entrada está arriba o no está en el menú.
+ *
+ * @param {object[]} menuItems
+ * @param {object|null} menuItem
+ * @returns {object[]}
+ */
+function menuAncestorsOf(menuItems, menuItem) {
+    const ancestors = [];
+    // se baja por el árbol: en cada nivel, la entrada que la contiene
+    let level = menuItems;
+    let holder = level.find((candidate) => menuItemContains(candidate, menuItem));
+    while (holder) {
+        ancestors.push(holder);
+        level = childrenOf(holder);
+        holder = level.find((candidate) => menuItemContains(candidate, menuItem));
+    }
+    return ancestors;
 }
 
 /**
@@ -155,25 +205,27 @@ function menuItemOfPath(menuItems, pathname) {
         if (lengthDifference !== 0) {
             return lengthDifference;
         }
-        // con el mismo camino (un submenú cuya primera hija lleva a donde mismo que él), gana la hija: es la pantalla
-        return Number(isChildMenuItem(menuItems, second)) - Number(isChildMenuItem(menuItems, first));
+        // con el mismo camino (un submenú cuya primera hija lleva a donde mismo que él), gana la de más adentro: es la pantalla
+        return menuAncestorsOf(menuItems, second).length - menuAncestorsOf(menuItems, first).length;
     });
     return matchingItems[0] ?? null;
 }
 
 /**
- * El submenú que contiene a una entrada (para abrirlo y para las migas); null si la entrada está arriba.
+ * El submenú que tiene directo a una entrada, en cualquier nivel (para abrirlo y para las migas); null si la entrada
+ * está arriba. De «Datos fiscales» es «Facturación», no «Ajustes».
  *
  * @param {object[]} menuItems lo que regresa composeMenu
  * @param {object|null} menuItem
  * @returns {object|null}
  */
 export function parentMenuItemOf(menuItems, menuItem) {
-    return menuItems.find((candidate) => candidate.children?.includes(menuItem)) ?? null;
+    return menuAncestorsOf(menuItems, menuItem).at(-1) ?? null;
 }
 
 /**
- * Las migas de la pantalla abierta, sacadas del menú: el inicio, el submenú (si lo hay) y la entrada activa.
+ * Las migas de la pantalla abierta, sacadas del menú: el inicio, los submenús que la contienen (todos, del de arriba al
+ * de adentro) y la entrada activa: Inicio › Ajustes › Facturación › Datos fiscales.
  * En el inicio, o en una pantalla que no está en el menú, regresa solo lo que encuentra (una o ninguna).
  *
  * @param {object[]} menuItems lo que regresa composeMenu
@@ -187,14 +239,14 @@ export function menuBreadcrumbsOf(menuItems, pathname, declaredPath = null) {
         return [];
     }
     const homeItem = menuItems.find((menuItem) => menuItem.to === HOME_PATH) ?? null;
-    const parentItem = parentMenuItemOf(menuItems, activeItem);
-    return [homeItem, parentItem, activeItem].filter((menuItem, index, crumbs) => Boolean(menuItem) && crumbs.indexOf(menuItem) === index);
+    const ancestors = menuAncestorsOf(menuItems, activeItem);
+    return [homeItem, ...ancestors, activeItem].filter((menuItem, index, crumbs) => Boolean(menuItem) && crumbs.indexOf(menuItem) === index);
 }
 
 /**
  * El badge de una entrada del menú: el conteo que llegó del servidor por su badgeKey (lo pendiente de esa pantalla), la
- * suma de sus hijas si es un submenú (como las carpetas del iPhone), o el badge fijo de su menu.js («Nuevo»). Un conteo
- * en cero no se enseña: no hay nada pendiente.
+ * suma de todo su submenú si lo tiene, hijas y nietas (como las carpetas del iPhone), o el badge fijo de su menu.js
+ * («Nuevo»). Un conteo en cero no se enseña: no hay nada pendiente.
  *
  *   menuBadgeOf({badgeKey: 'pendingPayment'}, {pendingPayment: 13})   // {content: 13, isCount: true}
  *
@@ -207,9 +259,8 @@ export function menuBadgeOf(menuItem, menuBadges = {}) {
         const count = item.badgeKey ? Number(menuBadges[item.badgeKey] ?? 0) : 0;
         return Number.isFinite(count) && count > 0 ? count : 0;
     };
-    const ownCount = countOf(menuItem);
-    const childrenCount = Array.isArray(menuItem.children) ? menuItem.children.reduce((total, child) => total + countOf(child), 0) : 0;
-    const total = ownCount + childrenCount;
+    // lo de la entrada y lo de todo lo que cuelga de ella
+    const total = allMenuItemsOf([menuItem]).reduce((sum, item) => sum + countOf(item), 0);
     if (total > 0) {
         return {content: total, isCount: true};
     }

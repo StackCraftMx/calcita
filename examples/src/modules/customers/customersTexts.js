@@ -12,6 +12,7 @@ export const customersTexts = {
             },
             nav: {
                 ariaLabel: 'Formularios de ejemplo',
+                newCustomer: 'Alta de cliente',
                 formik: 'Alta con formik',
                 hookForm: 'Alta con react-hook-form',
                 creditRequest: 'Solicitud por pasos',
@@ -184,6 +185,7 @@ export const customersTexts = {
             },
             nav: {
                 ariaLabel: 'Sample forms',
+                newCustomer: 'New customer',
                 formik: 'New customer with formik',
                 hookForm: 'New customer with react-hook-form',
                 creditRequest: 'Step-by-step request',

@@ -484,7 +484,8 @@ export default Object.freeze({
             "resetTabs": "Restore defaults",
             "doneEditing": "Done",
             "scrollDown": "See more of the menu",
-            "scrollUp": "See the top of the menu"
+            "scrollUp": "See the top of the menu",
+            "submenuBack": "Back"
         },
         "account": {
             "open": "Open your account menu",

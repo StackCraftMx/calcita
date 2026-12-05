@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {createAccessChecker} from '@/access/accessRules.js';
-import {activeMenuItemOf, composeMenu, menuBadgeOf, menuBreadcrumbsOf, menuItemsWithIconsOf, mobileTabsOf, parentMenuItemOf} from '@/navigation/appMenu.js';
+import {
+    activeMenuItemOf, composeMenu, menuBadgeOf, menuBreadcrumbsOf, menuItemContains, menuItemsWithIconsOf, mobileTabsOf, parentMenuItemOf, screenMenuItemsOf,
+} from '@/navigation/appMenu.js';
 
 // lo que regresaría import.meta.glob('@/modules/*/menu.js', {eager: true})
 const MENU_MODULES = {
@@ -114,6 +116,74 @@ test('si el submenú y su primera hija llevan al mismo camino, la activa es la h
     assert.equal(activeMenuItemOf(menuItems, '/forms').label, 'Alta');
     assert.equal(activeMenuItemOf(menuItems, '/forms/steps').label, 'Por pasos');
     assert.deepEqual(menuBreadcrumbsOf(menuItems, '/forms').map((crumb) => crumb.label), ['Formularios', 'Alta']);
+});
+
+// un submenú dentro de otro: «Ajustes › Facturación › Datos fiscales». Todo recorre el árbol completo
+const MODULES_WITH_NESTED_SUBMENU = [
+    {order: 1, buildMenuItem: () => ({to: '/', label: 'Inicio'})},
+    {
+        order: 20,
+        buildMenuItem: () => ({
+            label: 'Ajustes',
+            children: [
+                {to: '/settings/profile', label: 'Perfil'},
+                {
+                    label: 'Facturación',
+                    children: [
+                        {to: '/settings/billing/tax', label: 'Datos fiscales', badgeKey: 'taxPending'},
+                        {to: '/settings/billing/cards', label: 'Tarjetas', access: {ability: 'cards.view'}},
+                    ],
+                },
+                {label: 'Vacío', children: [{to: '/settings/secret', label: 'Secreto', access: {ability: 'secret.view'}}]},
+            ],
+        }),
+    },
+];
+
+test('un nieto es pantalla del menú: se marca, se sabe su submenú y las migas llevan todos los niveles', () => {
+    const menuItems = composeMenu(MODULES_WITH_NESTED_SUBMENU, {canAccess: createAccessChecker({abilities: ['cards.view']})});
+    const settings = menuItems[1];
+    const billing = settings.children[1];
+    const activeItem = activeMenuItemOf(menuItems, '/settings/billing/tax/2026');
+
+    assert.equal(activeItem.label, 'Datos fiscales');
+    assert.deepEqual(screenMenuItemsOf(menuItems).map((menuItem) => menuItem.to),
+        ['/', '/settings/profile', '/settings/billing/tax', '/settings/billing/cards']);
+    assert.equal(parentMenuItemOf(menuItems, activeItem), billing);
+    assert.equal(parentMenuItemOf(menuItems, billing), settings);
+    assert.deepEqual(menuBreadcrumbsOf(menuItems, '/settings/billing/tax').map((crumb) => crumb.label),
+        ['Inicio', 'Ajustes', 'Facturación', 'Datos fiscales']);
+    // el grupo de arriba y el de en medio contienen al nieto (así se marcan y se abren los dos); nadie se contiene a sí mismo
+    assert.equal(menuItemContains(settings, activeItem), true);
+    assert.equal(menuItemContains(billing, activeItem), true);
+    assert.equal(menuItemContains(activeItem, activeItem), false);
+    assert.equal(menuItemContains(settings, null), false);
+});
+
+test('un nieto se filtra por permiso, y un submenú de adentro que se queda sin hijas no sale', () => {
+    const menuItems = composeMenu(MODULES_WITH_NESTED_SUBMENU, {canAccess: createAccessChecker({abilities: []})});
+    const settings = menuItems[1];
+
+    assert.deepEqual(settings.children.map((child) => child.label), ['Perfil', 'Facturación']);
+    assert.deepEqual(settings.children[1].children.map((child) => child.label), ['Datos fiscales']);
+});
+
+test('el badge de un submenú suma también lo de sus nietas', () => {
+    const menuItems = composeMenu(MODULES_WITH_NESTED_SUBMENU);
+
+    assert.deepEqual(menuBadgeOf(menuItems[1], {taxPending: 4}), {content: 4, isCount: true});
+    assert.deepEqual(menuBadgeOf(menuItems[1].children[1], {taxPending: 4}), {content: 4, isCount: true});
+});
+
+test('con el mismo camino en tres niveles, la activa es la de más adentro', () => {
+    const menuItems = composeMenu([
+        {buildMenuItem: () => ({to: '/forms', label: 'Formularios', children: [
+            {to: '/forms', label: 'Altas', children: [{to: '/forms', label: 'Alta sencilla'}, {to: '/forms/long', label: 'Alta larga'}]},
+        ]})},
+    ]);
+
+    assert.equal(activeMenuItemOf(menuItems, '/forms').label, 'Alta sencilla');
+    assert.deepEqual(menuBreadcrumbsOf(menuItems, '/forms').map((crumb) => crumb.label), ['Formularios', 'Altas', 'Alta sencilla']);
 });
 
 test('el badge de una entrada: su conteo del servidor, la suma de sus hijas o el badge fijo; un cero no se enseña', () => {
