@@ -484,7 +484,8 @@ export default Object.freeze({
             "resetTabs": "Como venía",
             "doneEditing": "Listo",
             "scrollDown": "Ver más del menú",
-            "scrollUp": "Ver lo de arriba del menú"
+            "scrollUp": "Ver lo de arriba del menú",
+            "submenuBack": "Regresar"
         },
         "account": {
             "open": "Abrir el menú de su cuenta",
