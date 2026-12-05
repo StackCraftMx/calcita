@@ -1,6 +1,7 @@
-// Un renglón del menú lateral: ícono, nombre y (si trae) su numerito; si tiene submenú, se abre y se cierra en su lugar.
-// Con el menú encogido, el submenú sale como un menú flotante a la derecha del ícono (el de acciones de Apple: ícono y
-// nombre, la pantalla abierta marcada) en lugar de abrir todo el menú. Muestra un nivel: las hijas directas.
+// Un renglón del menú lateral: ícono, nombre y (si trae) su numerito; si tiene submenú, se abre y se cierra en su lugar,
+// con un escalón más por cada nivel. Con el menú encogido, el submenú sale como un menú flotante a la derecha del ícono (el
+// de acciones de Apple: ícono y nombre, la pantalla abierta marcada) en lugar de abrir todo el menú; un submenú de adentro
+// se abre dentro de ese mismo menú, con «‹ Regresar» (SubmenuActionsMenu).
 //
 // Reglas que vienen del menú lateral de walk-ot, ya pagadas:
 //   - La estructura es FIJA: al encoger el menú, el nombre y la flecha NO se desmontan, solo se vuelven transparentes. Si
@@ -46,7 +47,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {menuItemLabelOf, menuLinkPropsOf} from '@/appShell/menuItemText.js';
 import SubmenuActionsMenu, {SUBMENU_PLACEMENT} from '@/appShell/SubmenuActionsMenu.jsx';
 import {DRAWER_WIDTH_EXPANDED} from '@/appShell/shellSizes.js';
-import {menuBadgeOf} from '@/navigation/appMenu.js';
+import {menuBadgeOf, menuItemContains} from '@/navigation/appMenu.js';
 import {accentTextStylesOf, glassDropOf, isGlassTheme} from '@/theme/glassSurface.js';
 import {mergeStyles} from '@/theme/mergeComponents.js';
 import {textSizeOf} from '@/theme/appleTracking.js';
@@ -121,7 +122,8 @@ function SideMenuEntryContent(props) {
     const isGlass = isGlassTheme(theme);
     const isRailButton = isGlass && collapsed;
     const hasChildren = Array.isArray(menuItem.children) && menuItem.children.length > 0;
-    const containsActive = hasChildren && menuItem.children.includes(activeItem);
+    // la pantalla abierta está en su submenú, en cualquier nivel: se marca y se abre (y su hija que la tiene, también)
+    const containsActive = hasChildren && menuItemContains(menuItem, activeItem);
     const isActive = menuItem === activeItem || containsActive;
     // abierto si la persona lo abrió, o solo si ahí está la pantalla abierta
     const [openedByPerson, setOpenedByPerson] = useState(null);
