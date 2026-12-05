@@ -4,6 +4,35 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.75.0] - 2026-12-05
+
+### Agregado
+
+- **Submenús dentro de submenús en los menús flotantes.** En el menú lateral encogido, en la barra de pestañas del
+  teléfono y en el menú de arriba (`menuPosition="top"`), una hija con su propio submenú se abre dentro del mismo menú,
+  con «‹ Regresar» arriba, como los de `ActionsMenu`. Con el teclado, → entra y ← regresa. Antes salía como una liga
+  rota y sus hijas no se alcanzaban.
+- Texto nuevo `layout:drawer.submenuBack` («Regresar» / «Back»).
+
+### Cambiado
+
+- El submenú del menú de arriba es ahora el mismo menú flotante del menú lateral encogido: se abre en el mismo lugar y
+  también enseña el badge fijo de una hija (`badge: 'Nuevo'`), como el menú lateral.
+
+### Arreglado
+
+- **Una pantalla en un submenú dentro de otro («Ajustes › Facturación › Datos fiscales») no se marcaba.**
+  `screenMenuItemsOf`, `parentMenuItemOf` y la entrada activa miraban solo a las hijas. Por eso `activeMenuItemOf`
+  devolvía null: el menú no marcaba nada, no abría el grupo y no pintaba migas. Ahora recorren el árbol completo:
+  - el menú lateral, el de arriba y la barra del teléfono marcan el grupo de la pantalla abierta, y el lateral abre todos
+    los niveles hasta ella;
+  - `parentMenuItemOf` devuelve el submenú que la tiene directo, en cualquier nivel;
+  - las migas llevan todos los niveles: Inicio › Ajustes › Facturación › Datos fiscales;
+  - con el mismo camino en varios niveles, gana la entrada de más adentro.
+- **`composeMenu` filtraba por permiso solo a las hijas:** una nieta con su `access` le salía a todos. Ahora filtra en
+  todos los niveles, y un submenú de adentro que se queda sin hijas (y sin pantalla propia) no sale, como los de arriba.
+- **El numerito de un submenú (`menuBadgeOf`) sumaba solo a sus hijas:** ahora suma también a las nietas.
+
 ## [0.74.0] - 2026-11-30
 
 ### Agregado
