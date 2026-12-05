@@ -745,6 +745,11 @@ desde el tema, para todo el proyecto: `components.CalcitaAppLayout.defaultProps.
 El menú no se escribe en una lista central: cada módulo trae su `menu.js` y `composeMenu` los junta, los ordena y deja
 solo los que la sesión puede ver (también dentro de los submenús).
 
+Una hija puede tener su propio submenú, en cualquier nivel («Ajustes › Facturación › Datos fiscales»). Si la pantalla
+abierta es una nieta, el menú la marca, abre los dos grupos y las migas llevan todos los niveles. En el menú lateral se
+abre con un escalón más. Encogido, en el teléfono y en el menú de arriba, se abre dentro del mismo menú flotante, con
+«‹ Regresar» arriba.
+
 ```js
 // modules/orders/menu.js
 export const order = 10;
