@@ -1,15 +1,27 @@
 // Pruebas de la revisión de textos del CLI (calcita check:texts), sobre un proyecto chiquito en una carpeta temporal.
 import assert from 'node:assert/strict';
-import {mkdir, mkdtemp, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {test} from 'node:test';
+import {after, test} from 'node:test';
 
 import {checkTexts} from './checkTexts.js';
 
+// las carpetas de los proyectos de prueba se borran al terminar todas las pruebas del archivo: si no, se juntan en la
+// carpeta temporal del sistema, una por prueba en cada corrida
+const createdFolders = [];
+after(() => Promise.all(createdFolders.map((folder) => rm(folder, {recursive: true, force: true}))));
+
+/** Una carpeta temporal vacía para un proyecto de prueba (se borra al terminar). */
+async function temporaryProjectRoot() {
+    const projectRoot = await mkdtemp(join(tmpdir(), 'calcita-textos-'));
+    createdFolders.push(projectRoot);
+    return projectRoot;
+}
+
 /** Un proyecto con un módulo de pedidos: sus textos y una pantalla que los pide. */
 async function projectWith({ordersTexts, pageCode}) {
-    const projectRoot = await mkdtemp(join(tmpdir(), 'calcita-textos-'));
+    const projectRoot = await temporaryProjectRoot();
     await mkdir(join(projectRoot, 'src/modules/orders'), {recursive: true});
     await writeFile(join(projectRoot, 'src/modules/orders/ordersTexts.js'), `export const ordersTexts = ${JSON.stringify(ordersTexts)};\n`);
     await writeFile(join(projectRoot, 'src/modules/orders/OrdersPage.jsx'), pageCode);
@@ -88,7 +100,7 @@ test('un archivo de textos que no se puede leer para la revisión: no sale la li
 });
 
 test('sin archivos de textos o sin la carpeta del código no sale «todo en su lugar»: un verde falso es peor que un rojo', async () => {
-    const projectRoot = await mkdtemp(join(tmpdir(), 'calcita-textos-'));
+    const projectRoot = await temporaryProjectRoot();
     const withoutFolder = await checkTexts({projectRoot, packageTexts: PACKAGE_TEXTS});
     assert.match(withoutFolder.problems[0], /No existe la carpeta src\//);
 
@@ -99,7 +111,7 @@ test('sin archivos de textos o sin la carpeta del código no sale «todo en su l
 });
 
 test('con el código en otra carpeta (un Laravel: resources/js) se revisa ahí, y @/ apunta a esa carpeta', async () => {
-    const projectRoot = await mkdtemp(join(tmpdir(), 'calcita-textos-'));
+    const projectRoot = await temporaryProjectRoot();
     await mkdir(join(projectRoot, 'resources/js/modules/orders'), {recursive: true});
     await writeFile(join(projectRoot, 'resources/js/modules/orders/ordersNames.js'), "export const ordersNames = {es: {orders: {title: 'Pedidos'}}, en: {orders: {title: 'Orders'}}};\n");
     await writeFile(join(projectRoot, 'resources/js/modules/orders/texts.js'), "export {ordersNames} from '@/modules/orders/ordersNames.js';\n");
