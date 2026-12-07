@@ -4,6 +4,18 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.75.1] - 2026-12-05
+
+### Arreglado
+
+- **El paquete traía dos archivos de tipos sin código detrás**: `dist/types/DataTable/SelectionBar.d.ts` y
+  `dist/types/filepond/chunkedUpload.d.ts`, que se borraron o se movieron hace versiones. Venían en la 0.74.0 y la 0.75.0.
+  tsc escribe encima de los tipos, pero nunca borra, y la carpeta se conserva entre construcciones. Ahora el build
+  borra los tipos cuyo archivo ya no está en `src` (`scripts/removeStaleTypes.js`). Ningún `exports` los usaba: no cambia
+  nada para quien importa el paquete.
+- La prueba de `check:texts` borra sus proyectos temporales al terminar; antes se juntaban en la carpeta temporal del
+  sistema, una por prueba en cada corrida.
+
 ## [0.75.0] - 2026-12-05
 
 ### Agregado
