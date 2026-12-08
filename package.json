@@ -1,6 +1,6 @@
 {
     "name": "@stackcraftmx/calcita",
-    "version": "0.75.1",
+    "version": "0.76.0",
     "description": "Componentes y utilidades de React con MUI para arrancar proyectos rápido: tabla de servidor, diálogos, avisos, descargas, formularios, formatos y reportes en Excel.",
     "license": "FSL-1.1-MIT",
     "author": "calcifux",
@@ -147,12 +147,13 @@
         "./package.json": "./package.json"
     },
     "scripts": {
-        "prepublishOnly": "pnpm run check",
+        "prepublishOnly": "pnpm run check && node testing/accessibilityCheck.js",
         "build": "vite build --outDir .dist-next && node scripts/swapBuild.js && pnpm run types && pnpm run agents",
         "agents": "node scripts/agentGuide/buildAgentGuide.mjs",
         "types": "tsc -p tsconfig.types.json && tsc-alias -p tsconfig.types.json && node scripts/stripStyleImportsFromTypes.js && node scripts/removeStaleTypes.js",
         "test": "node --import ./testing/registerAliasHooks.js --test \"src/**/*.test.js\" \"cli/**/*.test.js\"",
         "check": "pnpm test && pnpm run build && node testing/smokeRender.js && node testing/cliProjects.js && tsc -p testing/typescriptConsumer/tsconfig.json && pnpm --filter @stackcraftmx/calcita-examples run check",
+        "check:a11y": "pnpm run build && pnpm --filter @stackcraftmx/calcita-examples run build && node testing/accessibilityCheck.js",
         "examples": "pnpm run build && pnpm --filter @stackcraftmx/calcita-examples run dev",
         "tunnel:start": "bash scripts/tunnel.sh start",
         "tunnel:stop": "bash scripts/tunnel.sh stop",
@@ -307,6 +308,7 @@
         }
     },
     "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
         "@emotion/react": "11.14.0",
         "@emotion/styled": "11.14.1",
         "@fullcalendar/core": "6.1.21",
@@ -333,6 +335,7 @@
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "5.2.0",
         "@xstate/react": "6.1.0",
+        "axe-core": "4.14.1",
         "axios": "1.20.0",
         "dayjs": "1.11.23",
         "exceljs": "4.4.0",
