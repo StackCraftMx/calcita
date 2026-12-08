@@ -489,6 +489,7 @@ export default Object.freeze({
         },
         "account": {
             "open": "Open your account menu",
+            "panel": "Your account",
             "myProfile": "My profile"
         },
         "settings": {
