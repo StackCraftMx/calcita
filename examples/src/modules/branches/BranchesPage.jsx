@@ -14,6 +14,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Paper from '@mui/material/Paper';
@@ -84,13 +85,18 @@ export const BranchesPage = () => {
                 <Grid size={{xs: 12, md: 4}}>
                     <Paper variant="outlined" sx={{borderRadius: 3, maxHeight: MAP_HEIGHT_PIXELS, overflowY: 'auto', p: 1}}>
                         {!branches && <Skeleton variant="rounded" height={MAP_HEIGHT_PIXELS / 2} />}
+                        {/* cada sucursal en su renglón de lista (ListItem): un botón suelto dentro de la lista la rompe para el
+                            lector de pantalla */}
                         <List disablePadding aria-label={t('list')}>
                             {branches?.map((branch) => (
-                                <ListItemButton key={branch.id} selected={branch.id === selectedId} onClick={() => setSelectedId(branch.id)} sx={{borderRadius: 2}}>
-                                    <ListItemText primary={`${branch.name} · ${branch.city}`}
-                                                  secondary={branch.orders ? t('orders', {count: formatNumber(branch.orders)}) : branch.address} />
-                                    <Tag label={t(`status.${branch.status}`)} color={branch.tone} />
-                                </ListItemButton>
+                                <ListItem key={branch.id} disablePadding>
+                                    <ListItemButton selected={branch.id === selectedId} aria-current={branch.id === selectedId || undefined}
+                                                    onClick={() => setSelectedId(branch.id)} sx={{borderRadius: 2}}>
+                                        <ListItemText primary={`${branch.name} · ${branch.city}`}
+                                                      secondary={branch.orders ? t('orders', {count: formatNumber(branch.orders)}) : branch.address} />
+                                        <Tag label={t(`status.${branch.status}`)} color={branch.tone} />
+                                    </ListItemButton>
+                                </ListItem>
                             ))}
                         </List>
                     </Paper>

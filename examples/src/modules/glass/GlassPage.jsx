@@ -219,7 +219,8 @@ const GlassOverlays = () => {
                 <Button variant="outlined" aria-haspopup="menu" aria-expanded={Boolean(menuAnchor)} onClick={(event) => setMenuAnchor(event.currentTarget)}>
                     {t('overlays.openMenu')}
                 </Button>
-                <Tooltip title={t('overlays.tooltip')}>
+                {/* describeChild: el globo es la ayuda del botón, no su nombre (sin él tapaba el texto que se ve) */}
+                <Tooltip title={t('overlays.tooltip')} describeChild>
                     <Button variant="outlined">{t('overlays.tooltipButton')}</Button>
                 </Tooltip>
                 <Button variant="outlined" color="success" onClick={() => toastSuccess(t('overlays.toastSuccessMessage'))}>{t('overlays.toastSuccess')}</Button>

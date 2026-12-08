@@ -1,16 +1,16 @@
 // Cambiar una PARTE de una pieza de Calcita sin pedirle nada al paquete, como en MUI: `slots` pone otro componente en lugar de
 // una parte y `slotProps` le da props de más. El nombre de la parte es el mismo de styleOverrides (root, avatar, titles…; la
 // lista de cada pieza está en el README). Desde la pantalla o, para toda la app, desde el tema (defaultProps).
-import type {ReactNode} from 'react';
 import Avatar from '@mui/material/Avatar';
 import Stack from '@mui/material/Stack';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import {ThemeProvider, createTheme, useTheme} from '@mui/material/styles';
 import {RecordCard} from '@stackcraftmx/calcita';
 
-// 1. La parte que se cambia: en lugar del círculo con iniciales, el ícono de la tienda en un cuadro
-const StoreAvatar = ({children}: {children?: ReactNode}) => (
-    <Avatar variant="rounded" sx={{width: 44, height: 44, bgcolor: 'primary.main'}} aria-label={typeof children === 'string' ? children : undefined}>
+// 1. La parte que se cambia: en lugar del círculo con iniciales, el ícono de la tienda en un cuadro. Es dibujo (aria-hidden):
+// la tarjeta ya se llama como su título, y un aria-label en una caja sin rol no lo lee nadie (axe: aria-prohibited-attr)
+const StoreAvatar = () => (
+    <Avatar variant="rounded" sx={{width: 44, height: 44, bgcolor: 'primary.main'}} aria-hidden="true">
         <StorefrontRoundedIcon />
     </Avatar>
 );

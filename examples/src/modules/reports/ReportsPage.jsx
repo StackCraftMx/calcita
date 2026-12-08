@@ -163,7 +163,10 @@ export const ReportsPage = () => {
                                     minMonth={months.from || metrics?.first_month} maxMonth={metrics?.last_month} />
                     </Stack>
                     {sheet ? (
-                        <TableContainer>
+                        // la tabla se desliza de lado en el teléfono: con tabIndex se alcanza con Tab y se desliza con las
+                        // flechas (sin él, con el teclado no se veían las columnas de la derecha; axe:
+                        // scrollable-region-focusable). role region y su nombre: el lector dice qué es al llegar
+                        <TableContainer tabIndex={0} role="region" aria-label={t('page.title')}>
                             <Table size="small">
                                 <TableHead>
                                     <TableRow>

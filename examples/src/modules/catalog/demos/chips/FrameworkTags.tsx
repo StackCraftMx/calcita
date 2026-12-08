@@ -1,9 +1,10 @@
 import {useState} from 'react';
 import Stack from '@mui/material/Stack';
+import type {Theme} from '@mui/material/styles';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import {QuickFilters, StatusChip, Tag, dictionaryEntryOf, useToolkitTranslation} from '@stackcraftmx/calcita';
+import {QuickFilters, StatusChip, Tag, accentTextStylesOf, dictionaryEntryOf, useToolkitTranslation} from '@stackcraftmx/calcita';
 
 // El estado de un pedido como llega del API → su texto (dictionaries:orderStatus.<valor>), su explicación y su color.
 // El color es información: verde lo que terminó bien, ámbar lo que espera, rojo lo que no siguió.
@@ -33,9 +34,11 @@ const FrameworkTags = () => {
             <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', alignItems: 'center'}}>
                 <Tag label={t('samples.retail')} tooltip={t('chips.framework.tagTooltip')} />
                 <Tag label={t('samples.wholesale')} color="info" tooltip={t('chips.framework.tagTooltip')} />
-                {/* el ícono toma el color de su letra, también con la letra teñida desde sx y en oscuro */}
+                {/* el ícono toma el color de su letra, también con la letra teñida desde sx y en oscuro. La letra teñida con
+                    accentTextStylesOf: el verde tal cual daba 4.36:1 sobre el gris del minimalista (la norma pide 4.5:1) */}
                 <Tag label={t('chips.framework.freeShipping')} icon={<LocalShippingOutlinedIcon />} />
-                <Tag label={t('chips.framework.tintedTag')} icon={<VerifiedUserOutlinedIcon />} sx={{color: 'success.main', borderColor: 'success.main'}} />
+                <Tag label={t('chips.framework.tintedTag')} icon={<VerifiedUserOutlinedIcon />}
+                     sx={(theme: Theme) => ({...accentTextStylesOf(theme, 'success'), borderColor: 'success.main'})} />
                 {/* un ícono con su propio color se respeta */}
                 <Tag label={t('chips.framework.verified')} icon={<VerifiedOutlinedIcon color="success" />} />
             </Stack>
