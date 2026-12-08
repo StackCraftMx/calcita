@@ -400,9 +400,11 @@ function QuickFilterRow({quickFilter, facets, total, filters, isMultiple, setFil
  *     página del servidor
  * @param {(error: unknown) => void} [props.onLoadError] cuando la consulta falla (la tabla ya enseña su aviso con «Reintentar»)
  * @param {object} [props.gridProps] lo demás del DataGrid de MUI, sobre todo sus eventos (onRowClick, onRowDoubleClick,
- *     onCellKeyDown…) y sus slots (slots.row: cada renglón con lo suyo, como su propio formulario en useEditableServerRows).
- *     OJO: lo que la tabla controla (paginar, ordenar y filtrar en el servidor, el alto, la selección, la paginación y los
- *     avisos de vacío) no se reemplaza desde aquí: para eso están sus props
+ *     onCellKeyDown…), sus textos (localeText: {paginationRowsPerPage: 'Pedidos por página:'}, también en el pie debajo
+ *     de las tarjetas) y sus slots (slots.row: cada renglón con lo suyo, como su propio formulario en
+ *     useEditableServerRows; slots.noRowsOverlay y slots.noResultsOverlay: su propio aviso de vacío en lugar del de
+ *     Calcita). OJO: lo que la tabla controla (paginar, ordenar y filtrar en el servidor, el alto y la selección) no se
+ *     reemplaza desde aquí: para eso están sus props. Tampoco el renglón con rowWrapper ni la paginación con showGoToPage
  * @param {import('react').ComponentType<{rowId: string|number, row: any, children: import('react').ReactNode}>} [props.rowWrapper]
  *     lo que envuelve cada renglón de la cuadrícula: su propio formulario, en useEditableServerRows (que lo da en
  *     tableProps). Va aquí y no en gridProps.slots porque la tabla arma el renglón UNA vez: un componente nuevo en cada
@@ -712,7 +714,14 @@ function ServerTableContent(props) {
     const contentHeight = headerHeight + rowsHeight + footerHeight + HEIGHT_SLACK_PIXELS;
     const gridHeight = maxGridHeight ? Math.min(contentHeight, maxGridHeight) : contentHeight;
 
-    const gridText = DATA_GRID_TEXT_BY_LANGUAGE[language] ?? DATA_GRID_TEXT_BY_LANGUAGE.es;
+    // los textos del DataGrid: los de MUI en el idioma de la app y, encima, los que mande la pantalla en
+    // gridProps.localeText («Pedidos por página» en lugar de «Filas por página»). Aquí y no solo en el DataGrid: el pie
+    // de la tabla debajo de las tarjetas también lee de aquí. Antes se pisaban en silencio: la pantalla los mandaba y no
+    // salían
+    const gridText = {
+        ...(DATA_GRID_TEXT_BY_LANGUAGE[language] ?? DATA_GRID_TEXT_BY_LANGUAGE.es),
+        ...gridProps?.localeText,
+    };
     const pageCount = Math.ceil(total / pageSize) || 1;
     // «Ir a la página N» (solo si se pide) pegado al paginador: ahí lo busca quien ya está leyendo "51-75 de 1,234". El mismo
     // en la tabla y en las tarjetas con el pie de la tabla
@@ -890,20 +899,22 @@ function ServerTableContent(props) {
                     // con columna fija se dibuja todo: si no, la fija desaparecería al deslizar a la derecha (fixedColumnSxOf)
                     disableVirtualization={fixedColumns.length > 0}
                     density={DENSITY_SIZES[density] ? density : TABLE_DENSITY.compact}
-                    localeText={{...gridText, noRowsLabel: emptyLabel ?? t('empty.default')}}
+                    localeText={{...gridText, noRowsLabel: emptyLabel ?? gridProps?.localeText?.noRowsLabel ?? t('empty.default')}}
                     slotProps={{
                         // con filas ya pintadas, barra delgada arriba sin tapar lo que se lee; con la tabla vacía, esqueleto
                         loadingOverlay: {variant: 'linear-progress', noRowsVariant: 'skeleton'},
                     }}
                     slots={{
-                        // los de la pantalla (slots.row para un renglón con su propio formulario); los de abajo son de la tabla
-                        ...gridProps?.slots,
-                        ...(WrappedRow && {row: WrappedRow}),
-                        // "ir a la página N" (solo si se pide) pegado a la paginación (withGoToPage). Sin él, la paginación de
-                        // siempre del DataGrid
-                        ...(showGoToPage && {pagination: () => withGoToPage(<GridPagination />)}),
+                        // lo vacío de la tabla («sin datos», «sin resultados con estos filtros»): el de Calcita, salvo que la
+                        // pantalla mande el suyo en gridProps.slots (antes se pisaba en silencio, como los textos)
                         noResultsOverlay: () => <EmptyState filtered label={emptyLabel} onClearFilters={tableState.clearAll} />,
                         noRowsOverlay: () => <EmptyState filtered={hasActiveFilters} label={emptyLabel} onClearFilters={tableState.clearAll} />,
+                        // los de la pantalla (slots.row para un renglón con su propio formulario)
+                        ...gridProps?.slots,
+                        // los dos que salen de una prop que la pantalla pidió a propósito ganan a todo: rowWrapper (el
+                        // renglón envuelto) y showGoToPage ("ir a la página N" pegado a la paginación, withGoToPage)
+                        ...(WrappedRow && {row: WrappedRow}),
+                        ...(showGoToPage && {pagination: () => withGoToPage(<GridPagination />)}),
                     }}
                     ownSx={[{
                         // IMPORTANTE: el alto va en la raíz del DataGrid y no en la caja de afuera: las variables
