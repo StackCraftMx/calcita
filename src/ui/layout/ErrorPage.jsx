@@ -89,7 +89,9 @@ function ErrorPageContent(props) {
                     </>
                 )}
             </ErrorActions>
-            {look.httpStatus && <Typography variant="caption" color="textDisabled">{look.httpStatus}</Typography>}
+            {/* el código (404) en el gris del texto secundario: en el de lo apagado daba 3.5:1 en oscuro y la norma pide 4.5:1
+                (axe); es texto que soporte técnico pide, no un adorno */}
+            {look.httpStatus && <Typography variant="caption" color="textSecondary">{look.httpStatus}</Typography>}
         </ErrorRoot>
     );
 }

@@ -7,8 +7,13 @@
 // El conteo de cada chip sale de las facetas del servidor, contadas sobre el conjunto COMPLETO y sin este filtro
 // puesto: al elegir una, las demás siguen diciendo cuántas tienen.
 //
+// Para el lector de pantalla, las opciones son pestañas (role tab, la elegida con aria-selected) dentro de su lista
+// (tabs, role tablist); lo de más (extra: un rango de fechas) va en la misma tira pero FUERA de esa lista: un botón dentro
+// de una lista de pestañas no se permite (axe: aria-required-children) y el lector lo contaba como pestaña. El número de
+// cada opción se lee en palabras («38 pedidos»).
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaQuickFilters con defaultProps y
-// styleOverrides de sus partes: root, caption, chip, chipLabel, chipCount.
+// styleOverrides de sus partes: root, caption, tabs, chip, chipLabel, chipCount.
 //
 // Genérico del paquete: function (regla de la casa).
 import {useEffect, useRef} from 'react';
@@ -20,12 +25,14 @@ import Typography from '@mui/material/Typography';
 
 import ScrollableRow from '@/ui/layout/ScrollableRow.jsx';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
+import {VISUALLY_HIDDEN_SX} from '@/theme/visuallyHidden.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaQuickFilters)
 const THEME_NAME = 'CalcitaQuickFilters';
 const QuickRoot = piecePart(THEME_NAME, 'Root', Box);
 const QuickCaption = piecePart(THEME_NAME, 'Caption', Typography);
+const QuickTabs = piecePart(THEME_NAME, 'Tabs', Box);
 const QuickChip = piecePart(THEME_NAME, 'Chip', Chip);
 const QuickChipLabel = piecePart(THEME_NAME, 'ChipLabel', Box);
 const QuickChipCount = piecePart(THEME_NAME, 'ChipCount', Box);
@@ -101,7 +108,9 @@ function QuickFiltersContent(props) {
             {caption && (
                 <QuickCaption variant="caption" color="textSecondary" ownSx={{px: 0.25}}>{caption}</QuickCaption>
             )}
-            <ScrollableRow role="tablist" aria-label={ariaLabel}>
+            <ScrollableRow>
+                {/* las pestañas en su lista; con el mismo espacio entre ellas que la tira (gap inherit): se ve igual */}
+                <QuickTabs role="tablist" aria-label={ariaLabel} ownSx={{display: 'flex', gap: 'inherit', flex: '0 0 auto'}}>
                 {options.map((option) => {
                     const isActive = option.value === value;
                     return (
@@ -121,14 +130,16 @@ function QuickFiltersContent(props) {
                                     <span>{option.label}</span>
                                     {option.count !== null && option.count !== undefined && (
                                         <QuickChipCount component="span"
-                                             aria-label={t('quickFilters.countAriaLabel', {count: option.count})}
                                              // velo del color del texto base (negro en claro, blanco en oscuro) y no rgba fijo
                                              ownSx={(theme) => ({
                                                  px: 0.75, borderRadius: '6px', fontSize: 11, fontWeight: 700, minWidth: 18,
                                                  textAlign: 'center', color: 'inherit',
                                                  bgcolor: isActive ? activeCountVeilOf(theme) : 'action.selected',
                                              })}>
-                                            {compactCount(option.count)}
+                                            {/* se ve «1.2k» y se lee «1,234 pedidos»: un aria-label en una caja sin rol no lo
+                                                lee nadie (axe: aria-prohibited-attr) */}
+                                            <span aria-hidden="true">{compactCount(option.count)}</span>
+                                            <Box component="span" sx={VISUALLY_HIDDEN_SX}>{t('quickFilters.countAriaLabel', {count: option.count})}</Box>
                                         </QuickChipCount>
                                     )}
                                 </QuickChipLabel>
@@ -137,6 +148,7 @@ function QuickFiltersContent(props) {
                         />
                     );
                 })}
+                </QuickTabs>
                 {extra}
             </ScrollableRow>
         </QuickRoot>

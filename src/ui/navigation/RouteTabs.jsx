@@ -17,6 +17,12 @@
 //       {to: `/customers/${id}/files`, label: 'Documentos', access: {ability: 'files.view'}},
 //   ]} />
 //
+// El conteo (badge) va con la letra de SU pestaña (color inherit), sin relleno y con un borde de ese mismo color: su fondo
+// es el de la pestaña, así que se lee igual que el nombre de la pestaña con cualquier tema (la pastilla de color del
+// vidrio, una paleta oscura del proyecto). El Chip gris de MUI, con su letra oscura, no se leía sobre la pastilla rellena
+// de la pestaña elegida (lo reportó un proyecto, que lo arreglaba en su tema). OJO: con un velo de color de relleno
+// tampoco: acerca el fondo al color de la letra (con vidrio, en oscuro, 4.34:1 aun al 6 %).
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaRouteTabs con defaultProps y
 // styleOverrides de sus partes: root, tab, badge.
 //
@@ -41,6 +47,8 @@ const THEME_NAME = 'CalcitaRouteTabs';
 const RouteTabsRoot = piecePart(THEME_NAME, 'Root', Tabs);
 const RouteTab = piecePart(THEME_NAME, 'Tab', Tab);
 const RouteTabBadge = piecePart(THEME_NAME, 'Badge', Chip);
+// qué tanto del color de la letra lleva el borde del conteo: se ve la cápsula sin competir con el número
+const BADGE_BORDER_PERCENT = 45;
 
 /**
  * Las pestañas que esta sesión puede ver.
@@ -99,7 +107,9 @@ function RouteTabsContent(props) {
                 const label = tab.badge === undefined || tab.badge === null ? tab.label : (
                     <Stack component="span" direction="row" sx={{alignItems: 'center', gap: 0.75}}>
                         <span>{tab.label}</span>
-                        <RouteTabBadge size="small" label={tab.badge} ownSx={{height: 20, fontSize: 12, fontWeight: 600}} />
+                        <RouteTabBadge size="small" label={tab.badge}
+                                       ownSx={{height: 20, fontSize: 12, fontWeight: 600, color: 'inherit', bgcolor: 'transparent',
+                                               border: `1px solid color-mix(in srgb, currentColor ${BADGE_BORDER_PERCENT}%, transparent)`}} />
                     </Stack>
                 );
                 return (

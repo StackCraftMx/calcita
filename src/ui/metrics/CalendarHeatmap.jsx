@@ -191,8 +191,12 @@ function CalendarHeatmapContent(props) {
                                         return <Box key={`outside-${column}-${isoWeekday}`} />;
                                     }
                                     const level = levelOf(day.value, thresholds);
+                                    // describeChild: la ayuda es la descripción del cuadrito y no su nombre. Como nombre, MUI le
+                                    // ponía aria-label a una caja sin rol, que la norma no permite (axe: aria-prohibited-attr,
+                                    // 454 cuadritos). Para el lector de pantalla todo el mapa es una imagen con su nombre y los
+                                    // números van en la vista de tabla (CHART_VIEW table)
                                     return (
-                                        <Tooltip key={day.date} arrow disableInteractive
+                                        <Tooltip key={day.date} arrow disableInteractive describeChild
                                                  title={`${formatDate(day.date)}: ${describe(day.value)}${day.detail ? ` · ${day.detail}` : ''}`}>
                                             <HeatmapCell ownSx={(theme) => ({width: CELL_PIXELS, height: CELL_PIXELS, borderRadius: '3px', bgcolor: levelFill(theme, tone, level)})} />
                                         </Tooltip>

@@ -83,6 +83,11 @@ function ScrollableRowContent(props) {
 
         const resizeObserver = new ResizeObserver(measureEdges);
         resizeObserver.observe(element);
+        // también los hijos: con los chips dentro de un hijo (las pestañas de QuickFilters van en su lista), la tira tiene
+        // un solo hijo y no cambia de tamaño cuando entran o salen chips; el que crece es ese hijo
+        for (const child of element.children) {
+            resizeObserver.observe(child);
+        }
         element.addEventListener('scroll', measureEdges, {passive: true});
         return () => {
             resizeObserver.disconnect();
