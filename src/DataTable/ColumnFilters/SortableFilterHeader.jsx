@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography';
 
 import HeaderFilterPopover from '@/DataTable/ColumnFilters/HeaderFilterPopover.jsx';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
+import {VISUALLY_HIDDEN_SX} from '@/theme/visuallyHidden.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaSortableFilterHeader)
@@ -51,13 +52,17 @@ function SortableFilterHeaderContent(props) {
     return (
         <SortableRoot direction="row" spacing={0.25} ownSx={{alignItems: 'center'}}>
             {sortable ? (
-                <Tooltip title={t('sort.tooltip')}>
+                // describeChild: «Ordenar por esta columna» es la AYUDA del botón, no su nombre. Como nombre tapaba el de la
+                // columna que se ve («Folio»): quien maneja la computadora con la voz dice «Folio» y no había botón con ese
+                // nombre (WCAG 2.5.3, axe: label-content-name-mismatch)
+                <Tooltip title={t('sort.tooltip')} describeChild>
                     <SortableSortButton onClick={onSort} ownSx={{gap: 0.25, borderRadius: 0.5}}>
                         {title}
                         {sortEntry && (
-                            <SortableSortIndicator component="span" ownSx={{display: 'inline-flex', alignItems: 'center', color: 'primary.main', fontWeight: 700}}
-                                 aria-label={sortEntry.direction === 'asc' ? t('sort.ascending') : t('sort.descending')}>
-                                {sortEntry.direction === 'asc' ? '↑' : '↓'}
+                            <SortableSortIndicator component="span" ownSx={{display: 'inline-flex', alignItems: 'center', color: 'primary.main', fontWeight: 700}}>
+                                {/* la flecha es dibujo; el lector lee el orden en palabras («Folio orden ascendente») */}
+                                <span aria-hidden="true">{sortEntry.direction === 'asc' ? '↑' : '↓'}</span>
+                                <Box component="span" sx={VISUALLY_HIDDEN_SX}>{sortEntry.direction === 'asc' ? t('sort.ascending') : t('sort.descending')}</Box>
                             </SortableSortIndicator>
                         )}
                     </SortableSortButton>

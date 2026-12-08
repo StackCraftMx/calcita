@@ -5,25 +5,27 @@
 // Una sola pieza para los dos menús: sin sesión las ligas siguen a la mano detrás del engrane (en un sistema que ya existía,
 // «Regresar» se perdía porque solo lo pintaba la cuenta).
 //
+// OJO: es una función que entrega las opciones sueltas, no un componente. El MenuList de MUI solo maneja bien a sus
+// hijas DIRECTAS (cuál recibe el foco al abrir y cuál se alcanza con Tab): con las opciones envueltas en un componente,
+// MUI veía un solo hijo y ninguna opción quedaba alcanzable con el teclado.
+//
 // Genérico del paquete: function (regla de la casa).
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-
 import {menuItemLabelOf} from '@/appShell/menuItemText.js';
-import {useToolkitNavigation} from '@/toolkit/toolkitContext.js';
-import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
-import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
 /**
- * @param {object} props
- * @param {Array<{to?: string, href?: string, onClick?: Function, label?: string, labelKey?: string, Icon?: import('react').ElementType, icon?: import('react').ReactNode}>} props.links
- * @param {() => void} props.onClose cierra el menú al elegir
+ * Las opciones del menú, una por liga, para ponerlas directo dentro de un MenuList.
+ *
+ * @param {Array<{to?: string, href?: string, onClick?: Function, label?: string, labelKey?: string, Icon?: import('react').ElementType, icon?: import('react').ReactNode}>} links
+ * @param {object} options
+ * @param {Function} options.t el traductor de la pieza que pinta el menú (namespace layout)
+ * @param {import('react').ElementType} options.RouterLink la liga del router (useToolkitNavigation)
+ * @param {() => void} options.onClose cierra el menú al elegir
+ * @returns {import('react').ReactElement[]}
  */
-export default function MenuLinks({links, onClose, ...unknownProps}) {
-    warnUnknownProps('MenuLinks', unknownProps);
-    const {t} = useToolkitTranslation('layout');
-    const {Link: RouterLink} = useToolkitNavigation();
+export function menuLinkItemsOf(links, {t, RouterLink, onClose}) {
     return links.map((menuLink) => {
         const Icon = menuLink.Icon;
         const linkProps = menuLink.to ? {component: RouterLink, to: menuLink.to} : menuLink.href ? {component: 'a', href: menuLink.href} : {};

@@ -24,6 +24,11 @@
 //     onColumnCollapse avisa cada cambio (para guardarlo si la pantalla quiere);
 //   - texts para cualquier texto (la forma de `kanban` en los textos del paquete).
 //
+// Para el lector de pantalla, cada columna con tarjetas es una lista y cada tarjeta un elemento de ella («3 de 7»). OJO: la
+// librería de arrastre le pone role="button" a lo que se arrastra (la tarjeta entera) y la tarjeta trae botones adentro
+// («⋯», «Terminada»): un botón dentro de otro (axe: nested-interactive) que el lector no puede anunciar. La tarjeta se
+// sigue arrastrando entera (con el mouse, el dedo o la barra espaciadora); solo cambia su rol a listitem.
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaKanbanBoard con defaultProps y
 // styleOverrides de sus partes: completeButton, tags, titleRow, doneIcon, cardTitle, meta, due, dueIcon, dueText,
 // checklist, checklistIcon, comments, commentsIcon, attachments, attachmentsIcon, assignees, root, collapsedColumn,
@@ -175,27 +180,29 @@ function DefaultCard({card, t, today, onComplete}) {
                             <KanbanDueText variant="caption" ownSx={{fontWeight: dueStatus === DUE_STATUS.upcoming ? 400 : 600}}>{dueText}</KanbanDueText>
                         </KanbanDue>
                     )}
+                    {/* cada indicador es un dibujo con nombre (role img): un aria-label en una caja sin rol no lo lee nadie
+                        (axe: aria-prohibited-attr) */}
                     {card.checklist?.total > 0 && (
-                        <KanbanChecklist direction="row" spacing={0.5} ownSx={{alignItems: 'center'}}
+                        <KanbanChecklist direction="row" spacing={0.5} ownSx={{alignItems: 'center'}} role="img"
                                aria-label={t('checklist', {done: card.checklist.done, total: card.checklist.total})}>
                             <KanbanChecklistIcon ownSx={{fontSize: 16}} />
                             <Typography variant="caption" aria-hidden="true">{card.checklist.done}/{card.checklist.total}</Typography>
                         </KanbanChecklist>
                     )}
                     {card.comments > 0 && (
-                        <KanbanComments direction="row" spacing={0.5} ownSx={{alignItems: 'center'}} aria-label={t('comments', {count: card.comments})}>
+                        <KanbanComments direction="row" spacing={0.5} ownSx={{alignItems: 'center'}} role="img" aria-label={t('comments', {count: card.comments})}>
                             <KanbanCommentsIcon ownSx={{fontSize: 16}} />
                             <Typography variant="caption" aria-hidden="true">{card.comments}</Typography>
                         </KanbanComments>
                     )}
                     {card.attachments > 0 && (
-                        <KanbanAttachments direction="row" spacing={0.5} ownSx={{alignItems: 'center'}} aria-label={t('attachments', {count: card.attachments})}>
+                        <KanbanAttachments direction="row" spacing={0.5} ownSx={{alignItems: 'center'}} role="img" aria-label={t('attachments', {count: card.attachments})}>
                             <KanbanAttachmentsIcon ownSx={{fontSize: 16}} />
                             <Typography variant="caption" aria-hidden="true">{card.attachments}</Typography>
                         </KanbanAttachments>
                     )}
                     {card.assignees?.length > 0 && (
-                        <KanbanAssignees max={MAX_VISIBLE_ASSIGNEES} ownSx={{ml: 'auto', '& .MuiAvatar-root': {width: ASSIGNEE_AVATAR_PIXELS, height: ASSIGNEE_AVATAR_PIXELS, fontSize: 11}}}
+                        <KanbanAssignees max={MAX_VISIBLE_ASSIGNEES} role="group" ownSx={{ml: 'auto', '& .MuiAvatar-root': {width: ASSIGNEE_AVATAR_PIXELS, height: ASSIGNEE_AVATAR_PIXELS, fontSize: 11}}}
                                      aria-label={t('assignees', {names: card.assignees.map((person) => person.name).join(', ')})}>
                             {card.assignees.map((person) => (
                                 <Tooltip key={person.id} title={person.name}>
@@ -383,7 +390,9 @@ function KanbanBoardContent(props) {
                             )}
                             <Droppable droppableId={column.id}>
                                 {(droppableProvided, droppableSnapshot) => (
+                                    // una lista solo si tiene tarjetas: vacía, una lista sin elementos también es falla (axe)
                                     <KanbanDropZone ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} spacing={1}
+                                           role={columnCards.length > 0 ? 'list' : undefined} aria-label={columnCards.length > 0 ? column.title : undefined}
                                            ownSx={{
                                                minHeight: EMPTY_COLUMN_MIN_HEIGHT, borderRadius: 2, transition: 'background-color 160ms',
                                                bgcolor: droppableSnapshot.isDraggingOver ? 'action.hover' : 'transparent',
@@ -392,6 +401,7 @@ function KanbanBoardContent(props) {
                                             <Draggable key={card.id} draggableId={card.id} index={index}>
                                                 {(draggableProvided, draggableSnapshot) => (
                                                     <KanbanCard ref={draggableProvided.innerRef} {...draggableProvided.draggableProps} {...draggableProvided.dragHandleProps}
+                                                           role="listitem"
                                                            elevation={draggableSnapshot.isDragging ? 8 : 1}
                                                            onClick={onCardClick ? () => onCardClick(card.id) : undefined}
                                                            ownSx={{p: 1.5, borderRadius: 2, cursor: 'grab', position: 'relative', '&:focus-visible': {outline: 2, outlineColor: 'primary.main'}}}>

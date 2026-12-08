@@ -23,6 +23,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import {groupStateOf, withPermission, withPermissionGroup} from '@/access/permissionGroups.js';
+import {indeterminateInputPropsOf} from '@/inputs/indeterminateCheckbox.js';
 import ComponentTexts from '@/toolkit/ComponentTexts.jsx';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
@@ -74,7 +75,7 @@ function PermissionGroup({group, value, onChange, isReadOnly}) {
             <PermissionsGroupHeader direction="row" spacing={1} ownSx={{alignItems: 'center', px: 1.5, py: 0.75, borderBottom: 1, borderColor: 'divider', bgcolor: 'action.hover'}}>
                 <Checkbox size="small" checked={state.isAll} indeterminate={state.isSome} disabled={isReadOnly || state.total === 0}
                           onChange={(event) => onChange(withPermissionGroup(value, group, event.target.checked))}
-                          slotProps={{input: {'aria-label': t('permissions.allOf', {group: group.label})}}} />
+                          slotProps={{input: {...indeterminateInputPropsOf(state.isSome), 'aria-label': t('permissions.allOf', {group: group.label})}}} />
                 <PermissionsGroupTitle id={titleId} variant="subtitle2" component="h3" ownSx={{flexGrow: 1}}>{group.label}</PermissionsGroupTitle>
                 <Chip size="small" label={t('permissions.countOf', {count: state.grantedCount, total: state.total})}
                       color={state.grantedCount > 0 ? 'primary' : 'default'} variant={state.isAll ? 'filled' : 'outlined'} />

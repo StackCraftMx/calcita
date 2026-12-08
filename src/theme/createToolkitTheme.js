@@ -21,6 +21,9 @@
 //   - transiciones de 220 ms, iguales al abrir y al cerrar: más ágiles que las de Material (300 ms) y sin el desfase de
 //     30 ms entre lo que solo conoce una transición (la barra) y lo que conoce dos (el menú lateral).
 //   - esquinas de 8 px y los ajustes de componentes de toolkitComponents().
+//   - contraste de la norma (WCAG AA, 4.5:1) de fábrica: la letra que MUI calcula encima de un color (contrastThreshold
+//     4.5, no su 3) y el texto de muestra de un campo vacío al 70 % (no su 42 %). Los dos se cambian en colorSchemes. Lo
+//     revisa pnpm run check:a11y (axe) en todas las pantallas de los ejemplos.
 //   - glass: el vidrio líquido en lo que flota y en los controles (glassSurface.js explica dónde y por qué). Queda anotado
 //     en theme.toolkit.glass para que los componentes del framework que flotan (el marco, los avisos) lo sepan sin otra prop.
 //   - components: los ajustes propios del proyecto se SUMAN a los del framework (mergeComponents), no los borran.
@@ -47,6 +50,12 @@ let hasWarnedAboutGlassSurfaces = false;
 
 const SYSTEM_FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const CORNER_RADIUS_PIXELS = 8;
+// el contraste mínimo del texto normal que pide la norma (WCAG 2.1 AA, criterio 1.4.3)
+const AA_TEXT_CONTRAST = 4.5;
+// qué tan fuerte se ve el texto de muestra de un campo vacío («DD/MM/AAAA», el placeholder): el 42 % de MUI daba 2.36:1
+// sobre el relleno de los campos (axe, en las fechas); al 70 % pasa de 4.5:1 en los dos modos y se sigue distinguiendo de
+// lo escrito (que va al 100 %)
+const PLACEHOLDER_OPACITY = 0.7;
 // cuántos niveles de sombra trae el tema de MUI (del 0 al 24)
 const SHADOW_LEVELS = 25;
 
@@ -204,7 +213,12 @@ export function createToolkitTheme({
     };
     const schemes = Object.fromEntries(Object.entries(colorSchemes).map(([mode, scheme]) => [mode, {
         ...scheme,
+        opacity: {inputPlaceholder: PLACEHOLDER_OPACITY, ...scheme?.opacity},
         palette: {
+            // la letra que MUI calcula encima de un color (el texto de un aviso relleno, el de un color sin contrastText) se
+            // elige con el contraste que pide la norma (4.5:1) y no con el 3:1 de MUI: con 3, un aviso de éxito en oscuro
+            // salía con letra blanca sobre verde a 3.29:1 (lo midió axe). El proyecto lo cambia en su paleta
+            contrastThreshold: AA_TEXT_CONTRAST,
             ...scheme?.palette,
             ...(isMinimal && {background: tones[mode] ? {default: tones[mode].default, paper: tones[mode].paper} : scheme?.palette?.background}),
             field: fieldTonesOf(mode, scheme),

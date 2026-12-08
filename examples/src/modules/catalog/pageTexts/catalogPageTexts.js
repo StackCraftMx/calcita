@@ -185,6 +185,8 @@ export const catalogPageTexts = {
                     dot: 'Solo punto',
                     messages_one: '{{count}} mensaje nuevo',
                     messages_other: '{{count}} mensajes nuevos',
+                    // con tope: el nombre dice lo que se ve («99+»), no el número completo
+                    messagesOverMax: 'Más de {{max}} mensajes nuevos',
                     news: 'Hay novedades',
                 },
                 avatars: {
@@ -2605,6 +2607,7 @@ export const catalogPageTexts = {
                     dot: 'Dot only',
                     messages_one: '{{count}} new message',
                     messages_other: '{{count}} new messages',
+                    messagesOverMax: 'More than {{max}} new messages',
                     news: 'There is something new',
                 },
                 avatars: {

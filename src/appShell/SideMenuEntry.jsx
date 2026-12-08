@@ -24,8 +24,13 @@
 // principio el ancho del menú abierto: si creciera junto con el menú al abrirse, el nombre bajaría letra por letra (medido
 // en Chrome: un renglón llegó a 703 px de alto a media animación).
 //
+// Para el lector de pantalla: cada renglón va en su <li> (item), con su submenú adentro, para que se anuncie «elemento 3
+// de 7» (una liga suelta dentro de un <ul> rompe la lista: lo midió axe, regla list). Encogido, el nombre del renglón
+// es su nombre y su numerito («Pedidos 12»): el número que se ve sobre el ícono es solo dibujo (aria-hidden), y el nombre
+// que la persona oye contiene lo que ve (WCAG 2.5.3).
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaSideMenuEntry con defaultProps y
-// styleOverrides de sus partes: button, icon, iconPlaceholder, text, badge, expand.
+// styleOverrides de sus partes: item, button, icon, iconPlaceholder, text, badge, expand.
 //
 // Genérico del paquete: function (regla de la casa).
 import {useState} from 'react';
@@ -64,6 +69,7 @@ export const MENU_LABEL_OVERFLOW = Object.freeze({
 
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaSideMenuEntry)
 const THEME_NAME = 'CalcitaSideMenuEntry';
+const EntryItem = piecePart(THEME_NAME, 'Item', Box);
 const EntryButton = piecePart(THEME_NAME, 'Button', ListItemButton);
 const EntryIcon = piecePart(THEME_NAME, 'Icon', ListItemIcon);
 const EntryIconPlaceholder = piecePart(THEME_NAME, 'IconPlaceholder', Box);
@@ -133,6 +139,9 @@ function SideMenuEntryContent(props) {
     const label = menuItemLabelOf(menuItem, t);
     // el badge: el conteo del servidor, la suma de las hijas o el fijo del menu.js; encogido va sobre el ícono
     const badge = menuBadgeOf(menuItem, menuBadges);
+    const badgeText = badge && (badge.isCount && badge.content > BADGE_MAX ? `${BADGE_MAX}+` : badge.content);
+    // encogido, el nombre del renglón se dice completo: el nombre (transparente) y el numerito (solo dibujo sobre el ícono)
+    const collapsedName = [label, badgeText].filter((part) => part !== undefined && part !== null && part !== '').join(' ');
     const Icon = menuItem.Icon;
     // baja de renglón solo con el menú abierto (ver el encabezado). whiteSpace normal: el cajón del escritorio le pide a todo
     // su contenido un solo renglón (para que nada se reacomode mientras anima) y el nombre lo hereda. overflowWrap anywhere:
@@ -167,6 +176,7 @@ function SideMenuEntryContent(props) {
 
     const entryButton = (
         <EntryButton {...linkProps} selected={!hasChildren && isActive} aria-expanded={hasChildren ? (collapsed ? Boolean(flyoutAnchor) : isOpen) : undefined}
+                        aria-label={collapsed ? collapsedName : undefined}
                         ownSx={{
                             borderRadius: isRailButton ? `${RAIL_BUTTON_RADIUS_PIXELS}px` : 1.5, pl: leftPadding, pr: isChild ? CHILD_RIGHT_PADDING : ROW_RIGHT_PADDING,
                             minHeight: isRailButton ? RAIL_BUTTON_PIXELS : (isChild ? CHILD_ROW_MIN_HEIGHT_PIXELS : ROW_MIN_HEIGHT_PIXELS),
@@ -178,7 +188,7 @@ function SideMenuEntryContent(props) {
             {(!isChild || Icon) && (
                 <EntryIcon ownSx={{minWidth: 0, mr: isChild ? CHILD_ICON_GAP : ICON_GAP, color: 'inherit'}}>
                     <Badge invisible={!collapsed || !badge} color="primary" max={BADGE_MAX} badgeContent={badge?.isCount ? badge.content : undefined}
-                           variant={badge?.isCount ? 'standard' : 'dot'} overlap="circular">
+                           variant={badge?.isCount ? 'standard' : 'dot'} overlap="circular" slotProps={{badge: {'aria-hidden': true}}}>
                         {Icon ? <Icon sx={{fontSize: isChild ? CHILD_ICON_SIZE : ICON_SIZE}} /> : <EntryIconPlaceholder ownSx={{width: ICON_SIZE, height: ICON_SIZE}} />}
                     </Badge>
                 </EntryIcon>
@@ -189,7 +199,8 @@ function SideMenuEntryContent(props) {
                               sx: {...textSizeOf(MENU_TEXT_PIXELS), fontWeight: isActive ? 600 : 400, ...(wrapsLabel && {whiteSpace: 'normal', overflowWrap: 'anywhere'})},
                           }}} />
             {badge && (
-                <EntryBadge label={badge.isCount && badge.content > BADGE_MAX ? `${BADGE_MAX}+` : badge.content} size="small" color="primary" ownSx={(theme) => ({height: 20, ...textSizeOf(MENU_BADGE_PIXELS), ml: 1, ...fadeWhenCollapsed(theme)})} />
+                <EntryBadge label={badgeText} size="small" color="primary" aria-hidden={collapsed || undefined}
+                            ownSx={(theme) => ({height: 20, ...textSizeOf(MENU_BADGE_PIXELS), ml: 1, ...fadeWhenCollapsed(theme)})} />
             )}
             {hasChildren && (
                 <EntryExpand ownSx={(theme) => ({display: 'flex', alignItems: 'center', ...fadeWhenCollapsed(theme)})}>
@@ -199,8 +210,9 @@ function SideMenuEntryContent(props) {
         </EntryButton>
     );
 
+    // el renglón de la lista, con su submenú adentro (la lista de las hijas cuelga del renglón de su madre)
     return (
-        <>
+        <EntryItem component="li">
             {collapsed ? <Tooltip title={label} placement="right">{entryButton}</Tooltip> : entryButton}
             {hasChildren && collapsed && (
                 <SubmenuActionsMenu anchorElement={flyoutAnchor} onClose={closeFlyout} menuItem={menuItem} activeItem={activeItem} menuBadges={menuBadges}
@@ -216,7 +228,7 @@ function SideMenuEntryContent(props) {
                     </List>
                 </Collapse>
             )}
-        </>
+        </EntryItem>
     );
 }
 

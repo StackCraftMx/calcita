@@ -30,7 +30,7 @@ import {
     createToolkitTheme, stackcraftDarkPalette, stackcraftLightPalette, useToolkitTranslation,
 } from '@stackcraftmx/calcita';
 
-import {GLASS_MODES, STACKCRAFT_COLORS, THEME_COLOR_KEYS, paletteWithColors, useAppThemeChoice} from '@/core';
+import {GLASS_MODES, STACKCRAFT_COLORS, THEME_COLOR_KEYS, changedColorsOf, paletteWithColors, useAppThemeChoice} from '@/core';
 import {
     THEME_BAR, THEME_FLOATING_SURFACES, THEME_GLASS, THEME_OUTLINED_BUTTON, THEME_SELECTED_TAB, glassOptionOf, themeCodeOf,
 } from '@/modules/themeBuilder/themeCode.js';
@@ -128,7 +128,9 @@ export const ThemeBuilderPage = () => {
         // OJO: sin variables CSS, MUI no deduce el modo por el nombre del esquema: se le dice (si no, los avisos en oscuro
         // oscurecían su letra como en claro y casi no se leían)
         colorSchemes: {[previewMode]: {palette: {
-            ...paletteWithColors(isDarkPreview ? stackcraftDarkPalette : stackcraftLightPalette, colors, isDarkPreview), mode: previewMode,
+            // solo los colores que la persona cambió, como el tema de la app (buildAppTheme): con los de fábrica, la paleta de
+            // Stackcraft tal cual (en claro, el principal es #C2410C y no Forge, que no se lee; stackcraftPalette.js)
+            ...paletteWithColors(isDarkPreview ? stackcraftDarkPalette : stackcraftLightPalette, changedColorsOf(colors), isDarkPreview), mode: previewMode,
         }}},
         glass: glassOptionOf(glass, {surfacesOff, selectedTab, outlinedButton}),
         look,

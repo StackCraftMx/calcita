@@ -7,6 +7,17 @@ import Stack from '@mui/material/Stack';
 import {useToolkitTranslation} from '@stackcraftmx/calcita';
 
 const CHECKBOX_COLORS = ['primary', 'secondary', 'success', 'error'] as const;
+// la casilla «mixta» igual con MUI 7 y MUI 9: MUI 7 le pone aria-checked="mixed" a la casilla nativa y la norma no lo permite
+// (axe: aria-conditional-attr); lo correcto es la propiedad indeterminate del <input>, que se pone a mano (MUI 9 ya la pone).
+// La referencia va en slotProps.input.ref: MUI 9 ya no acepta inputRef en la casilla
+const indeterminateInputPropsOf = (isIndeterminate: boolean) => ({
+    'aria-checked': undefined,
+    ref: (input: HTMLInputElement | null) => {
+        if (input) {
+            input.indeterminate = isIndeterminate;
+        }
+    },
+});
 // las casillas hijas: los avisos que se prenden por canal
 const NOTIFICATION_CHANNELS = ['email', 'sms', 'push'] as const;
 type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
@@ -28,7 +39,7 @@ const Checkboxes = () => {
                 <Stack direction="row">
                     <Checkbox slotProps={{input: {'aria-label': t('selection.checkbox.off')}}} />
                     <Checkbox defaultChecked slotProps={{input: {'aria-label': t('selection.checkbox.on')}}} />
-                    <Checkbox indeterminate slotProps={{input: {'aria-label': t('selection.checkbox.mixed')}}} />
+                    <Checkbox indeterminate slotProps={{input: {...indeterminateInputPropsOf(true), 'aria-label': t('selection.checkbox.mixed')}}} />
                     <Checkbox disabled slotProps={{input: {'aria-label': t('states.disabled')}}} />
                     <Checkbox disabled checked slotProps={{input: {'aria-label': t('states.disabled')}}} />
                 </Stack>
@@ -40,7 +51,8 @@ const Checkboxes = () => {
             </Stack>
             <Box>
                 <FormControlLabel label={t('selection.checkbox.allChannels')}
-                                  control={<Checkbox checked={isAllChecked} indeterminate={isMixed} onChange={(event) => setAllChannels(event.target.checked)} />} />
+                                  control={<Checkbox checked={isAllChecked} indeterminate={isMixed} slotProps={{input: indeterminateInputPropsOf(isMixed)}}
+                                                     onChange={(event) => setAllChannels(event.target.checked)} />} />
                 <FormGroup sx={{pl: 3}}>
                     {NOTIFICATION_CHANNELS.map((channel) => (
                         <FormControlLabel key={channel} label={t(`selection.channels.${channel}`)}

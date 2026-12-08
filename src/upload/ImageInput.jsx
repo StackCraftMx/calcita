@@ -26,6 +26,7 @@ import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternate
 import {useValidationText} from '@/forms/useValidationText.js';
 import FieldFrame from '@/inputs/FieldFrame.jsx';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
+import {VISUALLY_HIDDEN_SX} from '@/theme/visuallyHidden.js';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 import {useFilePicker} from '@/upload/useFilePicker.js';
@@ -109,6 +110,9 @@ function ImageInputContent(props) {
     const validationTextOf = useValidationText({name, label, messages});
     const generatedId = useId();
     const previewId = `${name ?? 'image'}-${generatedId}`;
+    // las dos partes del nombre del botón de la vista previa (aria-labelledby): lo que se ve sin imagen y la acción
+    const placeholderId = `${previewId}-placeholder`;
+    const pickTextId = `${previewId}-pick`;
     const errorText = validationTextOf(error);
     const isLocked = disabled || busy;
     const previewUrl = usePreviewUrl(value);
@@ -124,11 +128,14 @@ function ImageInputContent(props) {
             <div>
                 <ImageRoot direction="row" aria-busy={busy} ownSx={{alignItems: 'center', gap: 2}} sx={sx}>
                     <input {...picker.inputProps} name={name} aria-hidden="true" tabIndex={-1} />
+                    {/* el nombre del botón: lo que se ve sin imagen (las iniciales que dé la pantalla; el ícono no cuenta) y la
+                        acción («AM Elegir imagen»). Solo con la acción, unas iniciales a la vista no estaban en el nombre y
+                        quien maneja la computadora con la voz no podía decirlas (WCAG 2.5.3, axe: label-content-name-mismatch) */}
                     <ImagePreview
                         id={previewId}
                         onClick={picker.open}
                         disabled={isLocked}
-                        aria-label={pickText}
+                        aria-labelledby={previewUrl ? pickTextId : `${placeholderId} ${pickTextId}`}
                         {...picker.dropHandlers}
                         ownSx={{
                             width: size, height: size, flexShrink: 0, overflow: 'hidden',
@@ -138,11 +145,13 @@ function ImageInputContent(props) {
                             '&.Mui-focusVisible': {outline: 2, outlineStyle: 'solid', outlineColor: 'primary.main', outlineOffset: 2},
                         }}
                     >
+                        {/* la acción, para el nombre del botón: no se ve (el botón de al lado ya la dice) */}
+                        <Box component="span" id={pickTextId} sx={VISUALLY_HIDDEN_SX}>{pickText}</Box>
                         {previewUrl ? (
                             <ImagePicture src={previewUrl} alt={alt ?? (typeof label === 'string' ? label : '')}
                                           ownSx={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}} />
                         ) : (
-                            <ImagePlaceholder ownSx={{display: 'grid', placeItems: 'center', width: '100%', height: '100%'}}>
+                            <ImagePlaceholder id={placeholderId} ownSx={{display: 'grid', placeItems: 'center', width: '100%', height: '100%'}}>
                                 {placeholder ?? <AddPhotoAlternateOutlinedIcon />}
                             </ImagePlaceholder>
                         )}

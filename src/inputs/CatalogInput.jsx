@@ -27,6 +27,7 @@ import {useValidationText} from '@/forms/useValidationText.js';
 import {splitAutocompleteParams} from '@/inputs/autocompleteParams.js';
 import FieldFrame from '@/inputs/FieldFrame.jsx';
 import {LIMIT_MODE, isListFull, listLimitProblemOf, wouldOverfillList} from '@/inputs/fieldLimits.js';
+import {indeterminateInputPropsOf} from '@/inputs/indeterminateCheckbox.js';
 import {selectAllStateOf} from '@/inputs/selectAllState.js';
 import {useLimitWarning} from '@/inputs/useLimitWarning.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
@@ -183,7 +184,8 @@ function CatalogInputContent(props) {
                             {showsBox && (
                                 <Checkbox size="small" tabIndex={-1} disableRipple sx={{p: 0, mr: 1}}
                                           checked={isSelectAll ? selectAllState.allChosen : selected}
-                                          indeterminate={isSelectAll && selectAllState.someChosen} />
+                                          indeterminate={isSelectAll && selectAllState.someChosen}
+                                          slotProps={{input: indeterminateInputPropsOf(isSelectAll && selectAllState.someChosen)}} />
                             )}
                             {isSelectAll ? selectAllLabel : optionLabelOf(option)}
                         </li>

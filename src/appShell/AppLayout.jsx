@@ -170,7 +170,9 @@ const BarBrand = ({logo, wordmark, brandName, brandCaption, homePath, sx}) => {
                     <LayoutBrandText ownSx={{minWidth: 0}}>
                         <LayoutBrandName variant="subtitle2" component="span" noWrap ownSx={{display: 'block', fontWeight: 600, lineHeight: 1.3}}>{brandName}</LayoutBrandName>
                         {/* el renglón chico hereda el color de la barra (sobre el naranja, el gris del texto secundario no se leía) */}
-                        {brandCaption && <LayoutBrandCaption variant="caption" component="span" noWrap ownSx={{display: 'block', lineHeight: 1.3, opacity: 0.8}}>{brandCaption}</LayoutBrandCaption>}
+                        {/* sin transparencia: al 80 % sobre la barra de color daba 3.7:1 (axe; la norma pide 4.5:1). Se distingue
+                            del nombre por su tamaño */}
+                        {brandCaption && <LayoutBrandCaption variant="caption" component="span" noWrap ownSx={{display: 'block', lineHeight: 1.3}}>{brandCaption}</LayoutBrandCaption>}
                     </LayoutBrandText>
                 </>
             )}

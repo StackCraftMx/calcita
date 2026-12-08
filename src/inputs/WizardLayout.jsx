@@ -26,9 +26,15 @@
 //
 // Los textos se cambian con `texts`, con la forma de `common` en los textos del paquete: {wizard: {next: 'Continuar'}}.
 //
+// Para el lector de pantalla, los pasos son una lista en orden (no pestañas) y el abierto lleva aria-current="step"
+// («paso actual»). OJO, MUI 9: su Stepper se vuelve una lista de pestañas (role tablist) en cuanto ve un StepButton
+// directo, y en vertical el paso abierto lleva sus campos ADENTRO de esa lista: axe lo marca (una lista de pestañas solo
+// admite pestañas) y el lector anunciaba «pestaña 2 de 4» sin panel que abrir. Con la parte stepButton de Calcita MUI no
+// lo detecta, y cada título queda como un botón normal que se alcanza con Tab (como en MUI 7).
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaWizardLayout con defaultProps y
-// styleOverrides de sus partes: stepper, phoneSteps, actions, nextReason (el motivo escrito en el teléfono). Con
-// las dos botoneras, las dos son la parte actions.
+// styleOverrides de sus partes: stepper, stepButton, phoneSteps, actions, nextReason (el motivo escrito en el teléfono).
+// Con las dos botoneras, las dos son la parte actions.
 //
 // Genérico del paquete: function (regla de la casa).
 import {useId} from 'react';
@@ -53,6 +59,7 @@ const NO_SKIPPED_KEYS = new Set();
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaWizardLayout)
 const THEME_NAME = 'CalcitaWizardLayout';
 const WizardStepper = piecePart(THEME_NAME, 'Stepper', Stepper);
+const WizardStepButton = piecePart(THEME_NAME, 'StepButton', StepButton);
 const WizardPhoneSteps = piecePart(THEME_NAME, 'PhoneSteps', Box);
 const WizardActions = piecePart(THEME_NAME, 'Actions', Stack);
 const WizardNextReason = piecePart(THEME_NAME, 'NextReason', Typography);
@@ -120,7 +127,15 @@ function WizardLayoutContent(props) {
         }
         const optional = caption && <Typography variant="caption" color="textSecondary">{caption}</Typography>;
         if (isSelectable) {
-            return <StepButton optional={optional} onClick={() => onStepSelect(index)}>{step.label}</StepButton>;
+            // un botón normal y no una pestaña: sin el rol, la marca de elegida ni la posición que MUI 9 le pone, y con Tab
+            // en todos (MUI 9 deja solo el abierto); el abierto se anuncia como «paso actual»
+            return (
+                <WizardStepButton optional={optional} onClick={() => onStepSelect(index)} role={undefined} tabIndex={0}
+                                  aria-selected={undefined} aria-posinset={undefined} aria-setsize={undefined}
+                                  aria-current={index === activeIndex ? 'step' : undefined}>
+                    {step.label}
+                </WizardStepButton>
+            );
         }
         return <StepLabel optional={optional}>{step.label}</StepLabel>;
     };
@@ -197,7 +212,7 @@ function WizardLayoutContent(props) {
             // nonLinear: con los títulos que se pulsan, MUI no debe apagar los pasos de adelante
             <WizardStepper activeStep={activeIndex} orientation="vertical" nonLinear={isSelectable}>
                 {steps.map((step, index) => (
-                    <Step key={step.key} completed={completedOf(step, index)}>
+                    <Step key={step.key} completed={completedOf(step, index)} aria-current={!isSelectable && index === activeIndex ? 'step' : undefined}>
                         {stepTitleOf(step, index)}
                         {/* solo el paso abierto tiene sus campos montados: al cerrarse se desmontan (unmountOnExit). Los botones
                             van solo en el abierto: el que se cierra (la animación dura un momento) ya no es el paso de esos
@@ -223,7 +238,7 @@ function WizardLayoutContent(props) {
             {/* en el teléfono los nombres de los pasos no caben: se dice en qué paso va */}
             <WizardStepper activeStep={activeIndex} alternativeLabel nonLinear={isSelectable} ownSx={{display: {xs: 'none', sm: 'flex'}}}>
                 {steps.map((step, index) => (
-                    <Step key={step.key} completed={completedOf(step, index)}>
+                    <Step key={step.key} completed={completedOf(step, index)} aria-current={!isSelectable && index === activeIndex ? 'step' : undefined}>
                         {stepTitleOf(step, index)}
                     </Step>
                 ))}

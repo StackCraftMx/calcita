@@ -35,6 +35,7 @@ import KeyboardDoubleArrowRightRoundedIcon from '@mui/icons-material/KeyboardDou
 import {useValidationText} from '@/forms/useValidationText.js';
 import FieldFrame from '@/inputs/FieldFrame.jsx';
 import {LIMIT_MODE, listLimitProblemOf, wouldOverfillList} from '@/inputs/fieldLimits.js';
+import {indeterminateInputPropsOf} from '@/inputs/indeterminateCheckbox.js';
 import {selectAllStateOf} from '@/inputs/selectAllState.js';
 import {useLimitWarning} from '@/inputs/useLimitWarning.js';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
@@ -83,7 +84,7 @@ function TransferColumn({title, items, markedValues, onMark, onMarkMany, onMoveO
                 <Checkbox size="small" sx={{p: 0.5}} disabled={disabled || visibleValues.length === 0}
                           checked={markState.allChosen} indeterminate={markState.someChosen}
                           onChange={() => onMarkMany(markState.toggled())}
-                          slotProps={{input: {'aria-label': t('transfer.markVisible', {list: title})}}} />
+                          slotProps={{input: {...indeterminateInputPropsOf(markState.someChosen), 'aria-label': t('transfer.markVisible', {list: title})}}} />
                 <Typography id={titleId} variant="subtitle2" sx={{flexGrow: 1}}>{title}</Typography>
                 <Typography variant="caption" color="textSecondary">
                     {markedValues.length > 0 ? t('transfer.markedOf', {marked: markedValues.length, count: items.length}) : items.length}
@@ -107,8 +108,12 @@ function TransferColumn({title, items, markedValues, onMark, onMarkMany, onMoveO
                     return (
                         <ListItemButton key={item.value} role="option" aria-selected={isMarked} disabled={disabled || item.disabled}
                                         onClick={() => onMark(item.value)} onDoubleClick={() => onMoveOne(item.value)} sx={{py: 0.25}}>
-                            <ListItemIcon sx={{minWidth: 32}}>
-                                <Checkbox size="small" edge="start" tabIndex={-1} disableRipple checked={isMarked} sx={{p: 0.5}} />
+                            {/* la casilla es solo dibujo: lo marcado lo dice la opción (aria-selected). Una casilla de verdad
+                                dentro de la opción era un control dentro de otro (axe: nested-interactive) y sin nombre (label):
+                                se apaga su entrada (disabled, sin el foco) y se esconde del lector; el clic pasa a la opción */}
+                            <ListItemIcon sx={{minWidth: 32}} aria-hidden="true">
+                                <Checkbox size="small" edge="start" tabIndex={-1} disableRipple checked={isMarked} sx={{p: 0.5}}
+                                          slotProps={{input: {disabled: true, style: {pointerEvents: 'none'}}}} />
                             </ListItemIcon>
                             <ListItemText primary={item.label} secondary={item.description} />
                         </ListItemButton>

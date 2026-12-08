@@ -1728,8 +1728,17 @@ pnpm install
 pnpm test        # pruebas sin navegador (node --test)
 pnpm run build   # dist/ con un archivo por módulo y sus tipos en dist/types
 pnpm run check   # pruebas, build, cada componente pintado con el tema por omisión de MUI, el CLI, un proyecto en TypeScript y los ejemplos
+pnpm run check:a11y  # accesibilidad: axe en cada pantalla de los ejemplos (necesita Chrome instalado)
 pnpm run examples  # construye el paquete y abre los ejemplos sin backend en http://localhost:5173
 ```
+
+`pnpm run check:a11y` construye el paquete y los ejemplos y les pasa [axe-core](https://github.com/dequelabs/axe-core) con
+las reglas de WCAG 2.0 y 2.1, niveles A y AA (las mismas que usa la documentación de Playwright): cada pantalla con los tres
+estilos del tema (sin vidrio, con vidrio y minimalista), en claro y oscuro, y los momentos que solo existen al abrir algo
+(el menú de la cuenta, el menú encogido, el teléfono). Corre también antes de publicar: con una sola falla, `npm publish`
+se detiene. `A11Y_REPORT=fallas.json` escribe además cada falla en JSON. Lo que axe no puede decidir (el contraste sobre
+vidrio) se cuenta y se dice, pero no detiene nada; y lo automático no encuentra todo: el teclado y el lector de pantalla
+se prueban a mano.
 
 `pnpm run build` también arma la guía para agentes (`dist/agents/`, ver «Con agentes de IA»). Su catálogo en inglés sale de
 `agents/en/translations.json`: si cambia la primera oración del comentario de arriba de un archivo, o se agrega una pieza,

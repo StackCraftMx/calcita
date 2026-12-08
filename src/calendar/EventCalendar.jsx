@@ -89,6 +89,9 @@ function calendarStylesOf(theme) {
         '--fc-list-event-hover-bg-color': palette.action.hover,
         '--fc-now-indicator-color': palette.error.main,
         '--fc-highlight-color': `color-mix(in srgb, ${palette.primary.main} 14%, transparent)`,
+        // la sombra de los días no laborables, del tono del tema. La de FullCalendar es un gris claro al 30 % y en oscuro
+        // aclaraba la celda: el número del día quedaba a 4.02:1 (axe; la norma pide 4.5:1)
+        '--fc-non-business-color': palette.action.selected,
         '& .fc': {fontFamily: 'inherit', fontSize: theme.typography.body2.fontSize},
         // los números de los días y los encabezados son ligas en FullCalendar: sin subrayado y del color del texto
         '& .fc a': {color: 'inherit', textDecoration: 'none'},
@@ -98,6 +101,9 @@ function calendarStylesOf(theme) {
         '& .fc-event-time': {flexShrink: 0, overflow: 'visible'},
         '& .fc-scrollgrid': {borderRadius: '12px', overflow: 'hidden'},
         '& .fc-list': {borderRadius: '12px'},
+        // los días del mes de al lado: FullCalendar los deja al 30 % y no se leían (1.81:1 sobre blanco; axe). Se distinguen
+        // con el gris del texto secundario, que sí se lee. OJO: la regla de FullCalendar lleva cuatro clases; con menos, ganaba
+        '& .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-top': {opacity: 1, color: palette.text.secondary},
     };
 }
 
@@ -177,6 +183,14 @@ function EventCalendarContent(props) {
                 <FullCalendar locale={language === 'es' ? spanishLocale : 'en'} firstDay={MONDAY} {...fullCalendarProps}
                               ref={calendarRef} plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, ...(fullCalendarProps?.plugins ?? [])]}
                               initialView={initialView} headerToolbar={false} height={height}
+                              // cada día del mes se llama con todo lo que tiene (la fecha y sus citas). FullCalendar le pone de
+                              // nombre solo la fecha (aria-labelledby al número del día) y, con citas adentro, el lector oía
+                              // un nombre que no decía lo que se ve (axe: label-content-name-mismatch). Se quita al montarse
+                              // la celda; la del proyecto (fullCalendarProps.dayCellDidMount) corre después
+                              dayCellDidMount={(cellInfo) => {
+                                  cellInfo.el.removeAttribute('aria-labelledby');
+                                  fullCalendarProps?.dayCellDidMount?.(cellInfo);
+                              }}
                               nowIndicator dayMaxEvents={DAY_MAX_EVENTS} events={coloredEvents} eventDisplay="block"
                               eventContent={renderEvent ? (contentInfo) => renderEvent(events.find((event) => event.id === contentInfo.event.id) ?? contentInfo.event) : undefined}
                               datesSet={(dateInfo) => {
