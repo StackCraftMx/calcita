@@ -31,6 +31,7 @@ import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import {DESKTOP_MEDIA_QUERY, PHONE_MEDIA_QUERY} from '@/appShell/shellSizes.js';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
+import {VISUALLY_HIDDEN_SX} from '@/theme/visuallyHidden.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaInboxLayout)
@@ -67,12 +68,21 @@ function FolderRow({folder, isSelected, onSelect, t}) {
     } else if (color) {
         icon = <InboxLabelDot aria-hidden="true" ownSx={{width: LABEL_DOT_PIXELS, height: LABEL_DOT_PIXELS, borderRadius: '50%', bgcolor: `${color}.main`, ml: 0.5}} />;
     }
+    // cada carpeta en su <li>: un botón suelto dentro de un <ul> rompe la lista (axe: list). La elegida se anuncia como la
+    // actual (aria-current) y su número se lee en palabras («3 sin leer»)
     return (
-        <InboxFolder selected={isSelected} onClick={() => onSelect(id)} ownSx={{borderRadius: 2}}>
-            {icon && <InboxFolderIcon ownSx={{minWidth: 36}}>{icon}</InboxFolderIcon>}
-            <ListItemText primary={label} />
-            {unreadCount > 0 && <InboxFolderCount variant="caption" ownSx={{fontWeight: 700}} aria-label={t('unreadCount', {count: unreadCount})}>{unreadCount}</InboxFolderCount>}
-        </InboxFolder>
+        <Box component="li">
+            <InboxFolder selected={isSelected} aria-current={isSelected || undefined} onClick={() => onSelect(id)} ownSx={{borderRadius: 2}}>
+                {icon && <InboxFolderIcon ownSx={{minWidth: 36}}>{icon}</InboxFolderIcon>}
+                <ListItemText primary={label} />
+                {unreadCount > 0 && (
+                    <InboxFolderCount variant="caption" ownSx={{fontWeight: 700}}>
+                        <span aria-hidden="true">{unreadCount}</span>
+                        <Box component="span" sx={VISUALLY_HIDDEN_SX}>{t('unreadCount', {count: unreadCount})}</Box>
+                    </InboxFolderCount>
+                )}
+            </InboxFolder>
+        </Box>
     );
 }
 

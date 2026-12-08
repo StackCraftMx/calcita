@@ -8,6 +8,11 @@
 //   - «⋯» de cada mensaje con las acciones que dé la pantalla (messageActions);
 //   - renderMessage para pintar lo de adentro de cada renglón a su manera, y texts para cualquier texto.
 //
+// Para el lector de pantalla y el teclado: el monograma que hace de casilla va FUERA del botón que abre el mensaje, encima
+// de su lugar (position absolute). Dentro del botón era un control dentro de otro (axe: nested-interactive): el lector no
+// podía anunciar los dos y el clic de uno se mezclaba con el otro. Se ve igual: el hueco del monograma sigue en el botón.
+// El punto de no leído, el clip y el «(3)» de la conversación se leen en palabras.
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaMessageList con defaultProps y
 // styleOverrides de sus partes: empty, selectedAvatar, item, actions, starButton, itemButton, avatarSlot, avatarButton,
 // avatar, body, text, topRow, unreadDot, sender, threadCount, date, subject, labels.
@@ -36,6 +41,7 @@ import {tagOf} from '@/ui/labels/tagOf.js';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import ActionsMenu from '@/ui/actions/ActionsMenu.jsx';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
+import {VISUALLY_HIDDEN_SX} from '@/theme/visuallyHidden.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
 // el nombre de la pieza en el tema y sus partes (theme.components.CalcitaMessageList)
@@ -61,6 +67,11 @@ const MessagesLabels = piecePart(THEME_NAME, 'Labels', Stack);
 
 const UNREAD_DOT_PIXELS = 8;
 const AVATAR_PIXELS = 40;
+// el relleno del botón del renglón y la separación del monograma arriba (en unidades de spacing). El monograma que hace de
+// casilla va encima del botón, en este mismo lugar: si cambia uno, cambia el otro
+const ITEM_BUTTON_PADDING_X = 2;
+const ITEM_BUTTON_PADDING_TOP = 1;
+const AVATAR_TOP_GAP = 0.5;
 
 /**
  * @param {object} props
@@ -115,42 +126,51 @@ function MessageListContent(props) {
                             {messageActions && <ActionsMenu label={t('messageActions', {subject: message.subject})} actions={messageActions(message)} />}
                         </MessagesActions>
                     )} ownSx={{'& .MuiListItemSecondaryAction-root': {right: 4}}}>
-                        <MessagesItemButton selected={message.id === selectedId || isChecked} onClick={() => onSelect(message.id)} alignItems="flex-start"
-                                        ownSx={{borderRadius: 2, pr: onToggleStar && messageActions ? 10 : 6}}>
-                            <MessagesAvatarSlot ownSx={{mt: 0.5}}>
-                                {/* elegir: el monograma es la casilla (el clic no abre el mensaje). Un botón con papel de casilla y
-                                    no el Checkbox de MUI: el tema le pinta a la casilla marcada un cuadro blanco detrás de su dibujo
-                                    y la palomita salía como un cuadro */}
-                                {onSelectionChange ? (
-                                    <MessagesAvatarButton role="checkbox" aria-checked={isChecked} aria-label={t('select', {subject: message.subject})}
-                                                ownSx={{borderRadius: '50%'}}
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    toggleSelected(message.id, !isChecked);
-                                                }}>
-                                        {isChecked ? (
-                                            <MessagesAvatar ownSx={{width: AVATAR_PIXELS, height: AVATAR_PIXELS, bgcolor: 'primary.main', color: 'primary.contrastText'}}>
-                                                <CheckRoundedIcon />
-                                            </MessagesAvatar>
-                                        ) : avatar}
-                                    </MessagesAvatarButton>
+                        {/* elegir: el monograma es la casilla (el clic no abre el mensaje), fuera del botón del renglón y encima
+                            del hueco que le guarda (ver el encabezado). Un botón con papel de casilla y no el Checkbox de MUI: el
+                            tema le pinta a la casilla marcada un cuadro blanco detrás de su dibujo y la palomita salía como un
+                            cuadro */}
+                        {onSelectionChange && (
+                            <MessagesAvatarButton role="checkbox" aria-checked={isChecked} aria-label={t('select', {subject: message.subject})}
+                                        ownSx={{
+                                            position: 'absolute', zIndex: 1, borderRadius: '50%',
+                                            left: (theme) => theme.spacing(ITEM_BUTTON_PADDING_X),
+                                            top: (theme) => theme.spacing(ITEM_BUTTON_PADDING_TOP + AVATAR_TOP_GAP),
+                                        }}
+                                        onClick={() => toggleSelected(message.id, !isChecked)}>
+                                {isChecked ? (
+                                    <MessagesAvatar ownSx={{width: AVATAR_PIXELS, height: AVATAR_PIXELS, bgcolor: 'primary.main', color: 'primary.contrastText'}}>
+                                        <CheckRoundedIcon />
+                                    </MessagesAvatar>
                                 ) : avatar}
+                            </MessagesAvatarButton>
+                        )}
+                        <MessagesItemButton selected={message.id === selectedId || isChecked} onClick={() => onSelect(message.id)} alignItems="flex-start"
+                                        ownSx={{borderRadius: 2, pl: ITEM_BUTTON_PADDING_X, pt: ITEM_BUTTON_PADDING_TOP, pr: onToggleStar && messageActions ? 10 : 6}}>
+                            <MessagesAvatarSlot ownSx={{mt: AVATAR_TOP_GAP}}>
+                                {/* con la casilla, aquí solo su hueco: ella va encima, fuera del botón */}
+                                {onSelectionChange ? <Box aria-hidden="true" sx={{width: AVATAR_PIXELS, height: AVATAR_PIXELS}} /> : avatar}
                             </MessagesAvatarSlot>
                             {renderMessage ? <MessagesBody ownSx={{minWidth: 0, flex: 1}}>{renderMessage(message)}</MessagesBody> : (
                                 <MessagesText ownSx={{minWidth: 0, flex: 1}}>
                                     <MessagesTopRow direction="row" spacing={1} ownSx={{alignItems: 'center'}}>
+                                        {/* el punto es un dibujo con nombre (role img): un aria-label en una caja sin rol no lo lee
+                                            nadie (axe: aria-prohibited-attr) */}
                                         {message.isUnread && (
-                                            <MessagesUnreadDot component="span" aria-label={t('unread')} ownSx={{width: UNREAD_DOT_PIXELS, height: UNREAD_DOT_PIXELS, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0}} />
+                                            <MessagesUnreadDot component="span" role="img" aria-label={t('unread')} ownSx={{width: UNREAD_DOT_PIXELS, height: UNREAD_DOT_PIXELS, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0}} />
                                         )}
                                         <MessagesSender variant="body2" noWrap ownSx={{fontWeight: weight, flex: 1}}>
                                             {message.from.name}
+                                            {/* se ve «(3)» y se lee «3 mensajes en la conversación» */}
                                             {message.threadCount > 1 && (
-                                                <MessagesThreadCount component="span" variant="caption" color="textSecondary" ownSx={{ml: 0.5}} aria-label={t('threadCount', {count: message.threadCount})}>
-                                                    ({message.threadCount})
+                                                <MessagesThreadCount component="span" variant="caption" color="textSecondary" ownSx={{ml: 0.5}}>
+                                                    <span aria-hidden="true">({message.threadCount})</span>
+                                                    <Box component="span" sx={VISUALLY_HIDDEN_SX}>{t('threadCount', {count: message.threadCount})}</Box>
                                                 </MessagesThreadCount>
                                             )}
                                         </MessagesSender>
-                                        {message.hasAttachments && <AttachFileRoundedIcon fontSize="inherit" color="action" aria-label={t('attachments')} />}
+                                        {/* titleAccess: MUI esconde los íconos del lector; con él, el clip se lee «Trae archivos» */}
+                                        {message.hasAttachments && <AttachFileRoundedIcon fontSize="inherit" color="action" titleAccess={t('attachments')} />}
                                         <MessagesDate variant="caption" color="textSecondary" ownSx={{flexShrink: 0, fontVariantNumeric: 'tabular-nums'}}>
                                             {inboxDateOf(message.receivedAt, new Date(), formatters)}
                                         </MessagesDate>
