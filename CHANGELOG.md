@@ -4,6 +4,84 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.76.0] - 2026-12-08
+
+Accesibilidad. Medida con axe-core 4.14.1 y las reglas de WCAG 2.0 y 2.1, niveles A y AA, en todas las pantallas de los
+ejemplos (74), con los tres estilos del tema (sin vidrio, con vidrio y minimalista) y en claro y oscuro: de 2,565 fallas
+distintas a ninguna, con MUI 9 y con MUI 7.
+
+### Agregado
+
+- **`pnpm run check:a11y`**: la revisión de accesibilidad del repo (`testing/accessibilityCheck.js`). Abre cada pantalla
+  de los ejemplos ya construidos en Chrome, con los tres estilos y los dos modos, más los momentos que solo existen al
+  abrir algo (el aviso de cookies, el menú de la cuenta, el menú encogido con su submenú y el teléfono). Corre también
+  antes de publicar (`prepublishOnly`): con una sola falla no se publica. Lo automático no encuentra todo (Deque, los de
+  axe, miden el 57 % de los problemas): el teclado y el lector de pantalla se siguen probando a mano.
+- Partes nuevas del tema: `item` en `CalcitaSideMenuEntry` (el `<li>` de cada renglón), `tabs` en `CalcitaQuickFilters`
+  (la lista de pestañas) y `stepButton` en `CalcitaWizardLayout` (el título de un paso que se pulsa).
+- Texto nuevo `layout:account.panel` («Su cuenta» / «Your account»): el nombre del panel de la cuenta.
+
+### Cambiado
+
+- **El naranja principal de la paleta de Stackcraft en modo claro es `#C2410C`** (`STACKCRAFT.forgeOnLight`). Forge
+  (`#FF6B1A`) no se leía en claro: 2.85:1 como letra sobre blanco y 2.73:1 con letra clara encima; la norma pide 4.5:1.
+  Eran unas 750 fallas entre botones, ligas, pestañas, chips y el menú. El nuevo da 5.18:1. En oscuro sigue Forge (6.95:1),
+  y Forge queda para lo decorativo (es el `light` de la paleta clara). Solo cambia para quien usa la paleta de fábrica.
+- **La letra que MUI calcula encima de un color se elige con 4.5:1** (`contrastThreshold` en `createToolkitTheme`): con
+  el 3:1 de MUI, un aviso relleno de éxito en oscuro salía con letra blanca sobre verde (3.29:1). El proyecto lo cambia
+  en su paleta.
+- **El texto de muestra de un campo vacío se ve más fuerte** (`opacity.inputPlaceholder` 0.7, antes 0.42): «DD/MM/AAAA»
+  daba 2.36:1 sobre el relleno de los campos.
+- **El avatar con iniciales es el monograma en todos los estilos** (iniciales blancas sobre gris), no solo con vidrio. El
+  de MUI daba 1.79:1 en oscuro (letra casi negra sobre gris oscuro).
+- El botón no elegido de un grupo para elegir (`ToggleButton`) va en el gris del texto secundario (4.43:1 → pasa), y el
+  texto de ayuda de un campo apagado se lee como el de uno encendido (muchas veces dice por qué está apagado).
+- En el minimalista, la letra de una etiqueta o de un botón con borde (tonal) de color va legible sobre su tinte: daban
+  de 3.8 a 4.2:1.
+- **El menú de la cuenta y el del engrane son un diálogo** («Su cuenta», «Ajustes») con las ligas en su lista de menú.
+  Antes todo el panel era un `Menu` de MUI: los ajustes (letra, idioma, claro u oscuro) quedaban dentro de un menú que solo
+  admite opciones, y con el teclado Tab lo cerraba sin pasar por ellos. Ahora Tab recorre todo el panel y Esc lo cierra; al
+  abrir, el foco va a la primera liga, como antes. Se ve igual y conservan las clases `MuiMenu-paper` y `MuiMenu-list`.
+- El conteo de `RouteTabs` va con la letra de su pestaña, sin relleno y con un borde de ese color: su fondo es el de la
+  pestaña y se lee igual que su nombre con cualquier tema. Medido en la pestaña elegida: de 4.80:1 (la pastilla de color
+  del vidrio, en oscuro) a 13.96:1. Un velo de relleno, por tenue que fuera, acercaba el fondo a la letra (4.1:1).
+
+### Arreglado
+
+- **El menú lateral rompía la estructura de lista** (axe: `list` y `listitem`). Cada renglón va en su `<li>` y cada
+  sección es su propia lista con el nombre de su título («Operación, lista, 5 elementos»). El `<nav>` sigue anunciándose
+  como navegación. Encogido, el nombre de un renglón incluye su numerito («Pedidos 12»). En el cajón del teléfono, la
+  liga de la marca se llama con lo que muestra (la marca y su subtítulo), como en la barra.
+- **El botón de la cuenta anunciaba un nombre distinto a lo que se ve** (WCAG 2.5.3): ahora empieza con las iniciales
+  («AM Abrir el menú de su cuenta»; con foto, solo la acción). Esconder las iniciales del lector (`aria-hidden`) no
+  bastaba: se siguen viendo, y quien maneja la computadora con la voz dice lo que ve.
+- **`ServerTable` pisaba en silencio `gridProps.localeText`**: ahora se suman a los de MUI («Pedidos por página»), también
+  en el pie debajo de las tarjetas. Y la pantalla puede mandar su propio aviso de vacío en `gridProps.slots`
+  (`noRowsOverlay`, `noResultsOverlay`); el renglón de `rowWrapper` y la paginación de `showGoToPage` siguen ganando.
+- El botón de ordenar una columna se llama como la columna («Pedido orden ascendente»), no «Ordenar por esta columna».
+- `WizardLayout` con MUI 9: los pasos ya no se anuncian como pestañas (MUI 9 vuelve el Stepper una lista de pestañas y, en
+  vertical, los campos del paso quedaban dentro). Todos los títulos se alcanzan con Tab y el abierto es «paso actual».
+- `QuickFilters`: lo de más (`extra`, un rango de fechas) va fuera de la lista de pestañas, y el número de cada opción se
+  lee en palabras.
+- `TransferListInput`: la casilla de cada opción era un control dentro de otro y sin nombre; ahora es solo dibujo (lo
+  elegido lo dice la opción).
+- `MessageList`: el monograma que hace de casilla va fuera del botón del mensaje; el punto de no leído, el clip y el «(3)»
+  de la conversación se leen en palabras. `InboxLayout`: cada carpeta en su `<li>` y la abierta como la actual.
+- `KanbanBoard`: cada columna con tarjetas es una lista y cada tarjeta un elemento (antes un botón con botones adentro).
+- `CalendarHeatmap`: los cuadritos ya no llevan un nombre que la norma no permite en una caja sin rol.
+- `EventCalendar`: los días del mes de al lado se leen (1.81:1 → texto secundario) y cada día se llama con todo lo que
+  tiene.
+- `RichTextView` ya no se anuncia como caja de texto; `LanguageToggle` empieza su nombre con la clave que se ve
+  («EN, Cambiar a inglés»; entre paréntesis no cuenta); el botón de la vista previa de `ImageInput` se llama con lo que
+  muestra sin imagen y su acción («AM Elegir imagen»).
+- `AppLayout`: el subtítulo de la marca sin transparencia (3.7:1 sobre la barra de color). `ErrorPage`: el código (404) en
+  el gris del texto secundario (3.5:1 en oscuro). `EventCalendar`: la sombra de los días no laborables del tono del tema.
+- El avatar dentro de una etiqueta es el monograma en todos los estilos (2.37:1 con el de MUI).
+- **Con MUI 7, las casillas «a medias»** («Todos los permisos» de `PermissionMatrix` y el «Elegir todos» de
+  `CheckboxGroupInput`, `TransferListInput`, `CatalogInput` y `SelectInput`) llevaban `aria-checked="mixed"`, que la norma
+  no permite en una casilla nativa (axe: `aria-conditional-attr`). Ahora llevan su propiedad `indeterminate`, como ya lo
+  hace MUI 9.
+
 ## [0.75.1] - 2026-12-05
 
 ### Arreglado
