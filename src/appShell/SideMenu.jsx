@@ -9,12 +9,17 @@
 // Con el vidrio del tema, los títulos de sección van como se escriben («Operación») y no en mayúsculas: la guía de Liquid
 // Glass de Apple los dejó de poner en mayúsculas porque se leen mejor.
 //
+// Para el lector de pantalla: la parte list es el <nav> que se anuncia «navegación» (por eso no lleva role="list": le
+// quitaría ese anuncio). Cada sección es una lista propia (<ul> con un <li> por renglón, SideMenuEntry) que se llama como
+// su título, fuera de la lista: «Operación, lista, 5 elementos». OJO: un <li> suelto dentro del <nav>, o el título dentro
+// del <ul>, rompen la lista (axe: list y listitem) y el lector ya no puede anunciar «elemento 3 de 7».
+//
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaSideMenu con defaultProps y
 // styleOverrides de sus partes: scrollArrow, root, brand, brandLogo, brandText, brandName, brandCaption, railTop,
 // listArea, list, section, sectionTitle, sectionTitleText, footer, railBottom.
 //
 // Genérico del paquete: function (regla de la casa).
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {useToolkitNavigation} from '@/toolkit/toolkitContext.js';
 import Box from '@mui/material/Box';
@@ -120,6 +125,8 @@ function SideMenuContent(props) {
     // el menú no lleva barra de desplazamiento (ver abajo): cuando no cabe, se desvanece en la orilla de donde hay más, para
     // que se entienda que se desliza (lo reportaron: «no se entiende que scrollea»)
     const listRef = useRef(null);
+    // el id de cada título de sección (su lista se llama como él): este más el número de la sección
+    const sectionTitleIdPrefix = useId();
     const [hiddenEdges, setHiddenEdges] = useState({top: false, bottom: false});
     useEffect(() => {
         const list = listRef.current;
@@ -149,7 +156,10 @@ function SideMenuContent(props) {
         <MenuRoot ownSx={{display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0}}>
             {showBrand && (
                 <>
-                    <MenuBrand component={RouterLink} to={homePath} onClick={onNavigate} aria-label={brandName}
+                    {/* el nombre de la liga es lo que muestra (la marca y su subtítulo), como en la barra (AppLayout); solo
+                        con la marca en imagen (wordmark) lleva aria-label. Con el nombre solo, el subtítulo que se ve no
+                        estaba en él (WCAG 2.5.3, axe: label-content-name-mismatch) */}
+                    <MenuBrand component={RouterLink} to={homePath} onClick={onNavigate} aria-label={wordmark ? brandName : undefined}
                                 ownSx={{display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 1.25, minHeight: APP_BAR_HEIGHT_PIXELS,
                                      pl: BRAND_LEFT_PADDING, pr: 2, flexShrink: 0}}>
                         {wordmark ? <Wordmark>{wordmark}</Wordmark> : (
@@ -182,34 +192,38 @@ function SideMenuContent(props) {
                           WebkitMaskImage: fadeMask,
                           '&::-webkit-scrollbar': {display: 'none'},
                       }}>
-                    {menuSectionsOf(menuItems, t).map((section, sectionIndex) => (
-                        <MenuSection component="li" key={section.title ?? `section-${sectionIndex}`} ownSx={{listStyle: 'none'}}>
-                            <List dense disablePadding
-                                  subheader={section.title ? (
-                                      <MenuSectionTitle disableSticky component="div"
-                                                     ownSx={(theme) => ({position: 'relative', bgcolor: 'transparent', px: 1.5, pt: 1.5, lineHeight: 2, fontSize: `${sectionTitleFontRem}rem`,
-                                                                      fontWeight: 600, letterSpacing: isAppleStyle ? 0 : '0.08em', textTransform: isAppleStyle ? 'none' : 'uppercase',
-                                                                      color: 'text.secondary', whiteSpace: 'nowrap',
-                                                                      // encogido: en lugar del título, una rayita a media altura del renglón
-                                                                      '&::after': {
-                                                                          content: '""', position: 'absolute', left: '25%', right: '25%', height: '1px',
-                                                                          top: `calc(${theme.spacing(1.5)} + ${sectionTitleFontRem}rem)`, bgcolor: 'divider',
-                                                                          opacity: collapsed ? 1 : 0, transition: theme.transitions.create('opacity'),
-                                                                      }})}>
-                                          <MenuSectionTitleText component="span" ownSx={fadeWhenCollapsed}>{section.title}</MenuSectionTitleText>
-                                      </MenuSectionTitle>
-                                  ) : null}>
-                                {section.menuItems.map((menuItem) => (
-                                    <SideMenuEntry key={menuItem.to ?? menuItemLabelOf(menuItem, t)} menuItem={menuItem} activeItem={activeItem} collapsed={collapsed}
-                                                   onNavigate={onNavigate} menuBadges={menuBadges} labelOverflow={labelOverflow} />
-                                ))}
-                            </List>
-                        </MenuSection>
-                    ))}
+                    {menuSectionsOf(menuItems, t).map((section, sectionIndex) => {
+                        const titleId = section.title ? `${sectionTitleIdPrefix}-${sectionIndex}` : undefined;
+                        return (
+                            <MenuSection key={section.title ?? `section-${sectionIndex}`}>
+                                {/* el título va antes de su lista y no adentro: un <ul> solo lleva <li> */}
+                                {section.title && (
+                                    <MenuSectionTitle id={titleId} disableSticky component="div"
+                                                   ownSx={(theme) => ({position: 'relative', bgcolor: 'transparent', px: 1.5, pt: 1.5, lineHeight: 2, fontSize: `${sectionTitleFontRem}rem`,
+                                                                    fontWeight: 600, letterSpacing: isAppleStyle ? 0 : '0.08em', textTransform: isAppleStyle ? 'none' : 'uppercase',
+                                                                    color: 'text.secondary', whiteSpace: 'nowrap',
+                                                                    // encogido: en lugar del título, una rayita a media altura del renglón
+                                                                    '&::after': {
+                                                                        content: '""', position: 'absolute', left: '25%', right: '25%', height: '1px',
+                                                                        top: `calc(${theme.spacing(1.5)} + ${sectionTitleFontRem}rem)`, bgcolor: 'divider',
+                                                                        opacity: collapsed ? 1 : 0, transition: theme.transitions.create('opacity'),
+                                                                    }})}>
+                                        <MenuSectionTitleText component="span" ownSx={fadeWhenCollapsed}>{section.title}</MenuSectionTitleText>
+                                    </MenuSectionTitle>
+                                )}
+                                <List dense disablePadding aria-labelledby={titleId}>
+                                    {section.menuItems.map((menuItem) => (
+                                        <SideMenuEntry key={menuItem.to ?? menuItemLabelOf(menuItem, t)} menuItem={menuItem} activeItem={activeItem} collapsed={collapsed}
+                                                       onNavigate={onNavigate} menuBadges={menuBadges} labelOverflow={labelOverflow} />
+                                    ))}
+                                </List>
+                            </MenuSection>
+                        );
+                    })}
                     {/* la tarjeta de abajo va al final de lo que se desliza, no fija: en una pantalla baja (el teléfono acostado) se
                         comía el menú y solo se veía «Inicio» (lo reportaron) */}
                     {footer && (
-                        <MenuFooter component="li" ownSx={{listStyle: 'none', pt: 2, px: 0.5, display: collapsed ? 'none' : 'block'}}>{footer}</MenuFooter>
+                        <MenuFooter ownSx={{pt: 2, px: 0.5, display: collapsed ? 'none' : 'block'}}>{footer}</MenuFooter>
                     )}
                 </MenuList>
                 {hiddenEdges.top && (
