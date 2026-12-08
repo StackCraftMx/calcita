@@ -21,6 +21,8 @@
 // - Lo que axe no puede decidir («incomplete»: el contraste de un texto sobre vidrio con backdrop-filter no se puede
 //   calcular desde el CSS) se cuenta y se dice, pero no detiene la publicación.
 // - Usa el Chrome instalado en la máquina (channel chrome): playwright-core no descarga navegadores.
+// - Dice su avance mientras revisa (cada 15 pantallas, por estilo y modo): tarda unos 7 minutos y, callada hasta el
+//   final, dentro de npm publish parecía colgada y se detenía a medias.
 // - Los ejemplos se sirven con un servidor propio de Node en un puerto libre que da el sistema: nunca choca con un
 //   servidor de desarrollo que esté abierto.
 //
@@ -93,6 +95,8 @@ const OPEN_MILLISECONDS = 500;
 const CLICK_TIMEOUT_MILLISECONDS = 5000;
 // ligas a archivos (descargas, el PDF de la política): no son pantallas
 const FILE_LINK = /\.(pdf|csv|xlsx|png|svg|json|xml|cer|key|webmanifest)$/;
+// cada cuántas pantallas dice su avance, en el recorrido y en cada estilo con su modo
+const PROGRESS_EVERY_PAGES = 15;
 // cuántos lugares de una misma falla se escriben (los demás se cuentan)
 const PLACES_SHOWN = 3;
 // cuántos ejemplos de lo que axe no pudo decidir se guardan por regla (en el JSON de A11Y_REPORT)
@@ -407,6 +411,9 @@ async function crawlPaths(browser, baseUrl, problems) {
     while (pending.length > 0 && visited.length < MAX_PAGES) {
         const path = pending.shift();
         visited.push(path);
+        if (visited.length % PROGRESS_EVERY_PAGES === 0) {
+            console.log(`  ${visited.length} pantallas encontradas…`);
+        }
         try {
             await openAndSettle(page, `${baseUrl}${path}`);
             for (const nextPath of await internalPathsOf(page)) {
@@ -466,12 +473,16 @@ async function acceptCookies(page) {
  */
 async function scanVariant(browser, baseUrl, paths, variant, findings, problems) {
     const variantName = `${LOOK_NAMES[variant.look]}, ${COLOR_SCHEME_NAMES[variant.colorScheme]}`;
+    const variantStartedAt = performance.now();
     const page = await openVariantPage(browser, variant);
     try {
         await openAndSettle(page, `${baseUrl}/`);
         await scan(page, findings, `/ con el aviso de cookies (${variantName})`);
         await acceptCookies(page);
-        for (const path of paths) {
+        for (const [index, path] of paths.entries()) {
+            if ((index + 1) % PROGRESS_EVERY_PAGES === 0) {
+                console.log(`  ${variantName}: ${index + 1} de ${paths.length}`);
+            }
             const place = `${path} (${variantName})`;
             try {
                 await openAndSettle(page, `${baseUrl}${path}`);
@@ -500,6 +511,7 @@ async function scanVariant(browser, baseUrl, paths, variant, findings, problems)
     } finally {
         await phonePage.context().close();
     }
+    console.log(`  ${variantName}: terminado en ${Math.round((performance.now() - variantStartedAt) / 1000)} s`);
 }
 
 if (!existsSync(join(EXAMPLES_BUILD, 'index.html'))) {
@@ -515,8 +527,11 @@ const findings = createFindings();
 const problems = [];
 let paths = [];
 
+console.log(`Revisión de accesibilidad (axe-core ${axe.version}, WCAG 2.0 y 2.1, A y AA). Busco las pantallas de los ejemplos…`);
 try {
     paths = await crawlPaths(browser, baseUrl, problems);
+    console.log(`${paths.length} pantallas. Las reviso con los estilos ${Object.values(LOOK_NAMES).join(', ')}, en claro y oscuro: seis `
+        + 'ventanas a la vez, unos 6 minutos.');
     // cada estilo con cada modo en su propia ventana, todas a la vez: una tras otra tardaban el triple
     const variants = Object.keys(LOOK_NAMES).flatMap((look) => Object.keys(COLOR_SCHEME_NAMES).map((colorScheme) => ({look, colorScheme})));
     await Promise.all(variants.map((variant) => scanVariant(browser, baseUrl, paths, variant, findings, problems)));
@@ -525,5 +540,6 @@ try {
     server.close();
 }
 
+console.log('');
 printReport(findings, paths.length, problems, Math.round((performance.now() - startedAt) / 1000));
 process.exit(findings.failures.length > 0 || problems.length > 0 ? 1 : 0);
