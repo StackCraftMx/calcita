@@ -34,6 +34,9 @@ function RichTextViewContent(props) {
         content: value ?? '',
         editable: false,
         immediatelyRender: false,
+        // OJO: Tiptap le pone role="textbox" a todo editor, también al que solo muestra. Una caja de texto sin nombre que no
+        // se puede escribir confundía al lector de pantalla (axe: aria-input-field-name). Aquí es texto que se lee: sin rol
+        editorProps: {attributes: {role: 'none'}},
     }, [value, features.join(',')]);
 
     return (

@@ -57,11 +57,14 @@ function LanguageToggleContent(props) {
     // con dos: un botón que cambia al otro
     if (languages.length <= 2) {
         const next = languages.find((entry) => entry.code !== current.code) ?? current;
-        // el aviso de siempre para español e inglés; para otro idioma, con su nombre
-        const ariaLabel = t(`language.switchTo.${next.code}`, {defaultValue: t('language.switchToNamed', {name: next.label})});
+        // el aviso de siempre para español e inglés; para otro idioma, con su nombre. Empieza con la clave que se ve
+        // («EN, Cambiar a inglés»): quien maneja la computadora con la voz dice «EN» y el nombre tiene que contenerlo (WCAG
+        // 2.5.3). OJO: entre paréntesis no cuenta; axe quita lo que va entre paréntesis antes de comparar. El idioma (lang)
+        // va solo en la clave: el nombre del botón está en el idioma de la app
+        const ariaLabel = `${next.code.toUpperCase()}, ${t(`language.switchTo.${next.code}`, {defaultValue: t('language.switchToNamed', {name: next.label})})}`;
         return (
-            <LanguageButton sx={sx} size="small" variant="text" onClick={() => choose(next.code)} lang={next.code} aria-label={ariaLabel} ownSx={buttonSx}>
-                {next.code.toUpperCase()}
+            <LanguageButton sx={sx} size="small" variant="text" onClick={() => choose(next.code)} aria-label={ariaLabel} ownSx={buttonSx}>
+                <span lang={next.code}>{next.code.toUpperCase()}</span>
             </LanguageButton>
         );
     }
@@ -70,8 +73,8 @@ function LanguageToggleContent(props) {
     return (
         <>
             <LanguageButton sx={sx} size="small" variant="text" onClick={(event) => setMenuAnchor(event.currentTarget)} aria-haspopup="menu"
-                    aria-expanded={Boolean(menuAnchor)} aria-label={t('language.choose', {name: current.label})} ownSx={buttonSx}>
-                {current.code.toUpperCase()}
+                    aria-expanded={Boolean(menuAnchor)} aria-label={`${current.code.toUpperCase()}, ${t('language.choose', {name: current.label})}`} ownSx={buttonSx}>
+                <span lang={current.code}>{current.code.toUpperCase()}</span>
             </LanguageButton>
             <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
                 {languages.map((entry) => (

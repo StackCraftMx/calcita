@@ -26,6 +26,7 @@ import Typography from '@mui/material/Typography';
 import {useValidationText} from '@/forms/useValidationText.js';
 import FieldFrame from '@/inputs/FieldFrame.jsx';
 import {LIMIT_MODE, isListFull, listLimitProblemOf, wouldOverfillList} from '@/inputs/fieldLimits.js';
+import {indeterminateInputPropsOf} from '@/inputs/indeterminateCheckbox.js';
 import {selectAllStateOf} from '@/inputs/selectAllState.js';
 import {useLimitWarning} from '@/inputs/useLimitWarning.js';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
@@ -149,7 +150,8 @@ function SelectInputContent(props) {
                 {multiple && selectAll && (
                     <SelectOption value={SELECT_ALL_VALUE} disabled={isSelectAllBlocked} ownSx={{fontWeight: 600, ...WITHOUT_CHECKMARK}}>
                         <Checkbox size="small" tabIndex={-1} disableRipple sx={{p: 0, mr: 1}}
-                                  checked={selectAllState.allChosen} indeterminate={selectAllState.someChosen} />
+                                  checked={selectAllState.allChosen} indeterminate={selectAllState.someChosen}
+                                  slotProps={{input: indeterminateInputPropsOf(selectAllState.someChosen)}} />
                         {selectAllState.allChosen ? t('form.unselectAll') : t('form.selectAll', {count: options.length})}
                     </SelectOption>
                 )}
