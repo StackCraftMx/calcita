@@ -16,6 +16,7 @@ import {paletteOf} from '@/theme/components/paletteOf.js';
 import {textSizeOf} from '@/theme/appleTracking.js';
 import {accentTextStylesOf, fieldWellStylesOf} from '@/theme/glassSurface.js';
 import {lightDarkStylesOf} from '@/theme/lightDarkStyles.js';
+import {mergeStyles} from '@/theme/mergeComponents.js';
 import {cssTokenOf} from '@/theme/cssTokens.js';
 
 /**
@@ -140,12 +141,13 @@ export function minimalComponents() {
             defaultProps: {disableElevation: true},
             styleOverrides: {
                 root: {borderRadius: RADIUS_PIXELS.control, boxShadow: 'none'},
-                // el de borde es «tonal»: el tinte de su color, sin la raya
-                outlined: ({ownerState, theme}) => ({
+                // el de borde es «tonal»: el tinte de su color, sin la raya. Su letra, del color pero legible
+                // (accentTextStylesOf): el color tal cual sobre su propio tinte daba 3.8 a 4.2:1 (axe; la norma pide 4.5:1)
+                outlined: ({ownerState, theme}) => mergeStyles({
                     border: 0,
                     backgroundColor: tintOf(theme, ownerState.color),
                     '&:hover': {border: 0, backgroundColor: tintOf(theme, ownerState.color, TINT_PERCENT.hover)},
-                }),
+                }, ownerState.color && ownerState.color !== 'inherit' ? accentTextStylesOf(theme, ownerState.color) : {}),
             },
         },
         MuiButtonGroup: {defaultProps: {disableElevation: true}},
@@ -179,12 +181,15 @@ export function minimalComponents() {
                 }),
             },
         },
-        // la etiqueta con borde también es tonal: el tinte de su color (o el gris si no lleva color)
+        // la etiqueta con borde también es tonal: el tinte de su color (o el gris si no lleva color). Su letra, del color pero
+        // legible (accentTextStylesOf): el color tal cual sobre su propio tinte daba 4.14:1 en «Pagado» y «Pendiente» (axe)
         MuiChip: {
             styleOverrides: {
                 outlined: ({ownerState, theme}) => ({
                     border: 0,
-                    ...(ownerState.color && ownerState.color !== 'default' ? {backgroundColor: tintOf(theme, ownerState.color)} : tonalFillOf(theme)),
+                    ...(ownerState.color && ownerState.color !== 'default'
+                        ? mergeStyles({backgroundColor: tintOf(theme, ownerState.color)}, accentTextStylesOf(theme, ownerState.color))
+                        : tonalFillOf(theme)),
                 }),
             },
         },

@@ -312,12 +312,13 @@ function pickerDayOverridesOf(todayClass) {
 }
 
 /**
- * El monograma de Apple: iniciales blancas sobre gris, en claro y en oscuro (MONOGRAM_GRAY).
+ * El monograma de Apple: iniciales blancas sobre gris, en claro y en oscuro (MONOGRAM_GRAY). Lo usan el avatar y el avatar
+ * dentro de una etiqueta en todos los estilos del tema (MuiAvatar.js y MuiChip.js), no solo con vidrio.
  *
  * @param {object} theme
  * @returns {object}
  */
-function monogramOf(theme) {
+export function monogramOf(theme) {
     return lightDarkStylesOf(theme, {color: WHITE_LABEL, backgroundColor: MONOGRAM_GRAY.light}, {color: WHITE_LABEL, backgroundColor: MONOGRAM_GRAY.dark});
 }
 
@@ -762,18 +763,10 @@ export function glassComponents({surfaces = false} = {}) {
         // color con el brillo del botón principal (el «prominente»). Las que solo informan (el estado en un renglón de la
         // tabla) son contenido y se quedan como están: «Don't use Liquid Glass in the content layer» (HIG «Materials»).
         // OJO: MUI marca el cursor encima y el foco con dos clases (&.MuiChip-clickable:hover); con una sola, ganaba su gris.
-        // el avatar con iniciales es el «monograma» de Apple (el de Contactos): iniciales BLANCAS sobre un gris que las deja leer.
-        // El de MUI ponía letras oscuras sobre gris en claro y claras sobre gris en oscuro, y casi no se leían (lo reportaron).
-        // Un avatar con foto no cambia (la foto tapa el fondo)
-        MuiAvatar: {
-            styleOverrides: {
-                colorDefault: ({theme}) => monogramOf(theme),
-            },
-        },
+        // el avatar con iniciales (el monograma) lo pone el tema en todos sus estilos: MuiAvatar.js
         MuiChip: {
             styleOverrides: {
-                // el avatar dentro de una etiqueta («Con avatar»): el mismo monograma; MUI le ponía su gris de letra
-                avatar: ({theme}) => monogramOf(theme),
+                // el avatar dentro de una etiqueta («Con avatar»): el monograma, en todos los estilos (MuiChip.js)
                 root: ({ownerState, theme}) => {
                     const isFilledWithColor = ownerState.variant !== 'outlined' && ownerState.color && ownerState.color !== 'default';
                     const darkLabel = isFilledWithColor ? whiteLabelOf(theme, ownerState.color) : {};

@@ -6,6 +6,7 @@
 //
 // Funciones puras, sin React: function (regla de la casa).
 import {MuiAppBar} from '@/theme/components/MuiAppBar.js';
+import {MuiAvatar} from '@/theme/components/MuiAvatar.js';
 import {MuiBackdrop} from '@/theme/components/MuiBackdrop.js';
 import {MuiButton} from '@/theme/components/MuiButton.js';
 import {MuiButtonBase} from '@/theme/components/MuiButtonBase.js';
@@ -14,7 +15,9 @@ import {MuiDataGrid} from '@/theme/components/MuiDataGrid.js';
 import {MuiDialog} from '@/theme/components/MuiDialog.js';
 import {MuiDrawer} from '@/theme/components/MuiDrawer.js';
 import {MuiFieldCorners} from '@/theme/components/MuiFieldCorners.js';
+import {MuiFormHelperText} from '@/theme/components/MuiFormHelperText.js';
 import {MuiMenuItem} from '@/theme/components/MuiMenuItem.js';
+import {MuiToggleButton} from '@/theme/components/MuiToggleButton.js';
 import {MuiTypography} from '@/theme/components/MuiTypography.js';
 
 /**
@@ -23,6 +26,7 @@ import {MuiTypography} from '@/theme/components/MuiTypography.js';
 export function toolkitComponents() {
     return {
         ...MuiAppBar(),
+        ...MuiAvatar(),
         ...MuiBackdrop(),
         ...MuiButton(),
         ...MuiButtonBase(),
@@ -31,7 +35,9 @@ export function toolkitComponents() {
         ...MuiDialog(),
         ...MuiDrawer(),
         ...MuiFieldCorners(),
+        ...MuiFormHelperText(),
         ...MuiMenuItem(),
+        ...MuiToggleButton(),
         ...MuiTypography(),
     };
 }

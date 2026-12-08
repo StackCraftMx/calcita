@@ -3,9 +3,12 @@
 //
 // Las decisiones que ya se probaron, con su porqué:
 //   1. El lienzo es Cloud #FAFAFA y las tarjetas blanco puro: se distinguen sin sombras.
-//   2. Forge #FF6B1A es el principal en los DOS modos: 3.2:1 sobre Cloud (AA para texto en negrita de 14 px o más) y
-//      6.78:1 sobre Carbon. Un solo naranja simplifica la marca.
-//   3. El texto sobre Forge se invierte con el modo: Cloud (claro) en modo claro, Carbon (oscuro) en modo oscuro.
+//   2. Forge #FF6B1A es el principal en modo OSCURO (6.95:1 sobre Carbon). En modo CLARO el principal es Forge oscurecido
+//      (forgeOnLight, #C2410C): 5.18:1 sobre blanco y 4.96:1 con letra Cloud encima. Forge tal cual no se lee en claro:
+//      2.85:1 sobre blanco y 2.73:1 con letra Cloud encima, y la norma (WCAG AA) pide 4.5:1; ni siquiera llega al 3:1 del
+//      texto grande. Lo midió axe en los ejemplos: unas 750 fallas entre botones, ligas, pestañas, chips y el menú. Forge
+//      sigue siendo la marca: lo decorativo (logo, ilustraciones) y el «light» de la paleta clara.
+//   3. El texto sobre el principal se invierte con el modo: Cloud (claro) en modo claro, Carbon (oscuro) en modo oscuro.
 //   4. El aviso (warning) es ÁMBAR, no naranja: un naranja de aviso se confundía con el botón principal; el ámbar se
 //      distingue también con daltonismo.
 //   5. El secundario es neutro (Steel / Mist): una sola identidad de color y escala de grises (lo que hacen Vercel o
@@ -20,6 +23,10 @@ export const STACKCRAFT = Object.freeze({
     forge: '#FF6B1A',
     ember: '#CC5614',
     spark: '#FF8A4D',
+    // el principal en modo claro: Forge oscurecido hasta leerse sobre blanco y con letra blanca encima (ver la decisión 2)
+    forgeOnLight: '#C2410C',
+    // su tono al pasar el mouse y al presionar (el «dark» de MUI) en modo claro
+    forgeOnLightPressed: '#9A3412',
     // neutros
     carbon: '#0A0A0A',
     iron: '#1A1A1A',
@@ -47,7 +54,7 @@ const STACKCRAFT_GREY = Object.freeze({
 
 /** La paleta del modo claro. */
 export const stackcraftLightPalette = Object.freeze({
-    primary: {main: STACKCRAFT.forge, light: STACKCRAFT.spark, dark: STACKCRAFT.ember, contrastText: STACKCRAFT.cloud},
+    primary: {main: STACKCRAFT.forgeOnLight, light: STACKCRAFT.forge, dark: STACKCRAFT.forgeOnLightPressed, contrastText: STACKCRAFT.cloud},
     secondary: {main: STACKCRAFT.steel, light: STACKCRAFT.mist, dark: STACKCRAFT.iron, contrastText: STACKCRAFT.cloud},
     success: {main: '#15803d', light: '#4ade80', dark: '#14532d', contrastText: STACKCRAFT.cloud},
     warning: {main: '#b45309', light: '#fbbf24', dark: '#92400e', contrastText: STACKCRAFT.cloud},
