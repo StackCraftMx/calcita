@@ -6,5 +6,5 @@
 // coinciden», {filters} (toServerTableParams los deja como la query de la tabla):
 //   api.post('/orders/cancel', selection.isAllMatching ? {filters: selection.filters, reason} : {ids: selection.ids, reason})
 export {
-    cancelOrder, cancelOrders, getOrder, getOrderEvents, getOrderHistoryPage, getOrdersPage, sendPaymentRemindersTo,
+    cancelOrder, cancelOrders, getOrder, getOrderEvents, getOrderHistoryPage, getOrderProducts, getOrdersPage, sendPaymentRemindersTo,
 } from '@/fakeServer/ordersServer.js';

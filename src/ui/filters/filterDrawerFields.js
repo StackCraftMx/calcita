@@ -21,7 +21,8 @@
 // (drawerProblemsOf). Nada se borra solo.
 //
 // Lo demás que deba estar bien (un filtro obligatorio, dos que se exigen uno al otro) lo dice la pantalla con su esquema de
-// yup o su función validate (screenProblemsOf): el aviso va debajo de cada campo y no deja buscar.
+// yup o su función validate (screenProblemsOf): el aviso va debajo de cada campo y no deja buscar. Sale de los campos que
+// ya tocó la persona (changedKeysAfter) o de todos al picar «Buscar».
 //
 // Los textos llegan ya traducidos (label, options[].label); los de la casa salen de `t` (common.filterDrawer).
 //
@@ -328,6 +329,31 @@ export function screenProblemsOf(values, {validate, schema} = {}) {
         }
     }
     return problems;
+}
+
+/**
+ * Las llaves que ya tocó la persona, después de escribir una: de esas el cajón enseña el aviso de la pantalla (de todas,
+ * después de picar «Buscar»). Con touched se suma. Con touched false se quita: la pantalla acomodó ese campo (una cascada
+ * que limpia lo que colgaba del campo de arriba) y no debe salir en rojo por algo que la persona no hizo, aunque antes sí lo
+ * hubiera tocado. Si no cambia nada regresa el mismo Set, así React no vuelve a pintar.
+ *
+ * @param {Set<string>} changedKeys
+ * @param {string} key
+ * @param {boolean} touched
+ * @returns {Set<string>}
+ */
+export function changedKeysAfter(changedKeys, key, touched) {
+    const isTouched = Boolean(touched);
+    if (changedKeys.has(key) === isTouched) {
+        return changedKeys;
+    }
+    const nextKeys = new Set(changedKeys);
+    if (isTouched) {
+        nextKeys.add(key);
+    } else {
+        nextKeys.delete(key);
+    }
+    return nextKeys;
 }
 
 /**

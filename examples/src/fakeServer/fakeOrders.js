@@ -38,6 +38,12 @@ export const PAYMENT_METHODS = Object.freeze({
 });
 
 /** Lo que le puede pasar a un pedido, en el orden en que suele pasar (su historial). */
+/** Las categorías de los productos: los códigos que viajan en el API. */
+export const PRODUCT_CATEGORIES = Object.freeze({
+    furniture: 'furniture',
+    electronics: 'electronics',
+});
+
 export const ORDER_EVENTS = Object.freeze({
     created: 'created',
     paid: 'paid',
@@ -105,14 +111,16 @@ const CUSTOMERS = [
 
 // popularity: de cada 20 pedidos, cuántos son de ese producto (así la gráfica por producto no sale pareja)
 const PRODUCTS = [
-    {name: 'Silla de oficina', price: '2450.00', popularity: 6},
-    {name: 'Lámpara de escritorio', price: '689.90', popularity: 4},
-    {name: 'Teclado inalámbrico', price: '899.45', popularity: 3},
-    {name: 'Escritorio de madera', price: '5890.00', popularity: 2},
-    {name: 'Monitor de 27 pulgadas', price: '6299.00', popularity: 2},
-    {name: 'Pizarrón blanco', price: '1280.00', popularity: 2},
-    {name: 'Archivero metálico', price: '3150.00', popularity: 1},
+    {name: 'Silla de oficina', category: PRODUCT_CATEGORIES.furniture, price: '2450.00', popularity: 6},
+    {name: 'Lámpara de escritorio', category: PRODUCT_CATEGORIES.electronics, price: '689.90', popularity: 4},
+    {name: 'Teclado inalámbrico', category: PRODUCT_CATEGORIES.electronics, price: '899.45', popularity: 3},
+    {name: 'Escritorio de madera', category: PRODUCT_CATEGORIES.furniture, price: '5890.00', popularity: 2},
+    {name: 'Monitor de 27 pulgadas', category: PRODUCT_CATEGORIES.electronics, price: '6299.00', popularity: 2},
+    {name: 'Pizarrón blanco', category: PRODUCT_CATEGORIES.furniture, price: '1280.00', popularity: 2},
+    {name: 'Archivero metálico', category: PRODUCT_CATEGORIES.furniture, price: '3150.00', popularity: 1},
 ];
+/** Los productos de la tienda con su categoría: el catálogo del cajón de Pedidos, donde la categoría acota los productos. */
+export const STORE_PRODUCTS = Object.freeze(PRODUCTS.map(({name, category}) => Object.freeze({name, category})));
 // cada producto aparece en la lista tantas veces como su popularidad; el de cada pedido se escoge de aquí
 const PRODUCT_PICKS = PRODUCTS.flatMap((product) => Array.from({length: product.popularity}, () => product));
 
@@ -158,6 +166,7 @@ function orderOf(orderNumber, storeDate, daysOld) {
         customer_name: customer.name,
         customer_email: customer.email,
         product_name: product.name,
+        product_category: product.category,
         quantity,
         // el importe se calcula con Money: precio por piezas, al centavo y sin pasar por decimales
         total: Money.fromString(product.price, {currency: STORE_CURRENCY}).times(quantity).amount(),

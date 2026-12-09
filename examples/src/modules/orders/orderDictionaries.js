@@ -18,6 +18,12 @@ export const PAYMENT_METHOD = Object.freeze({
     cash: dictionaryEntryOf('cash', 'paymentMethod.cash', 'default', {icon: PaymentsOutlinedIcon}),
 });
 
+// la categoría de un producto: en el cajón de búsqueda acota la lista de productos (una cascada)
+export const PRODUCT_CATEGORY = Object.freeze({
+    furniture: dictionaryEntryOf('furniture', 'productCategory.furniture', 'default'),
+    electronics: dictionaryEntryOf('electronics', 'productCategory.electronics', 'default'),
+});
+
 // lo que destaca de un pedido en su encabezado: se pinta como insignia solo si al pedido le aplica
 export const ORDER_FLAG = Object.freeze({
     secondAttempt: dictionaryEntryOf('secondAttempt', 'orderFlag.secondAttempt', 'warning', {icon: ReplayOutlinedIcon}),

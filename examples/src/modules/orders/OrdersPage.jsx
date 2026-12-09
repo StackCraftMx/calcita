@@ -34,18 +34,21 @@ import {DateInput} from '@stackcraftmx/calcita/date-pickers';
 import {Money} from '@stackcraftmx/calcita/money';
 
 import {ORDERS_TABLE_PREFIX, ORDER_STATUS} from '@/core';
-import {CANCELABLE_ORDER_STATUSES, CANCEL_REASON_MAX_LENGTH, PAYMENT_METHOD} from '@/modules/orders/orderDictionaries.js';
+import {CANCELABLE_ORDER_STATUSES, CANCEL_REASON_MAX_LENGTH, PAYMENT_METHOD, PRODUCT_CATEGORY} from '@/modules/orders/orderDictionaries.js';
 import {cancelOrders, getOrdersPage, sendPaymentRemindersTo} from '@/modules/orders/ordersApi.js';
 import {OrderCard} from '@/modules/orders/OrdersCards.jsx';
+import {ProductCategoryField, ProductField} from '@/modules/orders/ProductFilterFields.jsx';
 import {PurchaseHoursField} from '@/modules/orders/PurchaseHoursField.jsx';
 import {ORDERS_LIST_KEY, orderDetailPathOf} from '@/modules/orders/ordersPaths.js';
+import {useOrderProducts} from '@/modules/orders/useOrderProducts.js';
 
 // OJO: constantes de módulo. Un objeto nuevo en cada pintada reinicia el estado de la tabla (ServerTable arma con ellos
 // cómo se lee la URL)
 const ORDER_FILTER_DEFAULTS = Object.freeze({
     contains: '', number: '', customer_name: '', product_name: '', status: [], payment_method: [], created_from: '', created_to: '',
-    // los del cajón de búsqueda que no están en otro lado: piezas desde y hasta, el total con su operador y la hora de compra
-    quantity_min: '', quantity_max: '', total: '', created_time_from: '', created_time_to: '',
+    // los del cajón de búsqueda que no están en otro lado: piezas desde y hasta, el total con su operador, la hora de compra y
+    // la categoría con su producto
+    quantity_min: '', quantity_max: '', total: '', created_time_from: '', created_time_to: '', product_category: '', product: '',
 });
 const ORDER_FILTER_KINDS = Object.freeze({
     contains: FILTER_KINDS.text,
@@ -61,6 +64,8 @@ const ORDER_FILTER_KINDS = Object.freeze({
     total: FILTER_KINDS.text,
     created_time_from: FILTER_KINDS.text,
     created_time_to: FILTER_KINDS.text,
+    product_category: FILTER_KINDS.text,
+    product: FILTER_KINDS.text,
 });
 // el cajón de búsqueda con el calendario de los formularios de la app (el de MUI X, en español) en lugar del del navegador;
 // para todas las listas de un proyecto va una vez en el tema: components.CalcitaFilterDrawer.defaultProps.slots
@@ -85,6 +90,8 @@ export const OrdersPage = () => {
     // el «Regresar» de la página que sigue dice «Regresar a los pedidos»
     usePageName('orders:list.backLabel');
     const canCancelOrders = useCan({ability: 'orders.cancel'});
+    // los productos con su categoría, para la cascada del cajón
+    const {products, isLoading: isLoadingProducts} = useOrderProducts();
     const [cancelReason, setCancelReason] = useState('');
     // lo que se va a cancelar, para el título del diálogo («¿Cancelar 5 pedidos?»)
     const [selectionToCancel, setSelectionToCancel] = useState(null);
@@ -171,6 +178,21 @@ export const OrdersPage = () => {
         {name: 'payment_method', label: t('drawer.paymentMethod'), kind: FILTER_FIELD_KIND.checkboxes,
             options: Object.keys(PAYMENT_METHOD).map((value) => ({value, label: labelOf(lookup(PAYMENT_METHOD, value), t)}))},
         {name: 'customer_name', label: t('drawer.customer'), kind: FILTER_FIELD_KIND.text, placeholder: t('drawer.customerPlaceholder')},
+        // una cascada: la categoría acota los productos y, al cambiarla, limpia el producto sin darlo por tocado
+        {
+            name: 'product_category', label: t('drawer.category'), kind: FILTER_FIELD_KIND.custom,
+            chipFormat: (category) => labelOf(lookup(PRODUCT_CATEGORY, category), t),
+            render: (drawerField) => (
+                <ProductCategoryField {...drawerField} label={t('drawer.category')} allLabel={t('drawer.allCategories')} productKey="product"
+                                      categories={Object.keys(PRODUCT_CATEGORY).map((value) => ({value, label: labelOf(lookup(PRODUCT_CATEGORY, value), t)}))} />
+            ),
+        },
+        {
+            name: 'product', label: t('drawer.product'), kind: FILTER_FIELD_KIND.custom,
+            render: (drawerField) => (
+                <ProductField {...drawerField} label={t('drawer.product')} products={products} isLoading={isLoadingProducts} categoryKey="product_category" />
+            ),
+        },
         {name: 'quantity', label: t('drawer.quantity'), kind: FILTER_FIELD_KIND.numberRange, suffix: t('drawer.piecesSuffix')},
         // un pedido no se hace en el futuro: el calendario no deja escoger después de hoy y si se teclea, no deja buscar
         {name: 'created', label: t('drawer.created'), kind: FILTER_FIELD_KIND.dateRange, keys: {from: 'created_from', to: 'created_to'}, disableFuture: true},
@@ -186,11 +208,19 @@ export const OrdersPage = () => {
     ];
     // lo que el cajón exige además de sus rangos: el aviso sale debajo del campo y «Buscar» no busca hasta que se corrija
     const validateDrawer = (values) => {
+        const problems = {};
         const customer = String(values.customer_name ?? '').trim();
-        return customer && customer.length < MIN_CUSTOMER_LETTERS ? {customer_name: t('drawer.customerTooShort', {count: MIN_CUSTOMER_LETTERS})} : {};
+        if (customer && customer.length < MIN_CUSTOMER_LETTERS) {
+            problems.customer_name = t('drawer.customerTooShort', {count: MIN_CUSTOMER_LETTERS});
+        }
+        // la categoría acota la lista de productos y se pide junto con uno de ellos: con categoría, el producto (o «Todas»)
+        if (values.product_category && !values.product) {
+            problems.product = t('drawer.productRequired');
+        }
+        return problems;
     };
     // los chips de lo que solo pone el cajón (los demás ya tienen el suyo abajo)
-    const drawerChips = filterDrawerChipsOf(drawerFields.filter((field) => ['quantity', 'total', 'purchase_hours'].includes(field.name)), {t: commonT});
+    const drawerChips = filterDrawerChipsOf(drawerFields.filter((field) => ['product_category', 'product', 'quantity', 'total', 'purchase_hours'].includes(field.name)), {t: commonT});
 
     // los chips llevan el texto ya traducido: por eso se arman aquí, con t
     const chipConfig = buildChipConfig({

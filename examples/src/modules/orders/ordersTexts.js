@@ -73,6 +73,10 @@ export const ordersTexts = {
                 created: 'Fecha del pedido',
                 total: 'Total',
                 purchaseHours: 'Hora de compra',
+                category: 'Categoría',
+                allCategories: 'Todas',
+                product: 'Producto',
+                productRequired: 'Escoja un producto de esa categoría, o «Todas».',
             },
             chips: {
                 number: 'Pedido',
@@ -156,6 +160,10 @@ export const ordersTexts = {
                 card: {label: 'Tarjeta', tooltip: 'Pago con tarjeta de crédito o débito.'},
                 transfer: {label: 'Transferencia', tooltip: 'Pago por transferencia bancaria.'},
                 cash: {label: 'Efectivo', tooltip: 'Pago en efectivo en una tienda de conveniencia.'},
+            },
+            productCategory: {
+                furniture: {label: 'Muebles', tooltip: 'Sillas, escritorios, pizarrones y archiveros.'},
+                electronics: {label: 'Electrónica', tooltip: 'Lámparas, teclados y monitores.'},
             },
             orderFlag: {
                 secondAttempt: {label: 'Segundo intento de entrega', tooltip: 'La primera vez no se pudo entregar: la paquetería volvió otro día.'},
@@ -243,6 +251,10 @@ export const ordersTexts = {
                 created: 'Order date',
                 total: 'Total',
                 purchaseHours: 'Time of purchase',
+                category: 'Category',
+                allCategories: 'All',
+                product: 'Product',
+                productRequired: 'Choose a product of that category, or «All».',
             },
             chips: {
                 number: 'Order',
@@ -326,6 +338,10 @@ export const ordersTexts = {
                 card: {label: 'Card', tooltip: 'Paid with a credit or debit card.'},
                 transfer: {label: 'Transfer', tooltip: 'Paid by bank transfer.'},
                 cash: {label: 'Cash', tooltip: 'Paid in cash at a convenience store.'},
+            },
+            productCategory: {
+                furniture: {label: 'Furniture', tooltip: 'Chairs, desks, whiteboards and file cabinets.'},
+                electronics: {label: 'Electronics', tooltip: 'Lamps, keyboards and monitors.'},
             },
             orderFlag: {
                 secondAttempt: {label: 'Second delivery attempt', tooltip: 'The first time it could not be delivered: the carrier came back another day.'},

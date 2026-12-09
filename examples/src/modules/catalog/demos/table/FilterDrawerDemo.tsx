@@ -2,7 +2,8 @@
 // de la tabla. Lo que se cambia adentro es un borrador: la lista no se mueve hasta «Buscar». Aquí sale de la izquierda y
 // suelto, con el calendario del navegador; Pedidos usa el de la app (slots={{dateInput: DateInput}}). Conectado a
 // ServerTable va con su botón «Filtros (N)» y sus chips. Lo que la pantalla exige (una moneda escogida, un plazo con tope) va
-// en schema (yup) y validate: el aviso sale debajo del campo al cambiarlo o al picar «Buscar», y no deja buscar.
+// en schema (yup) y validate: el aviso sale debajo del campo al cambiarlo o al picar «Buscar», y no deja buscar. La sucursal
+// depende de la región (una cascada): al cambiar la región se limpia sin darla por tocada y no sale en rojo hasta «Buscar».
 //
 //
 //   <ServerTable … filterDefaults={{...DEFAULTS, ...filterDrawerDefaultsOf(FIELDS)}} filterKinds={{...KINDS, ...filterDrawerKindsOf(FIELDS)}}
@@ -12,15 +13,46 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import {FILTER_DRAWER_ANCHOR, FILTER_FIELD_KIND, FilterDrawer, activeDrawerFilterCountOf} from '@stackcraftmx/calcita';
+import {CatalogInput, FILTER_DRAWER_ANCHOR, FILTER_FIELD_KIND, FilterDrawer, SelectInput, activeDrawerFilterCountOf} from '@stackcraftmx/calcita';
 import {MonthInput} from '@stackcraftmx/calcita/date-pickers';
 import * as Yup from 'yup';
 
-// lo que el cajón le da a un campo propio: el borrador completo, sus llaves y lo que esté mal en cada una
-type CustomFieldProps = {values: Record<string, unknown>, setValue: (key: string, value: unknown) => void, keys: string[], errors: Record<string, string>};
+// lo que el cajón le da a un campo propio: su valor, el borrador completo, sus llaves y lo que esté mal en cada una. Con
+// {touched: false}, setValue escribe sin darlo por tocado (su aviso espera a «Buscar»)
+type CustomFieldProps = {
+    value: unknown, onChange: (next: unknown) => void, values: Record<string, unknown>,
+    setValue: (key: string, value: unknown, options?: {touched?: boolean}) => void, keys: string[], errors: Record<string, string>,
+};
+
+// la cascada: cada región con sus sucursales
+const REGIONS = [{value: 'north', label: 'Norte'}, {value: 'center', label: 'Centro'}, {value: 'south', label: 'Sur'}];
+const BRANCHES_BY_REGION: Record<string, Array<{code: string, label: string}>> = {
+    north: [{code: 'MTY', label: 'Monterrey'}, {code: 'SLT', label: 'Saltillo'}],
+    center: [{code: 'CDMX', label: 'Ciudad de México'}, {code: 'PUE', label: 'Puebla'}],
+    south: [{code: 'MID', label: 'Mérida'}, {code: 'OAX', label: 'Oaxaca'}],
+};
 
 // 1. Los campos, una vez: su tipo dice cómo se pinta y cómo viaja
 const FIELDS = [
+    // una cascada: al cambiar la región, la sucursal de antes ya no es de ahí y se limpia SIN darla por tocada
+    // ({touched: false}); así «Escoja la sucursal» no sale en rojo por algo que la persona no hizo. «Buscar» sí lo dice
+    {
+        name: 'region', label: 'Región', kind: FILTER_FIELD_KIND.custom,
+        render: ({value, setValue, errors}: CustomFieldProps) => (
+            <SelectInput label="Región" value={String(value ?? '')} options={REGIONS} error={errors.region}
+                         onChange={(region: string) => {
+                             setValue('branch', '', {touched: false});
+                             setValue('region', region);
+                         }} />
+        ),
+    },
+    {
+        name: 'branch', label: 'Sucursal', kind: FILTER_FIELD_KIND.custom,
+        render: ({value, onChange, values, errors}: CustomFieldProps) => (
+            <CatalogInput label="Sucursal" value={String(value ?? '')} onChange={onChange} options={BRANCHES_BY_REGION[String(values.region)] ?? []}
+                          error={errors.branch} />
+        ),
+    },
     {name: 'currency', label: 'Moneda', kind: FILTER_FIELD_KIND.select, options: [{value: 'MXN', label: 'Pesos'}, {value: 'USD', label: 'Dólares'}]},
     {name: 'channel', label: 'Canal', kind: FILTER_FIELD_KIND.checkboxes, options: [{value: 'store', label: 'Tienda'}, {value: 'web', label: 'En línea'}]},
     {name: 'term', label: 'Plazo', kind: FILTER_FIELD_KIND.numberRange, suffix: 'días'},
@@ -41,14 +73,18 @@ const FIELDS = [
     },
 ];
 
-// 2. Lo que la pantalla exige, con las llaves de los filtros: la moneda con yup (los montos se comparan en una sola) y el
-// tope del plazo con una función (el «hasta» de un rango es term_max)
-const SCHEMA = Yup.object({currency: Yup.string().required('Escoja la moneda: los montos se comparan en una sola')});
+// 2. Lo que la pantalla exige, con las llaves de los filtros: la región, su sucursal y la moneda con yup (los montos se
+// comparan en una sola) y el tope del plazo con una función (el «hasta» de un rango es term_max)
+const SCHEMA = Yup.object({
+    region: Yup.string().required('Escoja la región'),
+    branch: Yup.string().required('Escoja la sucursal'),
+    currency: Yup.string().required('Escoja la moneda: los montos se comparan en una sola'),
+});
 const validate = (values: Record<string, unknown>) => (Number(values.term_max) > 360 ? {term_max: 'El plazo llega hasta 360 días'} : {});
 
 const FilterDrawerDemo = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [filters, setFilters] = useState<Record<string, unknown>>({currency: 'MXN'});
+    const [filters, setFilters] = useState<Record<string, unknown>>({region: 'north', branch: 'MTY', currency: 'MXN'});
     const activeCount = activeDrawerFilterCountOf(FIELDS, filters);
 
     return (
