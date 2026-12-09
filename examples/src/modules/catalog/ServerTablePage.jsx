@@ -89,6 +89,7 @@ const FILTER_DRAWER_EXTENSIONS = [
     {id: 'table', option: 'ServerTableFilterDrawer (en toolbarExtra)', example: '<ServerTable … toolbarExtra={<ServerTableFilterDrawer fields={FIELDS} />} />'},
     {id: 'setup', option: 'filterDrawerDefaultsOf · filterDrawerKindsOf · filterDrawerChipsOf', example: 'chipConfig={buildChipConfig(filterDrawerChipsOf(FIELDS, {t, formatDate}))}'},
     {id: 'custom', option: "kind: 'custom' · render({value, onChange, values, setValue, keys, errors})", example: "{name: 'zone', kind: 'custom', render: ({value, onChange}) => <MiMapa value={value} onChange={onChange} />}"},
+    {id: 'cascade', option: "setValue(llave, valor, {touched: false})", example: "onChange={(region) => { setValue('branch', '', {touched: false}); setValue('region', region); }}"},
     {id: 'customRange', option: "kind: 'custom' · keys · isBackwards", example: "{name: 'period', kind: 'custom', keys: {from: 'period_from', to: 'period_to'}, isBackwards: (from, to) => to < from, render: …}"},
     {id: 'dateLimits', option: 'minDate · maxDate · disablePast · disableFuture', example: "{name: 'paid', kind: 'dateRange', minDate: '2026-01-01', disableFuture: true}"},
     {id: 'checks', option: 'schema · validate', example: "schema={Yup.object({currency: Yup.string().required()})} validate={(values) => (values.buyer ? {} : {buyer: 'Escoja el comprador'})}"},
