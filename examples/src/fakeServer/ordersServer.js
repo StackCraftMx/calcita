@@ -9,7 +9,7 @@ import {Money} from '@stackcraftmx/calcita/money';
 
 import {MENU_BADGE_KEYS} from '@/core';
 import {ApiError} from '@/fakeServer/ApiError.js';
-import {ORDER_STATUSES, STORE_CURRENCY, fakeOrders, orderEventsOf} from '@/fakeServer/fakeOrders.js';
+import {ORDER_STATUSES, STORE_CURRENCY, STORE_PRODUCTS, fakeOrders, orderEventsOf} from '@/fakeServer/fakeOrders.js';
 import {NETWORK_DELAY_MILLISECONDS, waitLikeNetwork} from '@/fakeServer/networkDelay.js';
 import {serverTextOf} from '@/fakeServer/serverMessages.js';
 import {containsText, rowsMatchingFilters, serverPageOf} from '@/fakeServer/serverPage.js';
@@ -52,6 +52,9 @@ const ORDER_FILTER_RULES = Object.freeze({
     number: (order, search) => containsText(order.number, search),
     customer_name: (order, search) => containsText(order.customer_name, search),
     product_name: (order, search) => containsText(order.product_name, search),
+    // el cajón: la categoría y el producto de esa categoría (la cascada), cada uno exacto
+    product_category: (order, category) => order.product_category === category,
+    product: (order, productName) => order.product_name === productName,
     status: (order, statuses) => statuses.includes(order.status),
     payment_method: (order, methods) => methods.includes(order.payment_method),
     // el rango de fechas son días de la tienda (AAAA-MM-DD), con los dos extremos adentro
@@ -128,6 +131,18 @@ export async function getOrdersPage(request, signal) {
     await waitLikeNetwork(NETWORK_DELAY_MILLISECONDS, signal);
     const page = serverPageOf(fakeOrders, request, ORDER_PAGE_RULES);
     return {...page, rows: page.rows.map(orderResponseOf)};
+}
+
+/**
+ * GET /orders/products: los productos de la tienda con su categoría, para el cajón de búsqueda (al escoger la categoría,
+ * el producto se escoge de los suyos).
+ *
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Array<{name: string, category: string}>>}
+ */
+export async function getOrderProducts(signal) {
+    await waitLikeNetwork(NETWORK_DELAY_MILLISECONDS, signal);
+    return STORE_PRODUCTS;
 }
 
 /**
