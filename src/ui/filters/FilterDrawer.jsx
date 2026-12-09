@@ -13,6 +13,11 @@
 // rango propio con sus dos llaves (keys). Para conectarlo a ServerTable con su botón y sus chips: ServerTableFilterDrawer de
 // /table.
 //
+// UNA CASCADA (un campo que depende de otro: la sucursal de la región escogida): al cambiar el de arriba, su campo propio
+// limpia el de abajo con setValue(llave, '', {touched: false}). Ese queda como no tocado, aunque la persona ya lo hubiera
+// usado, y su aviso (una sucursal obligatoria) no sale en rojo por algo que la persona no hizo; «Buscar» los enseña todos
+// igual. Sin la opción, todo lo que escribe setValue cuenta como tocado por la persona.
+//
 // LAS FECHAS: por omisión, el calendario del navegador (así el cajón no obliga a instalar MUI X). Una app que ya trae
 // /date-pickers pone el suyo para que el cajón y sus formularios se vean igual: slots={{dateInput: DateInput}} en el cajón,
 // o una vez en el tema para todas las listas (components.CalcitaFilterDrawer.defaultProps.slots). El campo recibe name,
@@ -48,8 +53,8 @@ import {useFormatters} from '@/toolkit/useFormatters.js';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 import {
-    COMPARISON_OPERATOR, FILTER_FIELD_KIND, comparisonOf, comparisonTextOf, dateRangeBoundsOf, drawerProblemsOf, drawerValuesOf,
-    emptyDrawerValuesOf, filterKeysOf, screenProblemsOf,
+    COMPARISON_OPERATOR, FILTER_FIELD_KIND, changedKeysAfter, comparisonOf, comparisonTextOf, dateRangeBoundsOf, drawerProblemsOf,
+    drawerValuesOf, emptyDrawerValuesOf, filterKeysOf, screenProblemsOf,
 } from '@/ui/filters/filterDrawerFields.js';
 import {todayInZone} from '@/ui/metrics/heatmapScale.js';
 
@@ -184,7 +189,8 @@ function DrawerField({field, values, setValue, errorOf, today, stackPairsBelow, 
         }
         case FILTER_FIELD_KIND.custom: {
             // el contrato del campo propio: su valor, todo el borrador (values y setValue: un rango propio acota un extremo con
-            // el otro o escribe en la otra llave), sus llaves y lo que esté mal en cada una, ya dicho (errors)
+            // el otro o escribe en la otra llave; una cascada limpia lo que colgaba con {touched: false}), sus llaves y lo que
+            // esté mal en cada una, ya dicho (errors)
             const keys = filterKeysOf(field);
             const errors = Object.fromEntries(keys.map((fieldKey) => [fieldKey, errorOf(fieldKey)]).filter(([, text]) => text));
             return field.render({value: values[key], onChange: (next) => setValue(key, next), values, setValue, keys, errors});
@@ -199,7 +205,8 @@ function DrawerField({field, values, setValue, errorOf, today, stackPairsBelow, 
  * @param {boolean} props.open
  * @param {() => void} props.onClose
  * @param {object[]} props.fields los campos (filterDrawerFields.js): {name, label, kind, options?, keys?, prefix?, suffix?, decimals?, operators?,
- *     minDate?, maxDate?, disablePast?, disableFuture?, render?, isBackwards?…}
+ *     minDate?, maxDate?, disablePast?, disableFuture?, render?, isBackwards?…}. El render de un campo propio recibe {value,
+ *     onChange, values, setValue, keys, errors}; setValue(llave, valor, {touched: false}) escribe sin darlo por tocado
  * @param {Record<string, unknown>} props.values los filtros puestos hoy (de ahí sale el borrador al abrir)
  * @param {(values: Record<string, unknown>) => void} props.onApply todos los campos del cajón juntos, al picar «Buscar»
  * @param {'left'|'right'} [props.anchor] de qué lado sale (FILTER_DRAWER_ANCHOR); por omisión la derecha
@@ -272,9 +279,11 @@ function FilterDrawerContent(props) {
         }
         return translateValidationMessage(validationT, screenProblems[key], {label: labelOfKey(key), readMessage: readValidationMessage, fieldName: key});
     };
-    const setValue = (key, value) => {
+    // escribe una llave del borrador. Lo que cambia la persona queda tocado y su aviso ya se puede enseñar; con
+    // {touched: false} es la pantalla la que acomoda un campo (una cascada) y ese queda sin tocar hasta «Buscar»
+    const setValue = (key, value, {touched = true} = {}) => {
         setDraft((current) => ({...current, [key]: value}));
-        setChangedKeys((current) => (current.has(key) ? current : new Set(current).add(key)));
+        setChangedKeys((current) => changedKeysAfter(current, key, touched));
     };
     const isCloseAtEnd = closePlacement === FILTER_DRAWER_CLOSE_PLACEMENT.end;
     const closeButton = (

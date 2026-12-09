@@ -390,6 +390,24 @@ entonces no busca; al abrir el cajón o con «Limpiar» no sale nada en rojo.
                          validate={(values) => (values.buyer ? {} : {buyer: 'Escoja el comprador'})} />
 ```
 
+Un campo que depende de otro (una cascada: la sucursal de la región escogida) se limpia desde el campo de arriba con
+`setValue(llave, '', {touched: false})`. Queda como no tocado, aunque la persona ya lo hubiera usado, y su aviso no sale
+en rojo hasta «Buscar»: el rojo es de lo que tocó la persona, no de lo que acomodó la pantalla. Sin la opción, `setValue`
+cuenta como tocado, como siempre.
+
+```jsx
+{
+    name: 'region', label: 'Región', kind: FILTER_FIELD_KIND.custom,
+    render: ({value, setValue}) => (
+        <SelectInput label="Región" value={value} options={REGIONS}
+                     onChange={(region) => {
+                         setValue('branch', '', {touched: false});  // la sucursal de antes ya no es de esta región
+                         setValue('region', region);
+                     }} />
+    ),
+},
+```
+
 ```jsx
 import {DateInput, TimeInput} from '@stackcraftmx/calcita/date-pickers';
 

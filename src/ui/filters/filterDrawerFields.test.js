@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import {
     FILTER_FIELD_KIND, FILTER_FIELD_PROBLEM, activeDrawerFilterCountOf, comparisonOf, comparisonTextOf, dateLimitsOf, dateRangeBoundsOf,
     drawerProblemsOf, drawerValuesOf, emptyDrawerValuesOf, filterDrawerChipsOf, filterDrawerKindsOf, filterKeysOf, invalidRangesOf,
-    screenProblemsOf,
+    screenProblemsOf, changedKeysAfter,
 } from '@/ui/filters/filterDrawerFields.js';
 import * as Yup from 'yup';
 
@@ -135,4 +135,20 @@ test('lo que dice la pantalla: su esquema de yup y su función, juntos; en la mi
 test('un esquema mal armado truena y no se esconde como aviso', () => {
     const broken = {validateSync: () => { throw new TypeError('schema.validateSync is broken'); }};
     assert.throws(() => screenProblemsOf({}, {schema: broken}), TypeError);
+});
+
+test('lo que toca la persona se marca; lo que la pantalla acomoda con touched false se queda o vuelve sin marca', () => {
+    const untouched = new Set();
+    // la persona escoge la región: se marca
+    const afterRegion = changedKeysAfter(untouched, 'region', true);
+    assert.deepEqual([...afterRegion], ['region']);
+    // la pantalla limpia la sucursal que colgaba de la región: sin marca, no sale en rojo
+    assert.equal(changedKeysAfter(afterRegion, 'branch', false), afterRegion);
+    // la persona ya había escogido una sucursal y luego cambia la región: al limpiarla, la marca se quita
+    const afterBranch = changedKeysAfter(afterRegion, 'branch', true);
+    assert.deepEqual([...afterBranch].sort(), ['branch', 'region']);
+    assert.deepEqual([...changedKeysAfter(afterBranch, 'branch', false)], ['region']);
+    // sin cambio, el mismo Set (React no vuelve a pintar) y el de antes no se toca
+    assert.equal(changedKeysAfter(afterBranch, 'region', true), afterBranch);
+    assert.deepEqual([...afterBranch].sort(), ['branch', 'region']);
 });
