@@ -4,6 +4,21 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.77.0] - 2026-12-08
+
+Una cascada en el cajón de búsqueda sin rojo de más. La 0.76.0 se quedó en GitHub y no llegó a npm: lo suyo
+(accesibilidad, abajo) sale en npm con esta.
+
+### Agregado
+
+- `FilterDrawer`: el `setValue` que recibe un campo propio (`kind: 'custom'`) acepta un tercer argumento,
+  `{touched: false}`, que escribe un valor sin darlo por tocado. Sirve para una cascada: al cambiar la región, su campo
+  limpia la sucursal con `setValue('branch', '', {touched: false})` y la sucursal (obligatoria) no sale en rojo por algo
+  que la persona no hizo. El campo queda como no tocado aunque la persona ya lo hubiera usado; «Buscar» enseña los avisos
+  de todos, como siempre. Sin el argumento, `setValue` cuenta como tocado, igual que antes.
+- Ejemplos: la cascada en la demo del cajón de Hecho en Calcita (región → sucursal, las dos obligatorias) y en Pedidos
+  (categoría → producto, con el catálogo de productos del servidor de mentira; con categoría se pide el producto).
+
 ## [0.76.0] - 2026-12-08
 
 Accesibilidad. Medida con axe-core 4.14.1 y las reglas de WCAG 2.0 y 2.1, niveles A y AA, en todas las pantallas de los
