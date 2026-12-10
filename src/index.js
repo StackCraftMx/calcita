@@ -67,7 +67,9 @@ export {default as BarActionButton} from '@/appShell/BarActionButton.jsx';
 export {default as BarSearch} from '@/appShell/BarSearch.jsx';
 export {ACTIONS_MENU_ROW, default as ActionsMenu} from '@/ui/actions/ActionsMenu.jsx';
 export {SELECTION_PHONE_LAYOUT, default as SelectionActions, selectionFloatsOnPhone} from '@/ui/actions/SelectionActions.jsx';
-export {BAR_ACTION_LABEL, BAR_ACTIONS_PLACEMENT, useBarActionsPlacement, useCloseBarActionsMenu} from '@/appShell/barActionsSlot.js';
+export {
+    BAR_ACTION_LABEL, BAR_ACTIONS_PLACEMENT, BAR_ACTIONS_PLACEMENT_MODE, useBarActionsPlacement, useCloseBarActionsMenu,
+} from '@/appShell/barActionsSlot.js';
 export {BAR_CAPSULE_HEIGHT_PIXELS, default as BarCapsule} from '@/appShell/BarCapsule.jsx';
 export {usesMobileTabBar} from '@/appShell/tabBarRule.js';
 export {SettingSection, default as AppearanceSettings} from '@/appShell/AppearanceSettings.jsx';

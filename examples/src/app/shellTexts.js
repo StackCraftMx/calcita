@@ -30,6 +30,8 @@ export const shellTexts = {
                 surfacesWarning: 'Vidrio también en las tarjetas: pesa más en equipos modestos y Apple pide el contenido sin vidrio.',
                 bar: {label: 'Barra de arriba', capsules: 'Cápsulas', band: 'Franja'},
             },
+            // dónde van las acciones de cada pantalla en escritorio (BarActionsPlacementSetting)
+            barActions: {label: 'Acciones de cada pantalla', bar: 'En la barra', inlineOnDesktop: 'En la pantalla'},
             footer: {
                 title: 'Ejemplos sin backend',
                 text: 'Los datos son de mentira y viven en la memoria del navegador.',
@@ -80,6 +82,7 @@ export const shellTexts = {
                 surfacesWarning: 'Glass on cards too: heavier on modest devices, and Apple keeps content without glass.',
                 bar: {label: 'Top bar', capsules: 'Capsules', band: 'Band'},
             },
+            barActions: {label: 'Screen actions', bar: 'In the bar', inlineOnDesktop: 'On the screen'},
             footer: {
                 title: 'Examples without a backend',
                 text: 'The data is fake and lives in the browser memory.',

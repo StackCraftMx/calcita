@@ -12,8 +12,9 @@
 // Cómo recorre: empieza en la portada y sigue cada liga interna, como quien pica todo; una pantalla nueva del catálogo
 // entra sola, sin lista que mantener. Cada pantalla se revisa con los tres estilos del tema (sin vidrio, con vidrio y
 // minimalista) en claro y en oscuro, seis ventanas a la vez. Además revisa momentos que solo existen al abrir algo
-// (MOMENTS, abajo): el aviso de cookies, el menú de la cuenta, el menú lateral encogido con su submenú flotante y, en el
-// teléfono, su menú (la barra de pestañas con «Más», o el cajón sin vidrio).
+// (MOMENTS, abajo): el aviso de cookies, el menú de la cuenta, el menú lateral encogido con su submenú flotante, las
+// acciones de cada pantalla dentro de la pantalla en escritorio (AppLayout barActionsPlacement) y, en el teléfono, su
+// menú (la barra de pestañas con «Más», o el cajón sin vidrio).
 //
 // Lo que hay que saber:
 // - Lo automático no encuentra todo: Deque, los de axe, miden que encuentra el 57 % de los problemas. Esto es el piso; el
@@ -264,6 +265,24 @@ async function scan(page, findings, place) {
     findings.add(results, owners, place);
 }
 
+// las acciones de cada pantalla dentro de la pantalla en escritorio (AppLayout barActionsPlacement inlineOnDesktop): los
+// ejemplos lo eligen con el ajuste «Acciones de cada pantalla», que guardan con esta llave. Una pantalla de cada forma:
+// la tabla con su búsqueda, la bandeja con dos grupos, una acción con su nombre y una descarga
+const BAR_ACTIONS_STORAGE_KEY = 'calcita-examples:bar-actions';
+const INLINE_ON_DESKTOP = 'inlineOnDesktop';
+const INLINE_ACTIONS_PATHS = Object.freeze(['/orders', '/mail', '/branches', '/reports']);
+const INLINE_ACTIONS_MOMENTS = INLINE_ACTIONS_PATHS.map((path) => ({
+    name: `con las acciones dentro de la pantalla en ${path}`,
+    open: async (page) => {
+        await page.evaluate(({key, value}) => window.localStorage.setItem(key, value), {key: BAR_ACTIONS_STORAGE_KEY, value: INLINE_ON_DESKTOP});
+        await openAndSettle(page, new URL(path, page.url()).href);
+    },
+    close: async (page) => {
+        await page.evaluate((key) => window.localStorage.removeItem(key), BAR_ACTIONS_STORAGE_KEY);
+        await openAndSettle(page, new URL('/', page.url()).href);
+    },
+}));
+
 // Los momentos que solo existen al abrir algo. Cada uno empieza en una pantalla ya abierta y deja la página como la
 // encontró (lo que se abre se cierra), para que el siguiente empiece igual.
 const MOMENTS = Object.freeze([
@@ -297,6 +316,7 @@ const MOMENTS = Object.freeze([
             await page.waitForTimeout(OPEN_MILLISECONDS);
         },
     },
+    ...INLINE_ACTIONS_MOMENTS,
 ]);
 
 // en el teléfono, el menú: con vidrio (y el minimalista en cápsulas) es la barra de pestañas y su «Más»; sin vidrio, el

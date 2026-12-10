@@ -364,6 +364,16 @@ quiere menos a la vista aunque quepan, `maxVisible={{phone: 3, desktop: 5}}` les
 app: `CalcitaBarActions: {defaultProps: {maxVisible: …}}`). Las `actions` de `PageHeading` ya suben solas, y `ServerTable`
 sube su búsqueda con `searchInBar`. «Hecho en Calcita» → «Marco y menú» lo enseña vivo.
 
+Si en su producto las acciones son de la pantalla y no de la app, `AppLayout` las deja dentro de cada pantalla en
+escritorio: junto al título de `PageHeading`, donde la pantalla puso su `BarActions`, y la búsqueda de la tabla en la
+tabla. En el teléfono siguen flotando arriba, a un pulgar. Se pone una vez en el marco, o en el tema
+(`CalcitaAppLayout: {defaultProps: {barActionsPlacement: …}}`), y ninguna pantalla se toca. Dentro de la pantalla no se
+mide el ancho: se ven todas o, con `maxVisible.desktop`, las del tope y el «⋯».
+
+```jsx
+<AppLayout barActionsPlacement={BAR_ACTIONS_PLACEMENT_MODE.inlineOnDesktop} …>   {/* por omisión .bar: en la barra */}
+```
+
 Cuando los filtros de una lista ya no caben arriba de la tabla, la búsqueda en cajón: `FilterDrawer` sale de un lado
 (`anchor`) con los campos declarados una vez (`FILTER_FIELD_KIND`: texto, una o varias opciones, catálogo, casillas, rango de
 números, de fechas, monto con operador o uno propio); lo que se cambia adentro no mueve la lista hasta «Buscar». Con
@@ -1753,8 +1763,8 @@ pnpm run examples  # construye el paquete y abre los ejemplos sin backend en htt
 `pnpm run check:a11y` construye el paquete y los ejemplos y les pasa [axe-core](https://github.com/dequelabs/axe-core) con
 las reglas de WCAG 2.0 y 2.1, niveles A y AA (las mismas que usa la documentación de Playwright): cada pantalla con los tres
 estilos del tema (sin vidrio, con vidrio y minimalista), en claro y oscuro, y los momentos que solo existen al abrir algo
-(el menú de la cuenta, el menú encogido, el teléfono). Corre también antes de publicar: con una sola falla, `npm publish`
-se detiene. `A11Y_REPORT=fallas.json` escribe además cada falla en JSON. Lo que axe no puede decidir (el contraste sobre
+(el menú de la cuenta, el menú encogido, las acciones dentro de la pantalla, el teléfono). Corre también antes de publicar:
+con una sola falla, `npm publish` se detiene. `A11Y_REPORT=fallas.json` escribe además cada falla en JSON. Lo que axe no puede decidir (el contraste sobre
 vidrio) se cuenta y se dice, pero no detiene nada; y lo automático no encuentra todo: el teclado y el lector de pantalla
 se prueban a mano.
 
