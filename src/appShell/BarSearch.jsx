@@ -1,6 +1,8 @@
 // Una caja de búsqueda que sube a la barra de la app, como el buscador de las ventanas de macOS: sin usar se encoge a la
 // lupa, al picarla (o llegar con Tab) se estira, y con texto se queda abierta. En el teléfono con cápsulas flota arriba con
 // las demás; sin barra en cápsulas se queda donde la pantalla la puso. Escape borra lo escrito y la suelta.
+// En escritorio sin lugar en la barra (la app pidió las acciones dentro de cada pantalla con AppLayout barActionsPlacement,
+// o la barra se fundió con el menú) también se queda en la pantalla, y va con el ancho de la caja de pantalla.
 //
 //   <BarSearch value={query} onChange={setQuery} placeholder="Buscar por título o etiqueta" />
 //
@@ -18,6 +20,7 @@ import SearchIcon from '@mui/icons-material/Search';
 
 import BarActions from '@/appShell/BarActions.jsx';
 import {BAR_CAPSULE_HEIGHT_PIXELS} from '@/appShell/BarCapsule.jsx';
+import {useBarActionsSlot} from '@/appShell/barActionsSlot.js';
 import {PHONE_MEDIA_QUERY} from '@/appShell/shellSizes.js';
 import {piecePart, usePieceProps, withPieceSlots, sxListOf} from '@/theme/themePieces.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
@@ -53,6 +56,11 @@ function BarSearchContent(props) {
     const [isFocused, setIsFocused] = useState(false);
     // en la barra, chica cuando no se usa: ni tiene el foco ni tiene texto
     const isCompact = inBar && collapsible && !isFocused && !value;
+    // en escritorio, ¿se queda en la pantalla? Sí con inBar={false}, y también cuando la barra no le da lugar (slot null:
+    // la app pidió las acciones en la pantalla, la barra se fundió con el menú o no hay AppLayout). OJO: ahí va con el ancho
+    // de la caja de pantalla; con el de la barra (0) el texto de ayuda salía cortado («Buscar por pedido, client»)
+    const {slot} = useBarActionsSlot();
+    const staysInScreenOnDesktop = !inBar || !slot;
     const searchBox = (
         <SearchField
             type="search"
@@ -77,7 +85,7 @@ function BarSearchContent(props) {
             }}
             placeholder={placeholder}
             ownSx={{
-                minWidth: {xs: 0, md: inBar ? 0 : SEARCH_BOX_MIN_WIDTH_PIXELS},
+                minWidth: {xs: 0, md: staysInScreenOnDesktop ? SEARCH_BOX_MIN_WIDTH_PIXELS : 0},
                 // la × del navegador para type="search" no va: la caja se borra con Escape
                 '& input[type="search"]::-webkit-search-cancel-button': {WebkitAppearance: 'none', display: 'none'},
             }}
