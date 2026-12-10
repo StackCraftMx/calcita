@@ -4,7 +4,8 @@
 // Sin sesión no se entra: lleva a iniciar sesión, y de regreso a la pantalla que se quería abrir (?next=). Con sesión, si hay
 // términos de uso nuevos que la persona no ha aceptado, se le piden antes de seguir (TermsAcceptanceDialog; no acepta = sale).
 //
-// Lo que se agrega sin tocar el framework: el estilo y «Instalar la app» en el menú de la cuenta (accountSettings), «Entrar con otro
+// Lo que se agrega sin tocar el framework: el estilo, dónde van las acciones de cada pantalla en escritorio (en la barra o
+// dentro de la pantalla: barActionsPlacement) y «Instalar la app» en el menú de la cuenta (accountSettings), «Entrar con otro
 // perfil» en el menú de la cuenta (accountMenuItems) y la tarjeta de abajo del menú (sidebarFooter). Un nombre del menú que no
 // cabe baja de renglón en lugar de cortarse (menuLabelOverflow): en el menú se tiene que leer a dónde lleva cada entrada.
 // En el teléfono y la tableta, la barra de pestañas lleva hasta MAX_MOBILE_TABS (maxMobileTabs); lo demás, en «Más».
@@ -27,6 +28,7 @@ import {
 import {useAccount} from '@stackcraftmx/calcita/account';
 import {useIsNavigating} from '@stackcraftmx/calcita/react-router';
 
+import {BarActionsPlacementSetting, useBarActionsPlacementChoice} from '@/app/BarActionsPlacementSetting.jsx';
 import {GlassModeSetting} from '@/app/GlassModeSetting.jsx';
 import {fetchMenuBadges} from '@/app/menuBadgesApi.js';
 import {acceptTerms} from '@/app/termsApi.js';
@@ -72,6 +74,8 @@ export const AppShell = () => {
     const isNavigating = useIsNavigating();
     const [isSigningOut, setIsSigningOut] = useState(false);
     const menuItems = useMemo(() => composeMenu(MENU_MODULES, {canAccess}), [canAccess]);
+    // dónde van las acciones de cada pantalla en escritorio (el ajuste del menú de la cuenta)
+    const [barActionsPlacement, chooseBarActionsPlacement] = useBarActionsPlacementChoice();
 
     // salir a propósito: a iniciar sesión sin «regresar a», y luego se cierra la sesión
     const leave = async () => {
@@ -96,7 +100,14 @@ export const AppShell = () => {
         <>
             <AppLayout logo={<Logo />} brandName={t('title')} brandCaption={t('caption')} menuItems={menuItems} user={session.user}
                        profilePath={APP_PATHS.profile} accountMenuItems={accountMenuItems} onSignOut={leave} isSigningOut={isSigningOut}
-                       isNavigating={isNavigating} menuBadges={menuBadges} accountSettings={<><GlassModeSetting /><InstallAppSetting /></>}
+                       isNavigating={isNavigating} menuBadges={menuBadges} barActionsPlacement={barActionsPlacement}
+                       accountSettings={(
+                           <>
+                               <GlassModeSetting />
+                               <BarActionsPlacementSetting value={barActionsPlacement} onChange={chooseBarActionsPlacement} />
+                               <InstallAppSetting />
+                           </>
+                       )}
                        sidebarFooter={<SidebarCard />} menuLabelOverflow={MENU_LABEL_OVERFLOW.wrap} maxMobileTabs={MAX_MOBILE_TABS}>
                 <Outlet />
             </AppLayout>

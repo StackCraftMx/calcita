@@ -75,6 +75,7 @@ const CAPSULES_EXTENSIONS = [
     {id: 'sx', option: 'sx · inlineSx', example: "<BarActions sx={{gap: 1}} inlineSx={{justifyContent: 'flex-end'}}>"},
     {id: 'bare', option: 'bare', example: '<BarActions bare><MySearchBox /></BarActions>'},
     {id: 'pageHeading', option: 'PageHeading actions', example: '<PageHeading title="Pedidos" actions={<BarActionButton … />} />'},
+    {id: 'placement', option: 'AppLayout barActionsPlacement', example: '<AppLayout barActionsPlacement={BAR_ACTIONS_PLACEMENT_MODE.inlineOnDesktop} …>'},
     {id: 'headerActions', option: 'AppLayout headerActions', example: 'headerActions={<HelpButton />}'},
     {id: 'searchInBar', option: 'ServerTable searchInBar', example: '<ServerTable searchInBar … />'},
     {id: 'barCapsule', option: '<BarCapsule>', example: '<BarCapsule aria-label="Zoom">…</BarCapsule>'},
