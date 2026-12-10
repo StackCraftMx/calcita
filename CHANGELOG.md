@@ -4,6 +4,30 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.78.0] - 2026-12-10
+
+Las acciones de cada pantalla, dentro de la pantalla en escritorio.
+
+### Agregado
+
+- `AppLayout`: `barActionsPlacement` dice dónde van en escritorio las acciones de cada pantalla (`BarActions`, y las
+  `actions` de `PageHeading` con la barra en cápsulas). `BAR_ACTIONS_PLACEMENT_MODE.bar`, lo de omisión, las sube a la
+  barra como siempre; `BAR_ACTIONS_PLACEMENT_MODE.inlineOnDesktop` las deja dentro de la pantalla, donde ella las puso
+  (junto al título con `PageHeading`): la barra es de la app y lo de adentro es de la pantalla. En el teléfono no cambia.
+  Se pone una vez en el marco o en el tema (`components.CalcitaAppLayout.defaultProps`) y ninguna pantalla se toca. Dentro
+  de la pantalla no se mide el ancho: se ven todas o, con `maxVisible.desktop`, las del tope y el «⋯». Un valor que no
+  existe se dice al arrancar.
+- Ejemplos: «Acciones de cada pantalla» en el menú de la cuenta (en escritorio) pasa todas las pantallas de la barra a la
+  pantalla y de regreso; «Marco y menú» lo explica.
+- La revisión de accesibilidad revisa también las acciones dentro de la pantalla (Pedidos, Bandeja, Sucursales y
+  Reportes, con los tres estilos y los dos modos).
+
+### Arreglado
+
+- `BarSearch` (la búsqueda de `ServerTable` con `searchInBar`): cuando en escritorio la barra no le da lugar (la barra
+  fundida con el menú o, ahora, `inlineOnDesktop`) se queda en la pantalla con el ancho de la caja de pantalla. Antes iba
+  con el de la barra y el texto de ayuda salía cortado («Buscar por pedido, client»).
+
 ## [0.77.0] - 2026-12-08
 
 Una cascada en el cajón de búsqueda sin rojo de más. La 0.76.0 se quedó en GitHub y no llegó a npm: lo suyo
