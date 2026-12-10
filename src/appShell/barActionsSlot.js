@@ -1,5 +1,6 @@
 // Los lugares del marco donde caen las acciones de cada pantalla (BarActions), y cómo va la barra. Los da AppLayout:
-//   - slot: en escritorio, dentro de la barra de arriba (null si no hay barra visible, como con la barra fundida al menú);
+//   - slot: en escritorio, dentro de la barra de arriba (null si no hay barra visible, como con la barra fundida al menú, o
+//     si la app las pidió dentro de cada pantalla: barActionsPlacement inlineOnDesktop);
 //   - phoneSlot: en el teléfono con cápsulas, el renglón que flota arriba a la derecha y se queda al bajar (null si no hay).
 // Fuera de AppLayout (una prueba, una pantalla sin marco) no hay lugar y las acciones se quedan donde la pantalla las pone.
 // También dice a lo de adentro dónde quedó, para que un botón se acomode solo (BarActionButton):
@@ -19,6 +20,26 @@ export const BAR_ACTIONS_PLACEMENT = Object.freeze({capsule: 'capsule', menu: 'm
  * En el menú «⋯» y suelto (fuera de BarActions) siempre va con su nombre.
  */
 export const BAR_ACTION_LABEL = Object.freeze({auto: 'auto', desktop: 'desktop'});
+/**
+ * Dónde van las acciones de las pantallas en toda la app (AppLayout barActionsPlacement):
+ *   - bar (por omisión): en escritorio, arriba en la barra; en el teléfono, flotando arriba (con cápsulas);
+ *   - inlineOnDesktop: en escritorio se quedan dentro de la pantalla, donde ella las puso (con PageHeading, junto al
+ *     título): la barra es de la app y lo de adentro es de la pantalla. En el teléfono, igual que bar: ahí la barra está
+ *     a un pulgar y las acciones flotando arriba son lo correcto.
+ */
+export const BAR_ACTIONS_PLACEMENT_MODE = Object.freeze({bar: 'bar', inlineOnDesktop: 'inlineOnDesktop'});
+
+/**
+ * Un lugar que no existe (un «inline» mal escrito) se dice al arrancar, no se ignora callado.
+ *
+ * @param {string} placementMode lo que llegó en barActionsPlacement
+ */
+export function checkBarActionsPlacementMode(placementMode) {
+    const knownModes = Object.values(BAR_ACTIONS_PLACEMENT_MODE);
+    if (!knownModes.includes(placementMode)) {
+        throw new RangeError(`AppLayout: barActionsPlacement es ${knownModes.join(' o ')} (llegó ${JSON.stringify(placementMode)}).`);
+    }
+}
 
 export const BarActionsSlotContext = createContext({slot: null, phoneSlot: null, usesCapsules: false});
 export const BarActionsPlacementContext = createContext(BAR_ACTIONS_PLACEMENT.inline);

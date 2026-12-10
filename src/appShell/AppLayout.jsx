@@ -73,7 +73,7 @@ import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 
 import {AppMenuContext} from '@/appShell/appMenuContext.js';
 import BarCapsule from '@/appShell/BarCapsule.jsx';
-import {BarActionsSlotContext} from '@/appShell/barActionsSlot.js';
+import {BAR_ACTIONS_PLACEMENT_MODE, BarActionsSlotContext, checkBarActionsPlacementMode} from '@/appShell/barActionsSlot.js';
 import HeaderTools from '@/appShell/HeaderTools.jsx';
 import MobileTabBar from '@/appShell/MobileTabBar.jsx';
 import Wordmark from '@/appShell/Wordmark.jsx';
@@ -228,7 +228,7 @@ const CollapseMenuButton = ({collapsed, onToggle}) => {
 const AppLayoutFrame = ({
     logo, wordmark, brandName, brandCaption, homePath, menuItems, menuPosition, user, profilePath, accountMenuItems, onSignOut, isSigningOut, headerActions,
     accountSettings, menuBadges, sidebarFooter, showFontSizeToggle, showLanguageToggle, showColorSchemeToggle, ribbons, isNavigating, defaultCollapsed, minimizeTabBarOnScroll, contentMaxWidth,
-    menuLabelOverflow, maxMobileTabs, onMenuCollapse, onMobileMenuChange, onMobileTabsChange, scrollRestoration, declaredPath, sx, children,
+    menuLabelOverflow, maxMobileTabs, onMenuCollapse, onMobileMenuChange, onMobileTabsChange, scrollRestoration, barActionsPlacement, declaredPath, sx, children,
 }) => {
     const {t} = useToolkitTranslation('layout');
     const {useLocation} = useToolkitNavigation();
@@ -277,14 +277,17 @@ const AppLayoutFrame = ({
     // el lugar de la barra donde caen las acciones de cada pantalla (BarActions); con la barra fundida con el menú no hay
     // barra en escritorio y se quedan en la pantalla
     const [barActionsSlot, setBarActionsSlot] = useState(null);
+    // la app puede pedirlas dentro de cada pantalla en escritorio (inlineOnDesktop): la barra es de la app y lo de adentro
+    // es de la pantalla. Se decide aquí, una vez para toda la app, y no en cada pantalla (se olvidaría en la siguiente)
+    const keepsActionsInScreen = barActionsPlacement === BAR_ACTIONS_PLACEMENT_MODE.inlineOnDesktop;
     // en el teléfono con cápsulas no hay barra de arriba (la de pestañas va abajo): las acciones flotan arriba a la derecha
     const usesPhoneFloatingActions = usesTabBar && usesBarCapsules;
     const [phoneBarActionsSlot, setPhoneBarActionsSlot] = useState(null);
     const barActions = useMemo(() => ({
-        slot: isBarMerged ? null : barActionsSlot,
+        slot: isBarMerged || keepsActionsInScreen ? null : barActionsSlot,
         phoneSlot: usesPhoneFloatingActions ? phoneBarActionsSlot : null,
         usesCapsules: usesBarCapsules,
-    }), [isBarMerged, barActionsSlot, usesPhoneFloatingActions, phoneBarActionsSlot, usesBarCapsules]);
+    }), [isBarMerged, keepsActionsInScreen, barActionsSlot, usesPhoneFloatingActions, phoneBarActionsSlot, usesBarCapsules]);
 
     return (
         <BarActionsSlotContext.Provider value={barActions}>
@@ -523,6 +526,10 @@ const AppLayoutFrame = ({
  *     («atrás» o «adelante») vuelve a donde iba, y si solo cambia la consulta (la página o los filtros de una tabla) se queda
  *     donde está. false: el marco no toca el desplazamiento (lo de antes, para un proyecto que ya lo maneja por su cuenta).
  *     También desde el tema: components.CalcitaAppLayout.defaultProps
+ * @param {'bar'|'inlineOnDesktop'} [props.barActionsPlacement] dónde van en escritorio las acciones de cada pantalla
+ *     (BarActions, y las de PageHeading con la barra en cápsulas): BAR_ACTIONS_PLACEMENT_MODE.bar (por omisión) arriba en la
+ *     barra; BAR_ACTIONS_PLACEMENT_MODE.inlineOnDesktop dentro de la pantalla, donde ella las puso. En el teléfono no
+ *     cambia. Ninguna pantalla se toca. También desde el tema: components.CalcitaAppLayout.defaultProps
  * @param {object} [props.texts] los textos que cambian, con la forma de `layout` en los textos del paquete (para todo el marco)
  * @param {import('react').ReactNode} props.children el contenido
  * @param {import('@mui/material').SxProps<import('@mui/material').Theme>} [props.sx] los estilos de esta pantalla en la raíz del marco, encima de los del tema
@@ -533,10 +540,11 @@ const AppLayoutContent = (props) => {
     logo, wordmark, brandName, brandCaption, homePath = '/', menuItems = [], menuPosition = MENU_POSITION.side, user = null, profilePath, accountMenuItems = [], onSignOut,
     isSigningOut = false, headerActions, accountSettings, menuBadges, sidebarFooter, showFontSizeToggle = true, showLanguageToggle = true, showColorSchemeToggle = true, ribbons,
     isNavigating = false, defaultCollapsed = false, minimizeTabBarOnScroll = true, contentMaxWidth = 1400, menuLabelOverflow, maxMobileTabs, onMenuCollapse, onMobileMenuChange,
-    onMobileTabsChange, scrollRestoration = true, texts, children, sx,
+    onMobileTabsChange, scrollRestoration = true, barActionsPlacement = BAR_ACTIONS_PLACEMENT_MODE.bar, texts, children, sx,
     ...unknownProps
 } = usePieceProps(props, THEME_NAME);
     warnUnknownProps(THEME_NAME, unknownProps);
+    checkBarActionsPlacementMode(barActionsPlacement);
     const {appName} = useToolkitSettings();
     // un ícono ya pintado (icon) se vuelve componente aquí, una vez: las piezas del menú pintan siempre Icon
     const shownMenuItems = useMemo(() => menuItemsWithIconsOf(menuItems), [menuItems]);
@@ -554,7 +562,8 @@ const AppLayoutContent = (props) => {
                                     showLanguageToggle={showLanguageToggle} showColorSchemeToggle={showColorSchemeToggle} ribbons={ribbons}
                                     isNavigating={isNavigating} defaultCollapsed={defaultCollapsed} minimizeTabBarOnScroll={minimizeTabBarOnScroll}
                                     contentMaxWidth={contentMaxWidth} menuLabelOverflow={menuLabelOverflow} maxMobileTabs={maxMobileTabs} onMenuCollapse={onMenuCollapse} onMobileMenuChange={onMobileMenuChange}
-                                    onMobileTabsChange={onMobileTabsChange} scrollRestoration={scrollRestoration} declaredPath={declaredPath} sx={sx}>
+                                    onMobileTabsChange={onMobileTabsChange} scrollRestoration={scrollRestoration} barActionsPlacement={barActionsPlacement}
+                                    declaredPath={declaredPath} sx={sx}>
                         {children}
                     </AppLayoutFrame>
                 </AppMenuContext.Provider>
