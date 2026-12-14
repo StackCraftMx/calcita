@@ -81,8 +81,11 @@ const CAPSULES_EXTENSIONS = [
     {id: 'barCapsule', option: '<BarCapsule>', example: '<BarCapsule aria-label="Zoom">…</BarCapsule>'},
 ];
 const BACK_EXTENSIONS = [
-    {id: 'remember', option: 'useRememberListUrl(llave)', example: "useRememberListUrl('orders');"},
+    {id: 'tableListKey', option: '<ServerTable listKey>', example: '<ServerTable prefix="orders" listKey="orders" … />'},
+    {id: 'remember', option: 'useRememberListUrl(llave)', example: "useRememberListUrl('orders');  // una lista que no es ServerTable"},
     {id: 'backButton', option: '<BackButton listKey>', example: "<BackButton listKey=\"orders\" fallbackTo=\"/orders\" />"},
+    {id: 'mode', option: 'mode · BACK_BUTTON_MODE', example: '<BackButton mode={BACK_BUTTON_MODE.link} listKey="orders" fallbackTo="/orders" label="Regresar a los pedidos" />'},
+    {id: 'modeTheme', option: 'theme.components.CalcitaBackButton', example: 'components: {CalcitaBackButton: {defaultProps: {mode: BACK_BUTTON_MODE.link}}}  // para toda la app'},
     {id: 'fallbackTo', option: 'fallbackTo', example: 'fallbackTo="/orders"'},
     {id: 'label', option: 'label', example: 'label="Regresar a los pedidos"'},
 ];

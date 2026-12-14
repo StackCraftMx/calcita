@@ -16,7 +16,9 @@ const VIEWS = Object.freeze(Object.values(TABLE_VIEW));
  * @param {'table'|'cards'} [options.view] la vista que decide la pantalla (controlada)
  * @param {'table'|'cards'} [options.defaultView] por omisión 'table'
  * @param {(view: 'table'|'cards') => void} [options.onViewChange]
- * @returns {{view: 'table'|'cards', setView: (view: 'table'|'cards') => void}}
+ * @returns {{view: 'table'|'cards', setView: (view: 'table'|'cards') => Promise<URLSearchParams>|undefined}} setView, con
+ *     la vista en la dirección, regresa la promesa de nuqs: se cumple cuando la dirección ya cambió (ahí ServerTable anota
+ *     a dónde regresar)
  */
 export function useTableView({prefix, view, defaultView = TABLE_VIEW.table, onViewChange}) {
     // OJO: los dos se piden siempre (un hook no puede ir dentro de un if); se usa el que toca
@@ -26,14 +28,16 @@ export function useTableView({prefix, view, defaultView = TABLE_VIEW.table, onVi
     const currentView = view ?? (prefix ? urlView : localView);
 
     const setView = (nextView) => {
+        let viewWritten;
         if (view === undefined) {
             if (prefix) {
-                setUrlView(nextView === defaultView ? null : nextView);
+                viewWritten = setUrlView(nextView === defaultView ? null : nextView);
             } else {
                 setLocalView(nextView);
             }
         }
         onViewChange?.(nextView);
+        return viewWritten;
     };
     return {view: currentView, setView};
 }

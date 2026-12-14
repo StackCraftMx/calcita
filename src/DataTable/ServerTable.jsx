@@ -14,6 +14,8 @@
 // Elegir renglones (selectionActions): una casilla por renglón y las acciones de los elegidos (rowSelection.js dice cómo
 // se conservan entre páginas y qué es «todos los que coinciden»; SelectionActions, dónde se ven sus acciones).
 //
+// Regresar a esta lista (listKey): la tabla anota su dirección completa para el BackButton del detalle (lastListUrl.js).
+//
 // Piezas: useTableState (URL con nuqs y prefijo) · tableMachine (XState: carga, error y respuestas rezagadas) ·
 // columns.jsx (encabezados con orden y filtro) · FilterChips · QuickFilters · GoToPage · EmptyState.
 //
@@ -54,8 +56,10 @@ import TableCardsView, {TableViewToggle} from '@/DataTable/TableCardsView.jsx';
 import {COLUMN_STACKED_KEY} from '@/DataTable/columns.jsx';
 import {TABLE_VIEW, useTableView} from '@/DataTable/useTableView.js';
 import {createLogger} from '@/observability/logger.js';
-import {useDebouncedFilter} from '@/DataTable/useDebouncedFilter.js';
+import {DEFAULT_DEBOUNCE_MILLISECONDS, useDebouncedFilter} from '@/DataTable/useDebouncedFilter.js';
 import {FILTER_KINDS, isFilterActive, useTableState} from '@/DataTable/useTableState.js';
+import {rememberListUrl} from '@/lastListUrl.js';
+import {useToolkitNavigation} from '@/toolkit/toolkitContext.js';
 import BarSearch from '@/appShell/BarSearch.jsx';
 import {PHONE_MEDIA_QUERY} from '@/appShell/shellSizes.js';
 import SelectionActions, {SELECTION_PHONE_LAYOUT, selectionFloatsOnPhone} from '@/ui/actions/SelectionActions.jsx';
@@ -111,6 +115,23 @@ function guardedTableStateOf(tableState, beforeQueryChange) {
         setterName, (...args) => beforeQueryChange(() => tableState[setterName](...args)),
     ]));
     return {...tableState, ...guardedSetters};
+}
+
+/**
+ * El estado de la tabla con cada cambio de la consulta anotando a dónde regresar (listKey) cuando ya quedó en la dirección.
+ *
+ * OJO: nuqs escribe la dirección un momento DESPUÉS de pintar; su setter regresa una promesa que se cumple cuando ya la
+ * escribió, y ahí se anota. Sin prefijo (estado en memoria) no hay promesa y se anota la dirección de ese momento.
+ *
+ * @param {object} tableState el de useTableState
+ * @param {() => void} rememberThisList anota la dirección que está en el navegador
+ * @returns {object} el mismo estado, con sus setters de la consulta envueltos
+ */
+function rememberingTableStateOf(tableState, rememberThisList) {
+    const rememberingSetters = Object.fromEntries(QUERY_SETTERS.map((setterName) => [
+        setterName, (...args) => Promise.resolve(tableState[setterName](...args)).then(rememberThisList),
+    ]));
+    return {...tableState, ...rememberingSetters};
 }
 
 function readCspNonce() {
@@ -336,6 +357,11 @@ function QuickFilterRow({quickFilter, facets, total, filters, isMultiple, setFil
  *     isOverridden, renderExtra, allCountKey, hideAllCount}
  * @param {string|null} [props.searchField] filtro de texto que se saca a la barra; null quita la caja
  * @param {string} [props.searchPlaceholder]
+ * @param {number} [props.searchDelay] cuántos milisegundos espera la búsqueda a que se deje de teclear antes de consultar;
+ *     por omisión 350. Más largo en listas pesadas, donde cada consulta cuesta
+ * @param {string} [props.listKey] con ella la tabla anota su dirección (con la búsqueda, los filtros, el orden, la página y la
+ *     vista) cada que cambia, para que el detalle regrese a la lista como estaba: <BackButton listKey> con la misma llave. Va
+ *     con `prefix` (sin él, el estado no está en la dirección)
  * @param {boolean} [props.searchInBar] la caja de búsqueda va arriba, en la barra de la app (BarActions): en escritorio,
  *     como el buscador de una ventana de macOS; en el teléfono con cápsulas flota arriba con las demás; sin cápsulas se
  *     queda aquí. Por omisión no
@@ -439,6 +465,8 @@ function ServerTableContent(props) {
     quickFilters = [],
     searchField = 'contains',
     searchPlaceholder,
+    searchDelay = DEFAULT_DEBOUNCE_MILLISECONDS,
+    listKey,
     searchInBar = false,
     collapseSearchInBar = true,
     emptyLabel,
@@ -490,9 +518,30 @@ function ServerTableContent(props) {
     const {formatNumber} = useFormatters();
     const theme = useTheme();
     const plainTableState = useTableState({prefix, filterDefaults, filterKinds, defaultPageSize});
+
+    // ─── Regresar a esta lista (listKey) ───
+    // la tabla anota la dirección que de verdad está en el navegador, con su búsqueda, filtros, orden, página y vista, para
+    // el BackButton del detalle. OJO, dos trampas pagadas: nuqs escribe la dirección SIN avisarle al router (useLocation()
+    // nunca ve la búsqueda de la tabla) y la escribe un momento después de pintar; por eso se lee window.location cuando
+    // nuqs avisa que ya la escribió (rememberingTableStateOf). La ruta sale del router y no de window.location: la del
+    // navegador trae el prefijo de la app (basename) y la liga se lo volvería a poner
+    const {useLocation} = useToolkitNavigation();
+    const {pathname, search: routerSearch} = useLocation();
+    const rememberThisList = useCallback(() => {
+        if (listKey) {
+            rememberListUrl(listKey, `${pathname}${window.location.search}`);
+        }
+    }, [listKey, pathname]);
+    // al llegar a la lista se anota la dirección con la que llegó; también si la cambia el router (otra pestaña de la
+    // pantalla): por eso routerSearch va en las dependencias aunque no se lea
+    useEffect(() => {
+        rememberThisList();
+    }, [rememberThisList, routerSearch]);
+    const rememberingTableState = listKey ? rememberingTableStateOf(plainTableState, rememberThisList) : plainTableState;
+
     // con beforeQueryChange, cada cambio de página, filtro u orden le pregunta primero a la pantalla. Es aquí y no en cada
     // filtro: todos (el cajón, los chips, la búsqueda, la paginación, el orden) cambian la tabla por estos mismos setters
-    const tableState = beforeQueryChange ? guardedTableStateOf(plainTableState, beforeQueryChange) : plainTableState;
+    const tableState = beforeQueryChange ? guardedTableStateOf(rememberingTableState, beforeQueryChange) : rememberingTableState;
     // cada renglón envuelto en lo de la pantalla (su formulario). El mismo componente mientras rowWrapper sea el mismo
     const WrappedRow = useMemo(() => {
         if (!rowWrapper) {
@@ -513,10 +562,11 @@ function ServerTableContent(props) {
     const rowHeightOf = getRowHeight
         ?? (columns.some((column) => column[COLUMN_STACKED_KEY]) ? () => AUTO_ROW_HEIGHT : undefined);
 
-    // la caja de búsqueda rebota: se escribe sin latencia y al servidor va una consulta cuando se deja de teclear
+    // la caja de búsqueda rebota: se escribe sin latencia y al servidor va una consulta cuando se deja de teclear (searchDelay)
     const [searchDraft, setSearchDraft] = useDebouncedFilter(
         searchField ? filters[searchField] : '',
         (value) => searchField && tableState.setFilter(searchField, value),
+        searchDelay,
     );
 
     // NOTA: fetchPage suele ser una función nueva en cada render; la máquina siempre llama a la más reciente
@@ -653,6 +703,17 @@ function ServerTableContent(props) {
         facets,
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [filters, sortOrders, facets]);
+
+    // el orden de la tabla, como lo entiende el DataGrid: con él, el DataGrid pone en el encabezado de la columna ordenada
+    // aria-sort="ascending" o "descending", y el lector de pantalla dice por cuál columna va y en qué sentido. OJO: sin
+    // pasárselo, el DataGrid ponía aria-sort="none" en TODOS los encabezados, también en el ordenado. No ordena nada: el
+    // orden lo pide la tabla al servidor (sortingMode server) y la flecha la pinta el encabezado de la casa (las columnas
+    // de columns.jsx esconden la del DataGrid con hideSortIcons). Con memoria: un arreglo nuevo en cada pintada haría que
+    // el DataGrid volviera a procesar su orden
+    const gridSortModel = useMemo(
+        () => sortOrders.map((sortOrder) => ({field: sortOrder.column, sort: sortOrder.direction})),
+        [sortOrders],
+    );
 
     // alto según lo que hay: una tabla de 3 organizaciones no deja 500 px en blanco. Sin renglones reservamos lugar para el
     // esqueleto de carga (hasta 8) o para el aviso de tabla vacía (3); con renglones, ni un pixel de hueco abajo
@@ -795,7 +856,11 @@ function ServerTableContent(props) {
                     </TableCount>
                 )}
                 </TableSummary>
-                {showsViewToggle && <TableViewToggle view={tableView.view} onChange={tableView.setView} />}
+                {/* la vista también es parte de a dónde regresar (listKey): se anota cuando ya quedó en la dirección */}
+                {showsViewToggle && (
+                    <TableViewToggle view={tableView.view}
+                                     onChange={(nextView) => Promise.resolve(tableView.setView(nextView)).then(rememberThisList)} />
+                )}
             </TableToolbar>
 
             {beforeQuickFilters}
@@ -871,6 +936,7 @@ function ServerTableContent(props) {
                     // IMPORTANTE: paginación y orden del servidor; el DataGrid no reordena ni recorta nada solo
                     paginationMode="server"
                     sortingMode="server"
+                    sortModel={gridSortModel}
                     filterMode="server"
                     rowCount={total}
                     paginationModel={{page, pageSize}}

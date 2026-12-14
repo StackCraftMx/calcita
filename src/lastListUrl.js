@@ -1,13 +1,19 @@
 // La última URL de una lista (con sus filtros, orden, pestaña y página), para que el detalle sepa a dónde regresar.
 //
-// BackButton usa navigate(-1) cuando hay historial. Esto es el RESPALDO para cuando no lo hay: el detalle se abrió en
-// una pestaña nueva, se recargó, o se llegó después de iniciar sesión. Se guarda al SALIR de la lista (desmontar).
+// La usa BackButton: como liga, es a dónde lleva; por el historial (navigate(-1)), es el RESPALDO para cuando no hay
+// historial (el detalle se abrió en una pestaña nueva, se recargó, o se llegó después de iniciar sesión).
+//
+// Quién la anota:
+//   - ServerTable con `listKey`: la tabla misma, cada que cambia su búsqueda, sus filtros, su orden, su página o su vista.
+//     OJO: es la única que ve esos cambios. nuqs los escribe en la dirección SIN avisarle al router, así que
+//     useLocation() nunca los ve;
+//   - useRememberListUrl: para las listas que no son ServerTable, donde lo que cambia la dirección es el router.
 //
 // Por qué sessionStorage y no localStorage: es de esta pestaña y se borra al cerrarla. La URL de una lista no trae
 // datos personales, pero no tiene por qué sobrevivir en una máquina compartida.
 //
 // Funciones puras y un hook, no renderizan: function (regla de la casa).
-import {useEffect, useRef} from 'react';
+import {useEffect} from 'react';
 import {useToolkitNavigation} from '@/toolkit/toolkitContext.js';
 
 import {safeInternalPath} from '@/navigation.js';
@@ -18,7 +24,8 @@ const STORAGE_KEY_PREFIX = 'calcita:lastListUrl:';
  * Anota la URL de una lista.
  *
  * @param {string} listKey p. ej. 'upload-control'
- * @param {string} listUrl pathname + search
+ * @param {string} listUrl pathname + search, SIN el prefijo de la app (basename): así la regresa el router y así la
+ *     recibe una liga (`to`), que le pone el prefijo
  */
 export function rememberListUrl(listKey, listUrl) {
     const safeListUrl = safeInternalPath(listUrl);
@@ -47,15 +54,20 @@ export function recallListUrl(listKey) {
 }
 
 /**
- * Se monta en la página de la lista: al salir de ella guarda la URL con la que se estaba viendo.
+ * Se monta en la página de una lista que NO es ServerTable (sus filtros los mueve el router): anota la URL con la que se
+ * está viendo cada que el router la cambia. Con ServerTable va `listKey` en la tabla: este hook no ve lo que la tabla
+ * escribe en la dirección.
+ *
+ * OJO: se anota al CAMBIAR y no al salir. Al desmontar, la dirección ya es la de la página que sigue; y una anotación al
+ * salir taparía la que dejó la tabla (con la búsqueda que el router no ve) cuando una pantalla trae las dos.
  *
  * @param {string} listKey
  */
 export function useRememberListUrl(listKey) {
     const {useLocation} = useToolkitNavigation();
     const {pathname, search} = useLocation();
-    const currentListUrl = useRef(`${pathname}${search}`);
-    currentListUrl.current = `${pathname}${search}`;
 
-    useEffect(() => () => rememberListUrl(listKey, currentListUrl.current), [listKey]);
+    useEffect(() => {
+        rememberListUrl(listKey, `${pathname}${search}`);
+    }, [listKey, pathname, search]);
 }

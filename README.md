@@ -916,6 +916,25 @@ const columns = [
   `cardsPagination={TABLE_CARDS_PAGINATION.table}`, el mismo pie de la tabla («Filas por página», el conteo y, con
   `showGoToPage`, «Ir a la página»).
 - `gridSx` se combina con los estilos de la tabla regla por regla; `gridProps` pasa lo demás al DataGrid.
+- `listKey`: la tabla anota su dirección (búsqueda, filtros, orden, página y vista) cada que cambia, para que el detalle
+  regrese a la lista tal como estaba (abajo). `useRememberListUrl` queda para las listas que no son `ServerTable` (sus
+  filtros los mueve el router).
+- `searchDelay`: cuánto espera la búsqueda a que se deje de teclear antes de consultar (350 ms por omisión); más en listas
+  pesadas.
+- El orden se anuncia: el encabezado de la columna ordenada lleva `aria-sort` («ascending» o «descending») y el lector de
+  pantalla dice por cuál columna va y en qué sentido.
+
+Regresar a la lista tal como estaba: la tabla anota su dirección con `listKey` y el `BackButton` del detalle, con la misma
+llave, regresa a ella. Por omisión regresa por el historial del navegador; como liga (`mode`) se abre en otra pestaña, se
+copia su dirección y el lector de pantalla la anuncia como enlace. Sin nada anotado (llegaron por una liga) va a
+`fallbackTo`.
+
+```jsx
+<ServerTable prefix="clientes" listKey="clientes" … />                                   // en la lista
+<BackButton mode={BACK_BUTTON_MODE.link} listKey="clientes" fallbackTo="/clientes"       // en el detalle
+            label="Regresar a los clientes" />
+components: {CalcitaBackButton: {defaultProps: {mode: BACK_BUTTON_MODE.link}}}           // o, para toda la app, en el tema
+```
 
 ## Listas que se ordenan (`/sortable`)
 

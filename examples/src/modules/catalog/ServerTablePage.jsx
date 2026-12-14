@@ -41,6 +41,7 @@ const TABLE_EXTENSIONS = [
     {id: 'chips', option: 'chipConfig', example: "chipConfig={buildChipConfig({text: [{key: 'created_from', label: 'Desde', format: formatDate}], multiSelect: [{key: 'status', label: 'Estado'}]})}"},
     {id: 'search', option: 'searchField · searchPlaceholder', example: 'searchPlaceholder="Buscar por folio o cliente"'},
     {id: 'searchInBar', option: 'searchInBar · collapseSearchInBar', example: '<ServerTable searchInBar … />'},
+    {id: 'searchDelay', option: 'searchDelay', example: 'searchDelay={800}  // por omisión 350 ms'},
     {id: 'texts', option: 'countLabel · emptyLabel', example: 'countLabel={(total) => `${formatNumber(total)} pedidos`}'},
     {id: 'slots', option: 'header · toolbarExtra · beforeQuickFilters · footer', example: 'toolbarExtra={<YearSelect />}'},
     {id: 'fixedColumn', option: 'fixedColumn (una o varias)', example: "fixedColumn={['actions', 'number']}  // las que no son la última llevan width"},
@@ -76,6 +77,7 @@ const API_EXTENSIONS = [
     {id: 'legacy', option: 'fetchPage (adaptador)', example: "fetchPage={(request) => oldApi.list({pagina: request.page + 1}).then(({data, count}) => ({rows: data, total: count}))}"},
     {id: 'parameterNames', option: 'parameterNames', example: "toServerTableParams(request, {parameterNames: {customer: 'customer_name'}})"},
     {id: 'prefix', option: 'prefix', example: 'prefix="orders"'},
+    {id: 'listKey', option: 'listKey (con prefix)', example: '<ServerTable prefix="orders" listKey="orders" … />  // y <BackButton listKey="orders"> en el detalle'},
     {id: 'queryKey', option: 'queryKey', example: 'queryKey={`orders-${branchId}`}'},
     {id: 'getRowId', option: 'getRowId', example: 'getRowId={(row) => row.folio}'},
 ];
