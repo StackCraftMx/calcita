@@ -788,3 +788,13 @@ const actionsInBarLayout = createElement(AppLayout, {barActionsPlacement: 'bar',
 // @ts-expect-error a propósito: las acciones van 'bar' o 'inlineOnDesktop'
 const wrongActionsInScreen = createElement(AppLayout, {barActionsPlacement: 'inline', children: null});
 export {actionsInScreenLayout, actionsInBarLayout, wrongActionsInScreen};
+// el regreso como liga (por omisión, por el historial), la tabla que anota a dónde regresar y la espera de su búsqueda
+import {BACK_BUTTON_MODE} from '@stackcraftmx/calcita';
+const backAsLink = createElement(BackButton, {mode: BACK_BUTTON_MODE.link, fallbackTo: '/orders', listKey: 'orders', label: 'Regresar a los pedidos'});
+const backByHistory = createElement(BackButton, {mode: 'history', fallbackTo: '/orders'});
+// @ts-expect-error a propósito: el regreso va 'history' o 'link'
+const wrongBackMode = createElement(BackButton, {mode: 'liga', fallbackTo: '/orders'});
+const rememberedTable = createElement(ServerTable, {
+    fetchPage: async () => ({rows: [], total: 0}), queryKey: 'orders', columns: [], prefix: 'orders', listKey: 'orders', searchDelay: 800,
+});
+export {backAsLink, backByHistory, wrongBackMode, rememberedTable};

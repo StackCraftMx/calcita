@@ -9,7 +9,7 @@ import {ThemeProvider, createTheme} from '@mui/material/styles';
 import {NuqsTestingAdapter} from 'nuqs/adapters/testing';
 
 import {
-    BackButton, CalendarHeatmap, ColorSchemeToggle, ConfirmDialog, CopyButton, DEFAULT_LANGUAGES, DocumentTitle, DownloadMenu, LanguageToggle, MetricCard,
+    BACK_BUTTON_MODE, BackButton, CalendarHeatmap, ColorSchemeToggle, ConfirmDialog, CopyButton, DEFAULT_LANGUAGES, DocumentTitle, DownloadMenu, LanguageToggle, MetricCard,
     ModalWaiting,
     AppLayout, AttachmentsInput, MarkedText, CatalogInput, CookieNotice, Countdown, INPUT_MASK, MaskedInput, PdfViewerDialog, TermsAcceptanceDialog, CheckboxGroupInput, IconBadge, RouteTabs, HelpButton, HelpCarouselDialog, FilterDrawer, RecordCard, RecordCardSkeleton, DefinitionListSkeleton, DetailHeaderSkeleton, TableSkeleton, DashboardSkeleton, SkeletonOverlay, dictionaryEntryOf as smokeEntryOf, ColorInput, FileDropzone, FileInput, FileUploadInput, TransferListInput, SelectInput as MultiSelectInput, FontSizeToggle, IMAGE_SHAPE, ImageInput, TemplateDownloadButton, MENU_LABEL_OVERFLOW, MENU_POSITION, RequireAccess, NewBuildNotice, NumberInput, PageHeader, PageHeading,
     AppearanceSettings, AuthLayout, FormSection, SegmentedControl, GlassLensFilter, GlassPanel, PasswordChecklist, PermissionMatrix, ProfileHeader, QuickFilters, SecretField, SectionCard, StatusChip, Tag,
@@ -99,6 +99,11 @@ const CASES = [
     ['StatusChip con valor nuevo', h(StatusChip, {dictionary: ORDER_STATUS, value: 'shipped'}), 'shipped'],
     ['Tag', h(Tag, {label: 'Nuevo'}), 'Nuevo'],
     ['BackButton sin router', h(BackButton, {fallbackTo: '/pedidos'}), 'Regresar'],
+    // el regreso por el historial (por omisión) sigue siendo botón; como liga es un <a> que, sin nada anotado, va a fallbackTo
+    ['BackButton por el historial es botón', h(BackButton, {fallbackTo: '/pedidos'}), 'type="button"'],
+    ['BackButton como liga va a fallbackTo', h(BackButton, {fallbackTo: '/pedidos', mode: BACK_BUTTON_MODE.link, label: 'Regresar a los pedidos'}), 'href="/pedidos"'],
+    ['BackButton como liga desde el tema', h(BackButton, {fallbackTo: '/pedidos'}), 'href="/pedidos"',
+        createTheme({components: {CalcitaBackButton: {defaultProps: {mode: BACK_BUTTON_MODE.link}}}})],
     ['DownloadMenu', h(DownloadMenu, {formats: ['xlsx', 'csv'], download: async () => ({blob: new Blob(), fileName: 'a.xlsx'})}), 'Descargar'],
     // el diálogo y la espera van en un portal de MUI, que no se pinta en el servidor: basta con que no truenen
     ['ConfirmDialog abierto', h(ConfirmDialog, {open: true, title: '¿Cancelar el pedido 15?', onConfirm: () => {}, onClose: () => {}}), ''],

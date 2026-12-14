@@ -27,6 +27,7 @@ export {SECTION_TITLE_PLACEMENT, default as SectionCard} from '@/ui/layout/Secti
 
 // ─── navigation ──────────────────────────────────────────────────────────────
 export {default as BackButton} from '@/ui/navigation/BackButton.jsx';
+export {BACK_BUTTON_MODE} from '@/ui/navigation/backButtonMode.js';
 export {default as ColorSchemeToggle} from '@/ui/navigation/ColorSchemeToggle.jsx';
 export {default as DocumentTitle} from '@/ui/navigation/DocumentTitle.jsx';
 export {LANGUAGES, default as LanguageToggle} from '@/ui/navigation/LanguageToggle.jsx';
