@@ -4,7 +4,9 @@
 // globo y cada tipo de filtro viven en ColumnFilters/, uno por archivo.
 //
 // OJO: sortable y filterable del DataGrid van en false siempre. El orden y el filtro los pide la tabla al SERVIDOR;
-// los nativos del DataGrid ordenarían y filtrarían solo la página que ya llegó.
+// los nativos del DataGrid ordenarían y filtrarían solo la página que ya llegó. hideSortIcons también: la tabla le dice al
+// DataGrid por cuál columna va (para que lo anuncie con aria-sort) y, sin esto, el DataGrid pintaba su flecha junto a la
+// de la casa.
 //
 // Armadores genéricos: function (regla de la casa).
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
@@ -99,6 +101,7 @@ export function textColumn({field, label, sort = true, filter = true, ...gridCol
         headerName: label,
         sortable: false,
         filterable: false,
+        hideSortIcons: true,
         ...gridColumnProps,
         renderHeader: () => <TextHeader field={field} label={label} sort={sort} filter={filter} />,
     };
@@ -115,6 +118,7 @@ export function facetColumn({field, label, facetKey, renderOption, sort = true, 
         headerName: label,
         sortable: false,
         filterable: false,
+        hideSortIcons: true,
         ...gridColumnProps,
         renderHeader: () => (
             <FacetHeader field={field} label={label} facetKey={facetKey ?? field} renderOption={renderOption} sort={sort} />
