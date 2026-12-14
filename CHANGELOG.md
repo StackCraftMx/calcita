@@ -4,6 +4,39 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.79.0] - 2026-12-13
+
+Regresar a la lista tal como estaba, el regreso como liga y el orden de la tabla que se anuncia.
+
+### Agregado
+
+- `ServerTable`: `listKey` hace que la tabla anote su dirección (con la búsqueda, los filtros, el orden, la página y la
+  vista) cada que cambia, para que el detalle regrese a la lista tal como estaba (`<BackButton listKey>` con la misma
+  llave). Es la tabla y no `useRememberListUrl` porque nuqs escribe su estado en la dirección sin avisarle al router: el
+  hook nunca veía la búsqueda y anotaba la lista sin nada. Anota la dirección cuando nuqs ya la escribió y con la ruta del
+  router (sin el prefijo de la app, que la liga vuelve a poner).
+- `BackButton`: `mode` (`BACK_BUTTON_MODE`). `history`, lo de omisión, regresa por el historial como siempre; `link` es
+  una liga de verdad a lo que anotó la lista (o a `fallbackTo`): se abre en otra pestaña o con la rueda del ratón, se
+  copia su dirección, se ve a dónde va antes de picarle y el lector de pantalla la anuncia como enlace. Como liga, su
+  texto es el `label`: dice a dónde lleva. Para toda la app, una vez en el tema
+  (`components.CalcitaBackButton.defaultProps.mode`). Un modo que no existe truena con los que sí.
+- `ServerTable`: `searchDelay`, cuántos milisegundos espera la búsqueda a que se deje de teclear (350 por omisión, como
+  antes). También desde el tema.
+- Ejemplos: Pedidos anota su dirección con `listKey` y su búsqueda espera 600 ms; el «Regresar a los pedidos» de su
+  detalle es liga. El comprobante sigue regresando por el historial. «Marco y menú» y «Tabla de servidor» lo explican.
+
+### Cambiado
+
+- `useRememberListUrl` anota la dirección cada que el router la cambia, ya no al salir de la lista: al salir, una
+  anotación tardía tapaba la de la tabla (`listKey`) cuando una pantalla trae las dos. Lo que queda anotado es lo mismo.
+
+### Arreglado
+
+- `ServerTable`: el orden se anuncia. El encabezado de la columna ordenada dice `aria-sort="ascending"` o
+  `"descending"`; antes el DataGrid ponía `aria-sort="none"` en todos los encabezados, también en el ordenado. Las
+  columnas de la casa (`textColumn`, `facetColumn`) esconden la flecha del DataGrid (`hideSortIcons`): la que se ve es la
+  de siempre.
+
 ## [0.78.0] - 2026-12-10
 
 Las acciones de cada pantalla, dentro de la pantalla en escritorio.
