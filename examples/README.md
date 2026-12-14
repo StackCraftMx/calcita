@@ -12,7 +12,7 @@ pnpm run examples   # desde la raíz: construye el paquete y abre los ejemplos e
 
 | Ejemplo | Dirección | Lo que enseña |
 |---|---|---|
-| Tabla | `/orders` | `ServerTable` paginada, filtrada y ordenada en el servidor: filtros en el encabezado, facetas, accesos rápidos con rango de fechas, chips, búsqueda y el estado en la URL. El detalle (`/orders/:id`) con `BackButton`, `DetailHeader`, `DefinitionList`, `GroupedTimeline`, `AuditTrailDialog` y la cancelación con `useConfirmAction` y su motivo |
+| Tabla | `/orders` | `ServerTable` paginada, filtrada y ordenada en el servidor: filtros en el encabezado, facetas, accesos rápidos con rango de fechas, chips, búsqueda y el estado en la URL. El detalle (`/orders/:id`) con `BackButton` como liga (regresa a la lista como estaba: la tabla la anota con `listKey`), `DetailHeader`, `DefinitionList`, `GroupedTimeline`, `AuditTrailDialog` y la cancelación con `useConfirmAction` y su motivo |
 | Formulario | `/customers/new` | formik + yup con `FormTextField`, `FormSelectField` y `SubmitButton`; `applyServerProblem` pinta el 422 en su campo y lo demás en el aviso de arriba; el id nuevo es un UUID v7 |
 | Avisos | `/feedback` | una confirmación que sale bien y una que el servidor rechaza (409), cada tipo de aviso, `toastPromise`, `toastProblem` y `ModalWaiting` |
 | Descargas y Excel | `/reports` | el reporte con `reportSheetOf` en pantalla, en Excel (`reportWorkbookOf`, ExcelJS cargado al pedirlo) y en CSV con `DownloadMenu`; el panel de descargas con avance, cancelación y error |

@@ -1,7 +1,7 @@
 // El detalle de un pedido: encabezado con su estado, sus datos, la línea de tiempo de la entrega, el historial en un
 // diálogo (AuditTrailDialog, paginado en el servidor) y la cancelación con confirmación y motivo.
 //
-// Lo que se ve aquí del paquete: BackButton (regresa a la lista tal como estaba y su texto dice a dónde), DetailHeader,
+// Lo que se ve aquí del paquete: BackButton como liga (regresa a la lista tal como estaba, con lo que anotó su tabla), DetailHeader,
 // SectionCard, DefinitionList, GroupedTimeline, AuditTrailDialog, useConfirmAction + ConfirmDialog y, mientras llega el pedido,
 // DetailHeaderSkeleton y DefinitionListSkeleton (la forma de la ficha en lugar de una rueda). Solo se puede
 // cancelar lo que no ha salido del almacén; aun así el servidor lo vuelve a revisar (un 409 sale en el diálogo).
@@ -18,7 +18,7 @@ import Typography from '@mui/material/Typography';
 import HistoryIcon from '@mui/icons-material/History';
 import ReceiptOutlinedIcon from '@mui/icons-material/ReceiptOutlined';
 import {
-    BackButton, ConfirmDialog, CopyButton, DefinitionList, DefinitionListSkeleton, DetailHeader, DetailHeaderSkeleton, DictionaryText, ICON_BADGE_VARIANT, IconBadge, SectionCard, StatusChip,
+    BACK_BUTTON_MODE, BackButton, ConfirmDialog, CopyButton, DefinitionList, DefinitionListSkeleton, DetailHeader, DetailHeaderSkeleton, DictionaryText, ICON_BADGE_VARIANT, IconBadge, SectionCard, StatusChip,
     formatDateTime,
     tableRowTextOf, toastSuccess,
     usePageName, useConfirmAction, useToolkitTranslation,
@@ -54,7 +54,12 @@ export const OrderDetailPage = () => {
         },
     });
 
-    const backButton = <BackButton fallbackTo={APP_PATHS.orders} listKey={ORDERS_LIST_KEY} sx={{mb: 1}} />;
+    // como liga: se abre en otra pestaña o se copia, y lleva a la lista como la dejó la persona (lo anotó la tabla con el mismo
+    // listKey); sin nada anotado (llegó por una liga), a la lista sin filtros. Su texto dice a dónde lleva
+    const backButton = (
+        <BackButton mode={BACK_BUTTON_MODE.link} fallbackTo={APP_PATHS.orders} listKey={ORDERS_LIST_KEY} label={t('list.backLabel')}
+                    sx={{mb: 1}} />
+    );
 
     // guard clause: no se encontró o falló; el mensaje ya viene traducido del servidor
     if (status === ORDER_DETAIL_STATUS.failed) {

@@ -7,6 +7,9 @@
 //     chips de lo que está filtrado, que se quitan de a uno;
 //   - el orden con clic en el encabezado y el icono de la última columna para abrir el detalle (no la fila entera);
 //   - todo vive en la URL con el prefijo «orders»: se comparte por enlace y sobrevive a recargar;
+//   - la tabla anota esa dirección (listKey) cada que cambia: el «Regresar a los pedidos» del detalle, que es liga, vuelve a
+//     la lista tal como estaba (búsqueda, filtros, orden, página y vista);
+//   - la búsqueda espera 600 ms a que se deje de teclear (searchDelay; por omisión 350): la lista es grande;
 //   - «Ir a la página N» (showGoToPage): la lista trae todas las páginas (con 10 por página, más de 100) y abre en la actual;
 //   - elegir pedidos con su casilla y actuar sobre ellos (selectionActions): «Recordar pago» y, con el permiso
 //     orders.cancel, «Cancelar» con motivo. Se conservan al cambiar de página; con toda la página elegida se ofrece «Elegir
@@ -24,7 +27,7 @@ import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import {
     ConfirmDialog, DateRangeFilter, DictionaryText, FILTER_FIELD_KIND, PageHeading, StatusChip, filterDrawerChipsOf, formatDate, formatDateTime,
-    formatNumber, labelOf, lookup, toastProblem, toastSuccess, useCan, useConfirmAction, usePageName, useRememberListUrl, useToolkitTranslation,
+    formatNumber, labelOf, lookup, toastProblem, toastSuccess, useCan, useConfirmAction, usePageName, useToolkitTranslation,
 } from '@stackcraftmx/calcita';
 import {
     FILTER_KINDS, SELECTION_PHONE_LAYOUT, ServerTable, ServerTableFilterDrawer, TABLE_CARDS_PAGINATION, buildChipConfig, detailColumn, facetColumn,
@@ -73,6 +76,8 @@ const DRAWER_PROPS = Object.freeze({slots: {dateInput: DateInput}});
 // el cajón un poco más ancho que el de omisión (380) para que las fechas con calendario quepan lado a lado; más angosto que
 // el tope (el teléfono, donde ocupa todo el ancho), cada par «desde» y «hasta» va uno arriba del otro
 const DRAWER_WIDTH_PIXELS = 460;
+// la búsqueda espera a que se deje de teclear: más que los 350 ms de omisión, porque la lista es grande y cada consulta cuesta
+const ORDERS_SEARCH_DELAY_MILLISECONDS = 600;
 const DRAWER_STACK_PAIRS_BELOW_PIXELS = 420;
 // buscar un cliente con una o dos letras trae casi todos los pedidos: el cajón pide al menos tres
 const MIN_CUSTOMER_LETTERS = 3;
@@ -85,8 +90,6 @@ export const OrdersPage = () => {
     const {t} = useToolkitTranslation('orders');
     const {t: commonT} = useToolkitTranslation('common');
     const navigate = useNavigate();
-    // al salir, la lista anota su URL (con filtros): el «Regresar» del detalle vuelve aquí tal como estaba
-    useRememberListUrl(ORDERS_LIST_KEY);
     // el «Regresar» de la página que sigue dice «Regresar a los pedidos»
     usePageName('orders:list.backLabel');
     const canCancelOrders = useCan({ability: 'orders.cancel'});
@@ -271,6 +274,10 @@ export const OrdersPage = () => {
                 searchPlaceholder={t('search.placeholder')}
                 // la búsqueda arriba, en la barra de la app (en el teléfono se queda aquí)
                 searchInBar
+                searchDelay={ORDERS_SEARCH_DELAY_MILLISECONDS}
+                // la tabla anota su dirección (búsqueda, filtros, orden, página y vista) cada que cambia: el «Regresar» del
+                // detalle vuelve aquí tal como estaba
+                listKey={ORDERS_LIST_KEY}
                 // «Ir a la página N»: con 10 por página son más de 100 páginas y la lista llega hasta la última
                 showGoToPage
                 countLabel={(total) => t('count', {count: total, total: formatNumber(total)})}
