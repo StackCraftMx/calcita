@@ -4,6 +4,27 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.80.0] - 2026-12-17
+
+El paginador de MUI habla el idioma de la app, y el pie de la tabla escribe el total como la app.
+
+### Agregado
+
+- `ToolkitProvider` le pone sus palabras a todo paginador de MUI (`TablePagination`) de la app: «Filas por página:»,
+  «1–25 de 1,382» y el nombre de cada flecha para el lector de pantalla, en el idioma del proveedor. Un paginador suelto
+  (debajo de unas tarjetas, una lista que no es `ServerTable`) salía en inglés junto a una pantalla en español, y nada
+  avisaba. Lo que la pantalla le pase al paginador gana, y también lo que el tema de la app ya le ponga. Va dentro del
+  `ThemeProvider`, como siempre: por fuera no las pone.
+- Las palabras viven en los textos del paquete (`table.pagination`) y se cambian con `texts`, como las demás. El pie de
+  `ServerTable` usa las mismas, y también su `texts` las cambia.
+- Ejemplos: «Traducciones» enseña un paginador de MUI sin ninguna palabra puesta, que sigue el idioma del menú de la
+  cuenta.
+
+### Arreglado
+
+- El pie de `ServerTable`, en la tabla y en las tarjetas, escribía el total a la española: «1–25 de 1382» junto a «1,382
+  pedidos», y con más de diez mil «12.345», que en México se lee como decimal. Ahora usa los formatos de la app: «1,382».
+
 ## [0.79.0] - 2026-12-13
 
 Regresar a la lista tal como estaba, el regreso como liga y el orden de la tabla que se anuncia.
