@@ -179,6 +179,17 @@ Un texto que no existe se pinta con su llave (`clients:columns.registered`) y Ca
 `onMissingText` se le avisa al proyecto. Un texto opcional se pide con `defaultValue` (`t('tips.extra', {defaultValue: ''})`)
 y no avisa.
 
+**El paginador de MUI habla el idioma de la app.** Un `TablePagination` suelto (debajo de unas tarjetas, una lista que no es
+`ServerTable`) dice «Filas por página:», «1–25 de 1,382» y el nombre de cada flecha sin que la pantalla le pase nada: se las
+pone `ToolkitProvider`, con el total como lo escribe la app («1,382» y no «1382»). Sin esto salía en inglés y nada avisaba.
+
+- **Otras palabras:** para toda la app, en `texts` (`{es: {table: {pagination: {rowsPerPage: 'Facturas por página:'}}}}`;
+  son las mismas del pie de `ServerTable`); en una pantalla, se le pasan al paginador (`labelRowsPerPage`…) y ganan. Lo que
+  el tema de la app ya le ponga (`components.MuiTablePagination.defaultProps`) también gana.
+- **Va dentro del `ThemeProvider`**, como todo el proveedor: lee de ahí los valores de la app y les suma las palabras. Por
+  fuera no las pone y el paginador sale en inglés, como antes. Un `ThemeProvider` con otro tema dentro de la app (una vista
+  previa) trae sus propios valores: esa parte lleva su propio `ToolkitProvider`.
+
 Para un texto con una palabra resaltada, una sola llave con marcas y `MarkedText` (como `<Trans>` de react-i18next, sin
 i18next). No pinta HTML: solo las marcas que se nombran; lo demás sale como texto.
 
