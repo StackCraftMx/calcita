@@ -5,6 +5,8 @@
 //   node testing/smokeRender.js
 import {Fragment, cloneElement, createElement as h} from 'react';
 import {renderToString} from 'react-dom/server';
+import Button from '@mui/material/Button';
+import TablePagination from '@mui/material/TablePagination';
 import {ThemeProvider, createTheme} from '@mui/material/styles';
 import {NuqsTestingAdapter} from 'nuqs/adapters/testing';
 
@@ -733,6 +735,48 @@ if (looseFormats === '5 ene 2027 · $1,234.50') {
 } else {
     failures += 1;
     console.log(`FALLA  formatos sueltos: salió «${looseFormats}» y se esperaba «5 ene 2027 · $1,234.50»`);
+}
+// el paginador de MUI suelto (TablePagination debajo de unas tarjetas) habla el idioma de la app sin que la pantalla le pase
+// nada: se lo pone ToolkitProvider, con el total como lo escribe la app («1,382»). Lo que le pase la pantalla o le ponga el
+// tema gana, y los demás valores por omisión del tema se quedan (también con el proveedor por fuera del tema)
+const paginationOf = (props) => h(TablePagination, {component: 'div', count: 1382, page: 0, rowsPerPage: 25, onPageChange: () => {}, ...props});
+const inTheme = (theme, element) => renderToString(h(ThemeProvider, {theme}, element));
+const PAGINATION_CASES = [
+    ['TablePagination en español sin pasarle nada', () => inTheme(defaultTheme, h(ToolkitProvider, {}, paginationOf())),
+        ['Filas por página:', '1–25 de 1,382', 'aria-label="Ir a la página siguiente"']],
+    ['TablePagination en inglés', () => inTheme(defaultTheme, h(ToolkitProvider, {language: 'en'}, paginationOf())),
+        ['Rows per page:', '1–25 of 1,382', 'aria-label="Go to next page"']],
+    ['TablePagination sin ThemeProvider', () => renderToString(h(ToolkitProvider, {}, paginationOf())), ['Filas por página:', '1–25 de 1,382']],
+    ['TablePagination con createToolkitTheme (variables CSS)', () => inTheme(createToolkitTheme(), h(ToolkitProvider, {}, paginationOf())),
+        ['Filas por página:', '1–25 de 1,382']],
+    ['TablePagination con un proveedor en inglés dentro del de español', () => inTheme(defaultTheme, h(ToolkitProvider, {},
+        h(ToolkitProvider, {language: 'en'}, paginationOf()))), ['Rows per page:', '1–25 of 1,382']],
+    ['TablePagination: lo que le pasa la pantalla gana', () => inTheme(defaultTheme, h(ToolkitProvider, {},
+        paginationOf({labelRowsPerPage: 'Clientes por página:'}))), ['Clientes por página:', '1–25 de 1,382']],
+    ['TablePagination: lo que le pone el tema gana', () => inTheme(createTheme({components: {MuiTablePagination: {defaultProps: {labelRowsPerPage: 'Pedidos por página:'}}}}),
+        h(ToolkitProvider, {}, paginationOf())), ['Pedidos por página:', '1–25 de 1,382']],
+    ['TablePagination: los textos del proyecto ganan', () => inTheme(defaultTheme, h(ToolkitProvider, {texts: {es: {table: {pagination: {rowsPerPage: 'Facturas por página:'}}}}},
+        paginationOf())), ['Facturas por página:']],
+    ['el tema de la app conserva sus valores por omisión', () => inTheme(createToolkitTheme(), h(ToolkitProvider, {}, h(Button, {}, 'Guardar'))),
+        ['MuiButton-disableElevation']],
+    ['con el proveedor por fuera del tema, el tema de la app sigue igual', () => renderToString(h(ToolkitProvider, {},
+        h(ThemeProvider, {theme: createTheme({components: {MuiButton: {defaultProps: {variant: 'contained'}}}})}, h(Button, {}, 'Guardar')))),
+        ['MuiButton-contained']],
+];
+for (const [name, renderCase, expectedTexts] of PAGINATION_CASES) {
+    try {
+        const html = renderCase();
+        const missing = expectedTexts.filter((expectedText) => !html.includes(expectedText));
+        if (missing.length > 0) {
+            failures += 1;
+            console.log(`FALLA  ${name}: no sale «${missing.join('», «')}»`);
+        } else {
+            console.log(`OK     ${name}`);
+        }
+    } catch (error) {
+        failures += 1;
+        console.log(`TRUENA ${name}: ${error.message.split('\n')[0]}`);
+    }
 }
 // el dayjs con zonas sale por /date-pickers (antes existía y no salía): un instante armado a mano en otra zona, desde dist/
 const groupDeadline = zonedDayjs().tz('2026-11-23 18:00', 'America/Mexico_City').utc().format(INSTANT_FORMAT);

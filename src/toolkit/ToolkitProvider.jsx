@@ -12,15 +12,49 @@
 // vieja son dos raíces: cada isla pinta con la suya, y las funciones sueltas usan la última que se pintó (en ese caso los
 // componentes de la casa ya formatean con su proveedor; para un aviso, mándelo con el texto ya traducido).
 //
+// El paginador de MUI (TablePagination) habla el idioma de la app sin que la pantalla le pase nada: el proveedor le pone sus
+// palabras por omisión («Filas por página:», «1–25 de 1,382», el nombre de cada flecha; paginationTexts.js). Sin esto salía en
+// inglés y nada avisaba. Lo que la pantalla le pase al paginador gana, y también lo que el tema de la app ya le ponga
+// (components.MuiTablePagination.defaultProps).
+//   - Por eso va DENTRO del ThemeProvider: lee de ahí los valores por omisión de la app y les suma las palabras. Por fuera no
+//     las pone, y el paginador sale en inglés como antes.
+//   - Un ThemeProvider con otro tema dentro de la app (una vista previa) trae sus propios valores y ahí vuelve el inglés:
+//     esa parte lleva su propio ToolkitProvider adentro.
+//   - Se ponen con el DefaultPropsProvider de MUI, el que pone los defaultProps del tema: el tema de la app no se toca ni se
+//     vuelve a armar.
+//
 // Lo renderiza la app: arrow (regla de la casa).
 import {useContext, useMemo} from 'react';
+import DefaultPropsProvider from '@mui/material/DefaultPropsProvider';
+import {useTheme} from '@mui/material/styles';
 import {allowOnlyUnrestricted} from '@/access/accessRules.js';
+import {formattersOf} from '@/formatting.js';
 import {limitModeOf} from '@/inputs/fieldLimits.js';
 import {browserNavigation} from '@/toolkit/browserNavigation.js';
+import {paginationTextsOf} from '@/toolkit/paginationTexts.js';
 import {ToolkitContext} from '@/toolkit/toolkitContext.js';
 import {useFontSize} from '@/ui/navigation/useFontSize.js';
-import {DEFAULT_CURRENCY, DEFAULT_HOUR_CYCLE, DEFAULT_LANGUAGE, DEFAULT_LANGUAGES, browserTimeZone, configureToolkit} from '@/toolkit/toolkitSettings.js';
+import {DEFAULT_CURRENCY, DEFAULT_HOUR_CYCLE, DEFAULT_LANGUAGE, DEFAULT_LANGUAGES, browserTimeZone, configureToolkit, translateWith} from '@/toolkit/toolkitSettings.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
+
+// el nombre del paginador de MUI en el tema (theme.components.MuiTablePagination)
+const MUI_TABLE_PAGINATION = 'MuiTablePagination';
+
+/**
+ * Los valores por omisión de las piezas de MUI que da el tema de la app, con las palabras del paginador sumadas. Las del tema
+ * ganan: si la app ya le puso las suyas al paginador, se quedan.
+ *
+ * @param {object|undefined} themeComponents theme.components de la app (con defaultProps y styleOverrides de cada pieza)
+ * @param {ReturnType<typeof paginationTextsOf>} paginationTexts
+ * @returns {object}
+ */
+function withPaginationTexts(themeComponents, paginationTexts) {
+    const pagination = themeComponents?.[MUI_TABLE_PAGINATION];
+    return {
+        ...themeComponents,
+        [MUI_TABLE_PAGINATION]: {...pagination, defaultProps: {...paginationTexts, ...pagination?.defaultProps}},
+    };
+}
 
 /**
  * @param {object} props
@@ -110,5 +144,16 @@ export const ToolkitProvider = ({
     // barra; al pasar los ajustes al menú de la cuenta, al recargar se perdía hasta abrir el menú (error pagado)
     useFontSize();
 
-    return <ToolkitContext.Provider value={settings}>{children}</ToolkitContext.Provider>;
+    // las palabras del paginador de MUI, en el idioma de ESTE proveedor (uno de adentro en inglés pone las suyas en inglés)
+    const {components: themeComponents} = useTheme();
+    const muiDefaultProps = useMemo(() => withPaginationTexts(themeComponents, paginationTextsOf(
+        (key, values) => translateWith(settings, 'table', key, values),
+        formattersOf(() => settings).formatNumber,
+    )), [themeComponents, settings]);
+
+    return (
+        <ToolkitContext.Provider value={settings}>
+            <DefaultPropsProvider value={muiDefaultProps}>{children}</DefaultPropsProvider>
+        </ToolkitContext.Provider>
+    );
 };

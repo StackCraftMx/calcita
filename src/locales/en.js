@@ -60,6 +60,15 @@ export default Object.freeze({
             "of_other": "of {{total}}",
             "ariaLabel": "Go to page"
         },
+        "pagination": {
+            "rowsPerPage": "Rows per page:",
+            "displayedRows": "{{from}}–{{to}} of {{total}}",
+            "displayedRowsWithoutTotal": "{{from}}–{{to}} of more than {{to}}",
+            "first": "Go to first page",
+            "last": "Go to last page",
+            "next": "Go to next page",
+            "previous": "Go to previous page"
+        },
         "quickFilters": {
             "all": "All",
             "countAriaLabel": "{{count}} records"
