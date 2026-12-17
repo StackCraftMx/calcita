@@ -65,6 +65,7 @@ import {PHONE_MEDIA_QUERY} from '@/appShell/shellSizes.js';
 import SelectionActions, {SELECTION_PHONE_LAYOUT, selectionFloatsOnPhone} from '@/ui/actions/SelectionActions.jsx';
 import ComponentTexts from '@/toolkit/ComponentTexts.jsx';
 import {useFormatters} from '@/toolkit/useFormatters.js';
+import {paginationTextsOf} from '@/toolkit/paginationTexts.js';
 import {materialBackgroundOf} from '@/theme/glassSurface.js';
 import QuickFilters from '@/ui/filters/QuickFilters.jsx';
 import Tag from '@/ui/labels/Tag.jsx';
@@ -450,7 +451,8 @@ function QuickFilterRow({quickFilter, facets, total, filters, isMultiple, setFil
  *     (por omisión, lo de siempre) o el mismo pie de la tabla, con sus textos, «Filas por página» y showGoToPage
  * @param {object} [props.texts] los textos de la tabla que cambian, con la forma de `table` en los textos del paquete
  *     (src/locales/es.js), ya en el idioma de la pantalla: {selection: {clear: 'Deseleccionar'}, empty: {filtered: '…'}}.
- *     También les llegan a sus filtros de columna, sus chips y su barra de elegidos
+ *     También les llegan a sus filtros de columna, sus chips, su barra de elegidos y su pie ({pagination: {rowsPerPage:
+ *     'Pedidos por página:'}})
  */
 function ServerTableContent(props) {
     // lo que el proyecto puso en su tema (components.CalcitaServerTable.defaultProps) y encima lo que llega aquí
@@ -516,6 +518,8 @@ function ServerTableContent(props) {
     warnUnknownProps(THEME_NAME, unknownProps);
     const {t, language} = useToolkitTranslation('table', texts);
     const {formatNumber} = useFormatters();
+    // las palabras del pie, con los textos propios de la tabla (texts.pagination) si los trae
+    const paginationTexts = useMemo(() => paginationTextsOf(t, formatNumber), [t, formatNumber]);
     const theme = useTheme();
     const plainTableState = useTableState({prefix, filterDefaults, filterKinds, defaultPageSize});
 
@@ -775,12 +779,16 @@ function ServerTableContent(props) {
     const contentHeight = headerHeight + rowsHeight + footerHeight + HEIGHT_SLACK_PIXELS;
     const gridHeight = maxGridHeight ? Math.min(contentHeight, maxGridHeight) : contentHeight;
 
-    // los textos del DataGrid: los de MUI en el idioma de la app y, encima, los que mande la pantalla en
-    // gridProps.localeText («Pedidos por página» en lugar de «Filas por página»). Aquí y no solo en el DataGrid: el pie
-    // de la tabla debajo de las tarjetas también lee de aquí. Antes se pisaban en silencio: la pantalla los mandaba y no
-    // salían
+    // los textos del DataGrid: los de MUI en el idioma de la app; los del pie, los de Calcita (los mismos que el proveedor le
+    // pone a todo paginador de MUI, con el total como lo escribe la app: «1,382» y no «1382»), y encima los que mande la
+    // pantalla en gridProps.localeText («Pedidos por página» en lugar de «Filas por página»). Aquí y no solo en el DataGrid:
+    // el pie de la tabla debajo de las tarjetas también lee de aquí. Antes se pisaban en silencio: la pantalla los mandaba y
+    // no salían
     const gridText = {
         ...(DATA_GRID_TEXT_BY_LANGUAGE[language] ?? DATA_GRID_TEXT_BY_LANGUAGE.es),
+        paginationRowsPerPage: paginationTexts.labelRowsPerPage,
+        paginationDisplayedRows: paginationTexts.labelDisplayedRows,
+        paginationItemAriaLabel: paginationTexts.getItemAriaLabel,
         ...gridProps?.localeText,
     };
     const pageCount = Math.ceil(total / pageSize) || 1;
@@ -801,8 +809,8 @@ function ServerTableContent(props) {
         </TablePagination>
     ) : pagination);
     // el pie de la tabla debajo de las tarjetas (cardsPagination table): el paginador de MUI que usa el DataGrid, con sus
-    // mismos textos y opciones. Fuera del DataGrid nadie se los pone: sin pasarlos salía «Rows per page» en inglés junto a
-    // una tabla que dice «Filas por página». Se esconde igual que el de la tabla (hideFooterWhenAllRowsFit)
+    // mismos textos y opciones. Los textos se le pasan aquí aunque el proveedor ya le ponga los suyos: así valen también los
+    // propios de esta tabla (texts, gridProps.localeText). Se esconde igual que el de la tabla (hideFooterWhenAllRowsFit)
     const cardsTableFooter = cardsPagination === TABLE_CARDS_PAGINATION.table && !isFooterHidden ? withGoToPage(
         <MaterialTablePagination component="div" count={total} page={Math.min(page, pageCount - 1)} rowsPerPage={pageSize}
                                  // un tamaño de página que no está en la lista esconde la lista, como el DataGrid
