@@ -2335,6 +2335,22 @@ export const catalogPageTexts = {
                         pure: 'La lectura sin React: los pedazos de texto y de marcas.',
                     },
                 },
+                pagination: {
+                    title: '7. El paginador de MUI',
+                    description: 'El pie de MUI (TablePagination) debajo de una lista que no es tabla: no se le pasa ninguna palabra y habla el idioma de la app, con el total como lo escribe la app. Cambie el idioma en el menú de la cuenta y el pie lo sigue.',
+                    sample: {
+                        record: 'Pedido #{{folio}}',
+                    },
+                    extend: {
+                        nothing: 'Sin pasarle palabras: «Filas por página», «1–5 de 1,382» y el nombre de cada flecha salen del idioma de la app.',
+                        texts: 'Otras palabras para toda la app, en sus textos: son las mismas del pie de ServerTable.',
+                        prop: 'Otras palabras en una sola pantalla: lo que se le pasa al paginador gana.',
+                        theme: 'Lo que el tema de la app ya le ponga al paginador también gana.',
+                        inside: 'ToolkitProvider va dentro del ThemeProvider: de ahí lee los valores de la app. Por fuera, el paginador sale en inglés.',
+                        nestedTheme: 'Otro tema dentro de la app (una vista previa) trae sus propios valores: esa parte lleva su propio ToolkitProvider.',
+                        phone: 'En el teléfono no caben «Filas por página» y las cuatro flechas: el pie se desliza por dentro y las flechas quedan fuera de la vista. Como el pie de la tabla, sin «Filas por página» por debajo de sm.',
+                    },
+                },
             },
             charts: {
                 title: 'Gráficas',
@@ -4761,6 +4777,22 @@ export const catalogPageTexts = {
                         shape: 'Marks with text inside, one inside another, and lone marks.',
                         safe: 'Only the named marks are painted: everything else, also what comes in a value, shows as text.',
                         pure: 'The reading without React: the text and mark pieces.',
+                    },
+                },
+                pagination: {
+                    title: '7. The MUI paginator',
+                    description: 'The MUI footer (TablePagination) under a list that is not a table: it gets no words and speaks the app language, with the total written the app’s way. Change the language in the account menu and the footer follows.',
+                    sample: {
+                        record: 'Order #{{folio}}',
+                    },
+                    extend: {
+                        nothing: 'No words passed: «Rows per page», «1–5 of 1,382» and the name of each arrow come from the app language.',
+                        texts: 'Other words for the whole app, in your texts: they are the same as in the ServerTable footer.',
+                        prop: 'Other words on one screen: what you pass to the paginator wins.',
+                        theme: 'What the app theme already gives the paginator also wins.',
+                        inside: 'ToolkitProvider goes inside ThemeProvider: it reads the app defaults there. Outside, the paginator shows in English.',
+                        nestedTheme: 'Another theme inside the app (a preview) brings its own defaults: that part gets its own ToolkitProvider.',
+                        phone: 'On a phone «Rows per page» and the four arrows do not fit: the footer scrolls inside and the arrows end up out of view. Like the table footer, without «Rows per page» below sm.',
                     },
                 },
             },

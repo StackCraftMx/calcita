@@ -1,9 +1,9 @@
 // Catálogo · traducciones: de dónde salen los textos de Calcita y cómo se traduce lo del proyecto. El paquete trae su propio
 // traductor (sin i18next) con la sintaxis de i18next; un proyecto con i18next se conecta con translateWithI18next.
 //
-// La sección de las llamadas es un ejemplo vivo (cambia con el idioma del menú de la cuenta); las demás solo enseñan su
-// código, abierto de entrada: los textos del proyecto, el proveedor, la conexión con i18next y cómo entra Calcita en un
-// sistema que ya existe (islas, sin router).
+// Las secciones de las llamadas, de la palabra resaltada y del paginador de MUI son ejemplos vivos (cambian con el idioma del
+// menú de la cuenta); las demás solo enseñan su código, abierto de entrada: los textos del proyecto, el proveedor, la conexión
+// con i18next y cómo entra Calcita en un sistema que ya existe (islas, sin router).
 //
 // Lo renderiza la app: arrow (regla de la casa).
 import Stack from '@mui/material/Stack';
@@ -14,6 +14,7 @@ import {CodeSection, DemoSection} from '@/modules/catalog/DemoSection.jsx';
 import {extensionRowsOf} from '@/modules/catalog/ExtensionTable.jsx';
 import TranslationCalls from '@/modules/catalog/demos/translations/TranslationCalls.tsx';
 import MarkedTextDemo from '@/modules/catalog/demos/translations/MarkedTextDemo.tsx';
+import MuiPaginationDemo from '@/modules/catalog/demos/translations/MuiPaginationDemo.tsx';
 // el de i18next va como texto: los ejemplos no instalan i18next y no se puede revisar ni construir
 import i18nextSetup from '@/modules/catalog/demos/translations/i18nextSetup.js?raw';
 
@@ -23,6 +24,7 @@ const I18NEXT_SOURCES = Object.freeze({js: i18nextSetup});
 const loadCalls = () => import('@/modules/catalog/demos/translations/TranslationCalls.tsx?demo-source');
 const loadLegacySystem = () => import('@/modules/catalog/demos/translations/LegacySystemSetup.tsx?demo-source');
 const loadMarkedText = () => import('@/modules/catalog/demos/translations/MarkedTextDemo.tsx?demo-source');
+const loadMuiPagination = () => import('@/modules/catalog/demos/translations/MuiPaginationDemo.tsx?demo-source');
 
 // «Cómo se extiende» de cada sección: la opción y su ejemplo son código (no se traducen); qué hace, en catalogTexts
 // (translations.<sección>.extend.<id>)
@@ -72,6 +74,15 @@ const LEGACY_EXTENSIONS = [
     {id: 'chunks', option: 'manualChunks', example: 'mejor sin manualChunks: rutas perezosas y Vite reparte solo'},
     {id: 'ownSx', option: 'sx en claro y oscuro', example: "<Avatar sx={{bgcolor: 'primary.main'}}>  // gana en los dos modos"},
 ];
+const PAGINATION_EXTENSIONS = [
+    {id: 'nothing', option: '<TablePagination> sin palabras', example: '<TablePagination component="div" count={total} page={page} rowsPerPage={pageSize} onPageChange={…} />  // «Filas por página:», «1–5 de 1,382»'},
+    {id: 'texts', option: 'table.pagination', example: "texts={{es: {table: {pagination: {rowsPerPage: 'Facturas por página:'}}}}}"},
+    {id: 'prop', option: 'labelRowsPerPage · labelDisplayedRows · getItemAriaLabel', example: '<TablePagination labelRowsPerPage="Clientes por página:" … />'},
+    {id: 'theme', option: 'components.MuiTablePagination.defaultProps', example: "createToolkitTheme({components: {MuiTablePagination: {defaultProps: {labelRowsPerPage: 'Pedidos por página:'}}}})"},
+    {id: 'inside', option: 'dentro del ThemeProvider', example: '<ThemeProvider theme={theme}><ToolkitProvider …>{children}</ToolkitProvider></ThemeProvider>'},
+    {id: 'nestedTheme', option: '<ThemeProvider> dentro de la app', example: '<ThemeProvider theme={previewTheme}><ToolkitProvider><Preview /></ToolkitProvider></ThemeProvider>'},
+    {id: 'phone', option: 'en el teléfono', example: "sx={{[`& .${tablePaginationClasses.selectLabel}`]: {display: {xs: 'none', sm: 'block'}}, [`& .${tablePaginationClasses.input}`]: {display: {xs: 'none', sm: 'inline-flex'}}}}"},
+];
 const I18NEXT_EXTENSIONS = [
     {id: 'adapter', option: 'translateWithI18next(i18n)', example: 'const translate = translateWithI18next(i18n);'},
     {id: 'language', option: 'i18n.resolvedLanguage · i18n.changeLanguage', example: 'language={i18n.resolvedLanguage} onLanguageChange={(language) => i18n.changeLanguage(language)}'},
@@ -100,6 +111,8 @@ export const TranslationsPage = () => {
                          extensions={rowsOf('legacy', LEGACY_EXTENSIONS)} loadSource={loadLegacySystem} />
             <DemoSection title={t('translations.marked.title')} description={t('translations.marked.description')}
                          extensions={rowsOf('marked', MARKED_EXTENSIONS)} Demo={MarkedTextDemo} loadSource={loadMarkedText} />
+            <DemoSection title={t('translations.pagination.title')} description={t('translations.pagination.description')}
+                         extensions={rowsOf('pagination', PAGINATION_EXTENSIONS)} Demo={MuiPaginationDemo} loadSource={loadMuiPagination} />
         </Stack>
     );
 };
