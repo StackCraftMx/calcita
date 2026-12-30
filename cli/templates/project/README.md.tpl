@@ -59,12 +59,22 @@ depende de medir o pintar se revisa en un navegador de verdad.
 
 ```bash
 pnpm lint          # ESLint: una variable que no existe, los hooks de React fuera de orden
-pnpm check:texts   # que cada t('llave') exista en todos los idiomas y que los idiomas tengan las mismas llaves
+pnpm check:texts   # que cada t('llave') exista en todos los idiomas, y avisa de los textos que nadie lee
+pnpm check:pieces  # que se use la pieza de Calcita donde hay una de MUI suelta, y que los formularios lleven noValidate
 ```
 
-Las dos cazan al escribir lo que si no se descubre en la pantalla del cliente («t is not defined», «orders:tabs.documents»).
-Una llave armada con una variable no se puede revisar así: para esas, Calcita avisa en la consola del navegador (y
-`onMissingText` de `ToolkitProvider` se lo dice a su proyecto).
+Las tres cazan al escribir lo que si no se descubre en la pantalla del cliente («t is not defined», «orders:tabs.documents»,
+una lista en blanco). Una llave armada con una variable no se puede revisar así: para esas, Calcita avisa en la consola del
+navegador (y `onMissingText` de `ToolkitProvider` se lo dice a su proyecto).
+
+Lo que va así a propósito se anota en `calcita.json`, con su motivo:
+
+```json
+{
+    "checkPieces": {"exceptions": [{"file": "src/modules/orders/OrderRow.jsx", "piece": "Chip", "reason": "Es el color del producto."}]},
+    "checkTexts": {"exceptions": [{"key": "orders:document_*", "reason": "El servidor manda la llave del documento."}]}
+}
+```
 
 ## Publicar una versión nueva
 

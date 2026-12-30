@@ -3,26 +3,26 @@ export const homeTexts = {
     es: {
         home: {
             menu: {label: 'Inicio', description: 'La bienvenida y los primeros pasos.'},
-            page: {title: 'Bienvenida', subtitle: 'Su app ya corre con Calcita: el marco, el tema, los textos y un módulo de ejemplo.'},
+            page: {title: 'Bienvenida', subtitle: 'Su app ya corre con Calcita.'},
             steps: {
                 title: 'Para seguir',
-                module: 'Un módulo nuevo, con su menú, su ruta, sus textos, su API y su servidor de mentira:',
+                module: 'Un módulo nuevo:',
                 page: 'Otra pantalla dentro de un módulo:',
-                form: 'Un formulario con sus reglas y sus textos:',
-                component: 'Un componente que comparten varios módulos (en src/core):',
+                form: 'Un formulario:',
+                component: 'Un componente que comparten varios módulos:',
             },
         },
     },
     en: {
         home: {
             menu: {label: 'Home', description: 'The welcome and the first steps.'},
-            page: {title: 'Welcome', subtitle: 'Your app already runs with Calcita: the frame, the theme, the texts and a sample module.'},
+            page: {title: 'Welcome', subtitle: 'Your app already runs with Calcita.'},
             steps: {
                 title: 'Next steps',
-                module: 'A new module, with its menu, its route, its texts, its API and its fake server:',
+                module: 'A new module:',
                 page: 'Another screen inside a module:',
-                form: 'A form with its rules and its texts:',
-                component: 'A component shared by several modules (in src/core):',
+                form: 'A form:',
+                component: 'A component shared by several modules:',
             },
         },
     },

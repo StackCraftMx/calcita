@@ -3,6 +3,7 @@
 //   - cada .js y .jsx se pueda compilar (esbuild de Vite);
 //   - cada import con @/ lleve a un archivo que existe;
 //   - cada pieza que se importa de @stackcraftmx/calcita exista en el dist/ del paquete (lo que de verdad se publica);
+//   - lo que arma pase las revisiones que el CLI le pide al proyecto: check:pieces y check:texts, sin un texto de más;
 //   - la guía para Claude Code: en el recomendado, en español; en el otro, que nace sin ella, la pone make:agent-guide en
 //     inglés; y las dos apuntan a una guía que existe en dist/agents.
 // No instala ni construye los proyectos (eso pide internet): la prueba completa, con pnpm install, build y Chrome, se
@@ -76,6 +77,18 @@ async function problemsOf(projectRoot) {
     return problems;
 }
 
+/** Las revisiones del CLI que no pasan en un proyecto armado, con lo que dicen. */
+function ownChecksOf(projectRoot) {
+    return [['check:pieces'], ['check:texts', '--fail-unread']].flatMap((args) => {
+        try {
+            runCli(projectRoot, args);
+            return [];
+        } catch (error) {
+            return [`calcita ${args.join(' ')}: ${error.stdout}`];
+        }
+    });
+}
+
 const workFolder = await mkdtemp(join(tmpdir(), 'calcita-cli-'));
 let failures = 0;
 try {
@@ -94,7 +107,7 @@ try {
     runCli(otherApp, ['make:agent-guide', 'en']);
 
     for (const project of ['recommended-app', 'other-app']) {
-        const problems = await problemsOf(join(workFolder, project));
+        const problems = [...await problemsOf(join(workFolder, project)), ...ownChecksOf(join(workFolder, project))];
         const fileCount = (await sourceFilesOf(join(workFolder, project, 'src'))).length;
         if (problems.length > 0) {
             failures += problems.length;

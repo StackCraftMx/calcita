@@ -4,7 +4,7 @@ export const __pageName__PageTexts = {
         __module__: {
             __pageName__Page: {
                 title: '__PAGE_LABEL_ES__',
-                description: 'La pantalla que armó el CLI de Calcita.',
+                description: 'Escriba aquí para qué sirve esta pantalla.',
                 sectionTitle: 'Contenido',
                 empty: 'Aquí va lo de esta pantalla.',
             },
@@ -14,7 +14,7 @@ export const __pageName__PageTexts = {
         __module__: {
             __pageName__Page: {
                 title: '__PAGE_LABEL_EN__',
-                description: 'The screen made by the Calcita CLI.',
+                description: 'Write here what this screen is for.',
                 sectionTitle: 'Content',
                 empty: 'What this screen shows goes here.',
             },
