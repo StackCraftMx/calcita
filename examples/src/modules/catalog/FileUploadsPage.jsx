@@ -102,6 +102,7 @@ const TEMPLATE_EXTENSIONS = [
 const OWN_PICKER_EXTENSIONS = [
     {id: 'hook', option: 'useFilePicker({accept, maxSize, multiple, maxFiles, maxTotalSize, keptFiles, onAccept, onReject})', example: 'const picker = useFilePicker({accept: \'image\', onAccept: setTicket});'},
     {id: 'parts', option: 'inputProps · open · dropHandlers · isDragging', example: '<input {...picker.inputProps} />  <Card onClick={picker.open} {...picker.dropHandlers}>'},
+    {id: 'rejection', option: 'rejectionInField · rejectionText · clearRejection', example: '{picker.rejectionText && <FormHelperText error role="alert">{picker.rejectionText}</FormHelperText>}'},
     {id: 'screen', option: 'screenFiles · fileAppearanceOf', example: "screenFiles(files, {resolvedAccept: resolveAccept('pdf'), maxFiles: 3})"},
 ];
 const CHUNKED_EXTENSIONS = [

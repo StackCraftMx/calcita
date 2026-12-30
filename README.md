@@ -61,13 +61,41 @@ El proyecto trae pruebas de pantalla (`pnpm test`, Vitest con jsdom y Testing Li
 dirección con el servidor de mentira (`openScreen` en `src/testing`) y pica como una persona. Vienen las del inicio, la de
 entrar y las del módulo de ejemplo, y `make:module` arma la de cada módulo nuevo.
 
-Y dos revisiones para antes de subir: `pnpm lint` (ESLint: una variable que no existe, «t is not defined», se caza al
-escribir) y `pnpm check:texts` (`calcita check:texts`: que cada `t('llave')` escrita tal cual exista en todos los idiomas y
-que los idiomas tengan las mismas llaves). Sirve también en un proyecto que no salió del CLI: lee `src/**/*Texts.js` y
-`src/**/texts.js`; con el código en otra carpeta, `calcita check:texts --source resources/js` (un Laravel). Un archivo de
-textos puede reexportar otro con ruta relativa o con `@/` (aquí apunta a la carpeta del código, como en Vite; pide Node 22.15
-o más). Nunca da un verde falso: sin la carpeta, sin ningún archivo de textos o con uno
-que no se pudo leer, sale con problema y no compara llaves.
+Y tres revisiones para antes de subir. `pnpm lint` es ESLint: una variable que no existe («t is not defined») se caza al
+escribir. Las otras dos son de Calcita y sirven también en un proyecto que no salió del CLI; con el código en otra carpeta,
+`--source resources/js` (un Laravel).
+
+**`calcita check:texts`** revisa que cada `t('llave')` escrita tal cual exista en todos los idiomas y que los idiomas tengan
+las mismas llaves. Lee `src/**/*Texts.js` y `src/**/texts.js`; uno puede reexportar otro con ruta relativa o con `@/` (aquí
+apunta a la carpeta del código, como en Vite; pide Node 22.15 o más). Nunca da un verde falso: sin la carpeta, sin ningún
+archivo de textos o con uno que no se pudo leer, sale con problema y no compara llaves.
+
+También avisa de los textos que no lee ni el código ni Calcita, casi siempre uno puesto en el lugar equivocado:
+
+```
+  ! profile:upload.invalidType (src/modules/profile/profileTexts.js): Calcita lee «common:upload.invalidType»
+```
+
+Es un aviso y no falla; con `--fail-unread`, sí.
+
+**`calcita check:pieces`** revisa que se use la pieza de Calcita donde quedó una de MUI suelta, y dice archivo, renglón y cuál va:
+
+| Si encuentra | Va |
+| --- | --- |
+| `TextField` con `select` | `SelectInput`, o `FormSelectField` en un formulario |
+| `Dialog` que solo confirma: sus textos y dos botones | `ConfirmDialog` |
+| `Chip` con el color de un estatus, escrito o de una variable | `StatusChip` con su diccionario |
+| `<Form>` de formik, `<form>` o `component="form"` sin `noValidate` | `<Form noValidate>` |
+
+Lo que va así a propósito, y la llave de un texto que manda el servidor, se anotan en `calcita.json` con su motivo. Una
+excepción sin motivo, o que ya no hace falta, también sale como problema:
+
+```json
+{
+    "checkPieces": {"exceptions": [{"file": "src/modules/orders/OrderRow.jsx", "piece": "Chip", "reason": "Es el color del producto."}]},
+    "checkTexts": {"exceptions": [{"key": "orders:document_*", "reason": "El servidor manda la llave del documento."}]}
+}
+```
 
 ## Con agentes de IA
 
@@ -607,7 +635,7 @@ Para hacer lo mismo en un componente propio: `sx={[{p: 2}, ...sxListOf(sx)]}` (u
 | `CalcitaEventCalendar` | `toolbar`, `navigation`, `title`, `calendar` |
 | `CalcitaEventDetails` | `row`, `rowContent`, `titleRow`, `toneDot`, `linkRow`, `link`, `guestsTitle`, `guest`, `guestAvatar`, `guestName`, `notes`, `actions` |
 | `CalcitaFieldFrame` | `root`, `label` |
-| `CalcitaFileDropzone` | `root`, `fileArea`, `fileChip`, `hint`, `actions`, `limits`, `extra` |
+| `CalcitaFileDropzone` | `root`, `fileArea`, `fileChip`, `hint`, `actions`, `helper`, `limits`, `extra` |
 | `CalcitaFileInput` | `root`, `button`, `fileChip`, `empty` |
 | `CalcitaFileUploadInput` | `root`, `fileName`, `status`, `button`, `helper` |
 | `CalcitaFilterChips` | `root`, `header`, `clearButton` |
@@ -650,7 +678,7 @@ Para hacer lo mismo en un componente propio: `sx={[{p: 2}, ...sxListOf(sx)]}` (u
 | `CalcitaPdfViewerDialog` | `actions`, `frame` |
 | `CalcitaPeriodRangeSelector` | `field`, `select`, `root` |
 | `CalcitaPermissionMatrix` | `permission`, `checkbox`, `group`, `groupHeader`, `groupTitle`, `grid` |
-| `CalcitaPondDropzone` | `root`, `summary`, `limits`, `actions`, `extra` |
+| `CalcitaPondDropzone` | `root`, `helper`, `summary`, `limits`, `actions`, `extra` |
 | `CalcitaProfileHeader` | `root`, `cover`, `body`, `avatar`, `text`, `name`, `chips`, `actions` |
 | `CalcitaProfileScreen` | `sectionTitle`, `form`, `preferences` |
 | `CalcitaQuickFilters` | `root`, `caption`, `chip`, `chipLabel`, `chipCount` |
@@ -709,7 +737,7 @@ valor de siempre de respaldo: sin ella se ve igual.
 | --- | --- | --- |
 | `--calcita-panel-radius` | las esquinas de lo que flota grande y las tarjetas grandes (menú lateral, diálogos, la sección de un formulario) | 20px (16px en el minimalista) |
 | `--calcita-menu-radius` | las esquinas de menús, listas desplegables, globos y avisos | 12px |
-| `--calcita-field-radius` | las esquinas de los campos de captura | 12px (10px en el minimalista; cápsula dentro de `FormSection`) |
+| `--calcita-field-radius` | las esquinas de los campos de captura | 12px (10px en el minimalista; cápsula dentro de `FormSection`, y el de varios renglones, 12px) |
 | `--calcita-glass-blur` | el desenfoque del vidrio | 20px |
 | `--calcita-glass-saturate` | cuánto aviva el vidrio los colores de atrás | 180% |
 
@@ -753,7 +781,7 @@ el proyecto y Salir). Con `menuPosition="top"` el menú va dentro de la barra. E
 en un cajón y los ajustes se juntan detrás de un engrane. Con vidrio, en el teléfono las secciones van en una barra de
 pestañas abajo que se encoge al leer hacia abajo y regresa al subir, como en iOS 26 (`minimizeTabBarOnScroll={false}` la
 deja fija). Van las que el `menu.js` marca con `mobileTab: true`, y en «Más» → «Editar la barra» cada quien elige las suyas
-(se recuerda en su navegador; «Como venía» regresa a las del proyecto). Van tantas como quepan a lo ancho sin cortar su
+(se recuerda en su navegador; «Restablecer» regresa a las del proyecto). Van tantas como quepan a lo ancho sin cortar su
 nombre; las demás, en «Más». `maxMobileTabs` pone un tope contando «Más» (en un iPad caben unas 9): `maxMobileTabs={6}`.
 
 El nombre de una pestaña baja hasta a dos renglones y la barra crece con el tamaño de letra para que quepan (60 px con la
@@ -1493,8 +1521,8 @@ central»), para que nadie dude en qué hora está escribiendo; `timeZone` la ca
 sucursal) y el momento que viaja es el mismo. La hora sale de 24 horas o con a. m. y p. m. según `ToolkitProvider
 hourCycle`, y viaja igual. Lo que el selector de MUI X acepta y aquí no tiene nombre va en `pickerProps`; ahí también
 `format` y `ampm` ganan a los de la casa. `format` también va directo (`<DateInput format="DD/MMM/YYYY" />` enseña
-«16/jul/2029»; con el mes en letras no hay dudas entre día y mes) y lo que viaja no cambia. Piden
-`pnpm add @mui/x-date-pickers dayjs`.
+«16/jul/2029»; con el mes en letras no hay dudas entre día y mes), la ayuda del campo vacío sale del mismo formato
+(«DD/MMM/AAAA») y lo que viaja no cambia. Piden `pnpm add @mui/x-date-pickers dayjs`.
 
 ```jsx
 import {FormDateTimeField, FormMonthField, FormTimeField} from '@stackcraftmx/calcita/date-pickers';
@@ -1604,8 +1632,10 @@ Para otros acomodos, con las mismas reglas y los mismos avisos:
 | `TemplateDownloadButton` | «Descargar la plantilla» (un archivo fijo con `href` o su API con `request`) | — |
 
 Los cuatro cargadores aceptan `template` para poner «Descargar la plantilla» junto a su botón, y `AttachmentsInput` suma
-`maxFiles` y `maxTotalSize`. Para armar uno propio (una tarjeta, un botón en la barra) está `useFilePicker`, que da el
-input, abrir la ventana, soltar encima y la revisión con sus avisos.
+`maxFiles` y `maxTotalSize`. El motivo de un archivo rechazado sale junto al campo, en rojo, hasta el siguiente intento; con
+`onReject` la pantalla decide qué hacer. Para armar uno propio (una tarjeta, un botón en la barra) está `useFilePicker`, que da
+el input, abrir la ventana, soltar encima y la revisión: el motivo sale en un aviso o, con `rejectionInField`, llega en
+`rejectionText` para pintarlo junto a su campo.
 
 ```jsx
 import {AttachmentsInput, FileInput} from '@stackcraftmx/calcita';
@@ -1665,6 +1695,8 @@ const backupServer = createPondServer({
   desde el último trozo completo, con el mismo folio.
 - `chunkSize` va en bytes o con unidades, como `maxSize` (por omisión 5 MB, el de FilePond); `chunkForce` manda por trozos
   también lo chico.
+- El `server` puede llegar después (armarlo al oprimir «Subir»): mientras no está, los archivos se eligen y se quitan como
+  siempre, y los trozos se prenden cuando llega.
 - Los headers van en las tres peticiones y por trozos viajan en UTF-8 (el nombre del archivo también): páselos como texto
   normal. Un sistema que los convertía a mano para una versión vieja de FilePond (`unescape(encodeURIComponent(...))`) ya no
   debe hacerlo: convertidos dos veces, los acentos llegan rotos.
