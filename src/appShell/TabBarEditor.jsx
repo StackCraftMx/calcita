@@ -5,7 +5,7 @@
 //     las demás se apagan hasta quitar una.
 //   - Al menos una: el interruptor de la última no se puede apagar (sin ninguna, la barra volvería sola a las del proyecto
 //     y parecería que no hizo caso).
-//   - Lo elegido se guarda al picar «Listo»; «Como venía» regresa a las que eligió el proyecto.
+//   - Lo elegido se guarda al picar «Listo»; «Restablecer» regresa a las que eligió el proyecto.
 //   - Van en el orden del menú: acomodarlas arrastrando sería otra decisión para la persona y otra cosa que probar.
 //
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaTabBarEditor con defaultProps y

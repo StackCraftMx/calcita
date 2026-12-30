@@ -178,7 +178,8 @@ const CASES = [
     ['ImageInput vacío', h(ImageInput, {label: 'Foto', value: null, onChange: () => {}}), 'Elegir imagen'],
     ['CopyButton con su nombre y el renglón al picar', h(CopyButton, {label: 'Copiar el renglón', value: () => 'a\tb'}), 'aria-label="Copiar el renglón"'],
     ['MaskedInput con el teléfono con espacios', h(MaskedInput, {label: 'Teléfono', mask: INPUT_MASK.phone, value: '5551234567', onChange: () => {}}), 'value="555 123 4567"'],
-    ['Countdown con días', h(Countdown, {until: Date.now() + (2 * 86_400 + 3600) * 1000, label: 'Cierra en'}), ' d 01:00:0'],
+    // cinco segundos de más: con la máquina ocupada pasaba más de uno entre armar el caso y pintarlo, y salía «00:59:59»
+    ['Countdown con días', h(Countdown, {until: Date.now() + (2 * 86_400 + 3600 + 5) * 1000, label: 'Cierra en'}), ' d 01:00:0'],
     ['Countdown que ya terminó', h(Countdown, {until: '2020-01-01T00:00:00Z'}), 'Ya terminó'],
     ['CookieNotice con su política', h(CookieNotice, {version: '2026-11', policyHref: '/docs/cookies.pdf'}), 'Política de cookies'],
     ['TermsAcceptanceDialog cerrado no pinta', h(TermsAcceptanceDialog, {open: false, version: '1', onAccept: () => {}, onDecline: () => {}}, 'Texto'), ''],
@@ -387,7 +388,7 @@ const CASES = [
         list: 'la lista', detail: null, isDetailOpen: false, onCloseDetail: () => {},
     }), 'Recibidos'],
     ['SignInScreen sin sesión', withAccount(null, h(SignInScreen, {forgotPasswordPath: '/forgot-password'})), '¿Olvidó su contraseña?'],
-    ['ResetPasswordScreen sin clave en la dirección', withAccount(null, h(ResetPasswordScreen, {signInPath: '/sign-in'})), 'Este enlace no sirve'],
+    ['ResetPasswordScreen sin clave en la dirección', withAccount(null, h(ResetPasswordScreen, {signInPath: '/sign-in'})), 'El enlace no es válido'],
     ['ProfileScreen con sesión', withAccount(DEMO_SESSION, h(ProfileScreen)), 'Sus datos'],
     // las piezas de Calcita se cambian desde el tema del proyecto, como las de MUI
     ['tema del proyecto: CalcitaStatusChip root y dot', h(StatusChip, {dictionary: ORDER_STATUS, value: 'pending'}), 'rgb(1, 2, 3)', PROJECT_STYLED_THEME],
@@ -421,6 +422,8 @@ const CASES = [
     // el formato que pasa la pantalla gana al de la casa (antes el de la casa lo pisaba): el mes en letras no deja dudas
     ['DateInput con el formato de la pantalla', h(DateInput, {label: 'Vigencia', value: '2029-07-16', onChange: () => {}, pickerProps: {format: 'DD/MMM/YYYY'}}), '>jul<'],
     ['TimeInput con el reloj de la pantalla', h(TimeInput, {label: 'Hora de inicio', value: '15:30', onChange: () => {}, pickerProps: {format: 'hh:mm a', ampm: true}}), '>03<'],
+    // el campo vacío enseña el mismo formato (MUI X escribía cuatro M para todo mes en letras)
+    ['DateInput vacío con el mes en tres letras', h(DateInput, {label: 'Vigencia', value: '', onChange: () => {}, format: 'DD/MMM/YYYY'}), '>MMM<'],
     ['DateInput con format con nombre', h(DateInput, {label: 'Vigencia', value: '2029-07-16', onChange: () => {}, format: 'DD/MMM/YYYY'}), '>jul<'],
     // lo obligatorio a la vista: el asterisco en la etiqueta (antes no salía en ninguno y 16 campos avisaban que no conocían required)
     ['TextInput obligatorio con su asterisco', h(TextInput, {label: 'Razón social', value: '', onChange: () => {}, required: true}), 'data-required="true"'],

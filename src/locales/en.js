@@ -10,7 +10,7 @@ export default Object.freeze({
             "records_other": "{{total}} records",
             "capped": "more than {{total}} records",
             "cappedTag": "approximate total",
-            "cappedTooltip": "There are at least these records and there may be more: add a filter to see them all."
+            "cappedTooltip": "There may be more records. Add a filter to see them all."
         },
         "empty": {
             "default": "No records",
@@ -23,7 +23,7 @@ export default Object.freeze({
             "clearAll": "Clear all"
         },
         "columnFilter": {
-            "tooltip": "Filter (applies to all records, not only this page)",
+            "tooltip": "Filter all records",
             "activeTooltip_one": "{{count}} filter on this column",
             "activeTooltip_other": "{{count}} filters on this column",
             "clear": "Clear this column",
@@ -152,12 +152,12 @@ export default Object.freeze({
             "characterCount": "{{count}} of {{max}}",
             "copy": "Copy",
             "copied": "Copied",
-            "copyFailed": "Could not copy: the browser did not allow it.",
+            "copyFailed": "Could not copy.",
             "noOptions": "No option matches",
             "loadingOptions": "Loading options…",
             "pickColor": "Pick the color",
             "colorContrast": "Contrast on white: {{ratio}}:1",
-            "colorLowContrast": "With that color the text would be hard to read on white. {{suggestion}} is the same hue, darker.",
+            "colorLowContrast": "This color is hard to read on white. Try {{suggestion}}.",
             "colorUseSuggestion": "Use {{color}}",
             "selectAll": "Select all ({{count}})",
             "unselectAll": "Clear all",
@@ -180,12 +180,12 @@ export default Object.freeze({
             "maxRows_one": "Up to {{count}} row",
             "maxRows_other": "Up to {{count}} rows",
             "confirmTitle": "Remove «{{row}}»?",
-            "confirmText": "It was already saved: it is really removed when the form is saved.",
+            "confirmText": "It will be deleted when the form is saved.",
             "blockedTitle": "It cannot be removed",
             "understood": "Got it",
             "rowHeader": "Row",
             "actionsHeader": "Actions",
-            "confirmTextNow": "It is removed right away.",
+            "confirmTextNow": "It will be deleted right away.",
             "saveRow": "Save «{{row}}»",
             "discardRow": "Undo the changes to «{{row}}»"
         },
@@ -194,11 +194,11 @@ export default Object.freeze({
             "pending_other": "{{count}} rows with unsaved changes.",
             "saveAll": "Save all",
             "discardAll": "Discard",
-            "notSaved_one": "{{count}} row was not saved: check its errors.",
-            "notSaved_other": "{{count}} rows were not saved: check their errors.",
+            "notSaved_one": "{{count}} row was not saved. Check its errors.",
+            "notSaved_other": "{{count}} rows were not saved. Check their errors.",
             "confirmTitle": "Discard the unsaved changes?",
-            "confirmText_one": "There is {{count}} row with unsaved changes; if you continue, they are lost.",
-            "confirmText_other": "There are {{count}} rows with unsaved changes; if you continue, they are lost.",
+            "confirmText_one": "The changes to {{count}} row will be lost.",
+            "confirmText_other": "The changes to {{count}} rows will be lost.",
             "discardAndContinue": "Discard and continue"
         },
         "transfer": {
@@ -213,7 +213,7 @@ export default Object.freeze({
             "returnAll": "Return all to available",
             "emptyAvailable": "Nothing left to choose.",
             "noMatches": "Nothing matches «{{text}}».",
-            "emptyChosen": "Nothing chosen yet: mark them on the left and move them with ›."
+            "emptyChosen": "Nothing chosen. Mark them on the left and move them with ›."
         },
         "help": {
             "button": "Help for this screen",
@@ -369,10 +369,16 @@ export default Object.freeze({
             "chooseMultiple": "Choose files",
             "remove": "Remove {{name}}",
             "invalidTitle": "File not allowed",
-            "invalidType": "“{{name}}” is not an allowed type. Accepted: {{accept}}.",
+            "invalidType": "File type not valid: “{{name}}”.",
+            "acceptedTypes": "Allowed types: {{accept}}",
+            "mediaNames": {
+                "image": "image",
+                "audio": "audio",
+                "video": "video"
+            },
             "tooLarge": "“{{name}}” is larger than {{max}}.",
             "tooLargeShort": "Larger than allowed",
-            "totalTooLarge": "With “{{name}}”, together they are larger than {{max}}.",
+            "totalTooLarge": "With “{{name}}”, the files are larger than {{max}} in total.",
             "totalTooLargeShort": "Together they are larger than allowed",
             "tooManyFiles_one": "You can upload up to {{count}} file.",
             "tooManyFiles_other": "You can upload up to {{count}} files.",
@@ -390,7 +396,7 @@ export default Object.freeze({
             "download": "Download the file",
             "failed": "The file could not be uploaded. Try again.",
             "starting": "Starting the upload…",
-            "processing": "Uploaded; the server is checking it…",
+            "processing": "Checking the file…",
             "cancelled": "The upload was canceled.",
             "amount": "{{loaded}} of {{total}}",
             "speed": "{{size}}/s",
@@ -413,7 +419,7 @@ export default Object.freeze({
                 "processingComplete": "Uploaded",
                 "processingAborted": "Upload canceled",
                 "processingError": "Could not upload",
-                "noTransferId": "The server did not return an upload id",
+                "noTransferId": "The upload could not start",
                 "revertError": "Could not undo",
                 "removeError": "Could not remove",
                 "tapToCancel": "tap to cancel",
@@ -488,9 +494,9 @@ export default Object.freeze({
             "more": "More",
             "showTabs": "Show the tabs",
             "editTabs": "Edit the bar",
-            "editTabsHint": "Choose up to {{count}} screens for the bottom bar; the rest stay in “More”.",
+            "editTabsHint": "Choose up to {{count}} screens. The rest stay in “More”.",
             "tabInBar": "{{label}} in the bar",
-            "resetTabs": "Restore defaults",
+            "resetTabs": "Reset",
             "doneEditing": "Done",
             "scrollDown": "See more of the menu",
             "scrollUp": "See the top of the menu",
@@ -535,7 +541,7 @@ export default Object.freeze({
         },
         "forgotPassword": {
             "title": "Recover your password",
-            "subtitle": "Type the email you sign in with and we will send you a link to choose a new password.",
+            "subtitle": "Type your email. We will send you a link to choose a new password.",
             "email": "Email",
             "submit": "Send the link",
             "sentTitle": "Check your email",
@@ -550,8 +556,8 @@ export default Object.freeze({
             "submit": "Change password",
             "mismatch": "The two new passwords are not the same.",
             "sameAsCurrent": "The new password must be different from the current one.",
-            "notAccepted": "The new password does not meet what is asked below.",
-            "done": "Your password changed. Next time, sign in with the new one."
+            "notAccepted": "The new password does not meet the requirements.",
+            "done": "Your password was changed."
         },
         "passwordRules": {
             "title": "The new password must have",
@@ -583,41 +589,41 @@ export default Object.freeze({
         "reload": "Reload",
         "newVersion": {
             "title": "There is a new version",
-            "text": "An update was published while you had the page open. Reload to continue where you were."
+            "text": "Reload the page to use it."
         },
         "notFound": {
             "title": "This page does not exist",
-            "text": "The address does not match any screen. The link may be incomplete or the page may no longer exist."
+            "text": "Check that the address is complete."
         },
         "forbidden": {
             "title": "You do not have permission to see this screen",
-            "text": "Your user does not have access to this information. If you think this is a mistake, contact the administrator."
+            "text": "If you need access, contact the administrator."
         },
         "serverError": {
             "title": "Something failed on our side",
-            "text": "We could not show this screen. Try again in a moment; if the problem continues, contact support."
+            "text": "We could not show this screen. Try again in a moment or contact support."
         }
     },
     "problems": {
         "offline": {
             "title": "No connection",
-            "detail": "We couldn't reach the server. Check your connection and try again."
+            "detail": "We couldn't connect. Check your connection and try again."
         },
         "unauthenticated": {
             "title": "You need to sign in",
-            "detail": "Your session is not valid or has ended. Sign in again to continue."
+            "detail": "Your session ended. Sign in again."
         },
         "forbidden": {
             "title": "You don't have permission to do this",
-            "detail": "Your user doesn't have access to this information or operation. If you think this is a mistake, contact the administrator."
+            "detail": "You don't have permission to do this. If you need it, contact the administrator."
         },
         "notFound": {
             "title": "We couldn't find what you're looking for",
-            "detail": "The address or record you requested doesn't exist or is no longer available."
+            "detail": "What you're looking for doesn't exist or is no longer available."
         },
         "conflict": {
             "title": "This can't be done right now",
-            "detail": "The record changed or is not in the required state. Refresh the screen and try again."
+            "detail": "The record no longer allows this. Refresh the screen and try again."
         },
         "payloadTooLarge": {
             "title": "What you sent is too large",
@@ -625,7 +631,7 @@ export default Object.freeze({
         },
         "csrfTokenMismatch": {
             "title": "The page needs to be refreshed",
-            "detail": "Too much time passed or the page is out of date. Reload it and try again."
+            "detail": "The page is out of date. Reload it and try again."
         },
         "validation": {
             "title": "The submitted data is not valid",
@@ -633,19 +639,19 @@ export default Object.freeze({
         },
         "tooManyRequests": {
             "title": "Too many attempts in a row",
-            "detail": "You made many requests in a short time. Wait a moment and try again."
+            "detail": "Too many attempts in a row. Wait a moment and try again."
         },
         "serverError": {
             "title": "We couldn't complete your request",
-            "detail": "Something went wrong on our side. Try again in a moment; if it continues, contact support."
+            "detail": "We couldn't complete your request. Try again in a moment or contact support."
         },
         "serviceUnavailable": {
             "title": "The service is unavailable",
-            "detail": "The server is not responding right now. Try again in a moment."
+            "detail": "The service is unavailable. Try again later."
         },
         "generic": {
             "title": "We couldn't complete your request",
-            "detail": "Something went wrong with your request. If it continues, contact support."
+            "detail": "We couldn't complete your request. If it continues, contact support."
         },
         "gone": {
             "title": "This is no longer available",
@@ -688,12 +694,12 @@ export default Object.freeze({
     "mexico": {
         "efirma": {
             "certificate": "Certificate (.cer)",
-            "certificateHelp": "The e.firma .cer file: it is read here, without uploading it.",
+            "certificateHelp": "The e.firma .cer file.",
             "privateKey": "Private key (.key)",
-            "privateKeyHelp": "The .key file that goes with that certificate.",
+            "privateKeyHelp": "The .key file of the same e.firma.",
             "password": "Key password",
-            "passwordHelp": "The e.firma one; it is not kept in this browser.",
-            "notCertificate": "The file is not a certificate: choose the e.firma .cer.",
+            "passwordHelp": "The e.firma one. It is not saved.",
+            "notCertificate": "The file is not a certificate. Choose the e.firma .cer.",
             "otherRfc": "The certificate belongs to RFC {{rfc}}, not {{expected}}.",
             "lockedNotValid": "It turns on with a valid certificate.",
             "lockedOtherRfc": "It turns on with a certificate for RFC {{expected}}.",
@@ -705,12 +711,12 @@ export default Object.freeze({
             "validityRange": "From {{from}} to {{to}}",
             "branch": "Branch",
             "verify": "Check the e.firma",
-            "verified": "The key opens with that password and belongs to this certificate.",
+            "verified": "The key and the password are correct.",
             "verifyFailed": "The e.firma could not be checked. Try again.",
             "problems": {
-                "notKey": "The .key file is not a private key: choose the e.firma .key.",
-                "wrongPassword": "The password does not open the key.",
-                "otherCertificate": "The key opens, but it does not belong to this certificate."
+                "notKey": "The file is not a private key. Choose the e.firma .key.",
+                "wrongPassword": "The password is not correct.",
+                "otherCertificate": "The key does not belong to this certificate."
             },
             "status": {
                 "valid": "Valid",
@@ -734,7 +740,7 @@ export default Object.freeze({
             "quantity": "Quantity",
             "amount": "Amount",
             "otherReceiver": "The invoice is for RFC {{rfc}}, not {{expected}}.",
-            "notStamped": "It does not have the SAT stamp: it is not a valid invoice yet.",
+            "notStamped": "The invoice is not valid. The SAT stamp is missing.",
             "voucherTypes": {
                 "I": "Income",
                 "E": "Expense",
@@ -745,9 +751,9 @@ export default Object.freeze({
         }
     },
     "validation": {
-        "rfc": "The RFC is not written correctly: check its letters, the date and the homoclave.",
-        "curp": "The CURP is not written correctly: check its 18 characters.",
-        "clabe": "The CLABE is not valid: check its 18 digits.",
+        "rfc": "The RFC is not valid. Check its letters, the date and the homoclave.",
+        "curp": "The CURP is not valid. Check its 18 characters.",
+        "clabe": "The CLABE is not valid. Check its 18 digits.",
         "sameAs": "It must match {{other}}.",
         "sameAsUnnamed": "It doesn't match.",
         "percent": "Enter a percentage between {{min}} and {{max}}.",
@@ -821,27 +827,27 @@ export default Object.freeze({
         },
         "twoStep": {
             "title": "Two-step verification",
-            "description": "Besides your password, a second step when you sign in. If someone gets your password, they cannot get in without it.",
+            "description": "Asks for a second step when you sign in, besides your password.",
             "active": "On",
             "activeSince": "Since {{date}}",
             "inactive": "Off",
             "inactiveTooltip": "Your account is only protected by your password.",
             "passkeysTitle": "Passkeys",
             "add": "Add",
-            "passkeysEmpty": "The safest way: sign in with the fingerprint, face or PIN of your device.",
+            "passkeysEmpty": "Sign in with the fingerprint, face or PIN of your device.",
             "passkeyUsed": "Last used {{date}}",
             "passkeyCreated": "Created {{date}}",
             "removePasskey": "Remove {{name}}",
             "removePasskeyTooltip": "Remove this passkey",
             "appTitle": "Authenticator app",
             "appActiveSince": "On since {{date}}",
-            "appDescription": "A 6-digit code that changes every 30 seconds.",
+            "appDescription": "Sign in with the 6-digit code from your app.",
             "activate": "Turn on",
             "deactivate": "Turn off",
             "codesTitle": "Recovery codes",
             "codesRemaining_one": "You have {{count}} unused code left.",
             "codesRemaining_other": "You have {{count}} unused codes left.",
-            "codesNone": "You have no codes left: generate new ones.",
+            "codesNone": "You have no codes left. Generate new ones.",
             "regenerate": "Generate new ones",
             "passwordLabel": "Your current password",
             "passwordRequired": "Type your password.",
@@ -854,18 +860,18 @@ export default Object.freeze({
             "regenerateText": "The codes you have now will stop working.",
             "generate": "Generate",
             "passkeyDialogTitle": "Add a passkey",
-            "passkeyDialogText": "A passkey uses the fingerprint, face or PIN of this device or of your phone. It cannot be stolen by a fake page and lets you sign in without typing your password.",
+            "passkeyDialogText": "You will be able to sign in with the fingerprint, face or PIN of this device or of your phone, without typing your password.",
             "passkeyName": "Name to recognize it (optional)",
             "passkeyNamePlaceholder": "For example: work MacBook",
             "createPasskey": "Create passkey",
             "totpDialogTitle": "Turn on the authenticator app",
             "totpStep1": "1. Open your app (Google Authenticator, Microsoft Authenticator, 1Password…) and scan this code.",
             "totpQrAlt": "QR code for the authenticator app",
-            "totpCantScan": "Cannot scan? Type this key in your app:",
+            "totpCantScan": "If you cannot scan, type this key in your app:",
             "totpStep2": "2. Type the 6-digit code the app shows.",
             "codeLabel": "Code",
             "codeRequired": "Type the 6-digit code.",
-            "codeFormat": "It is 6 digits, as shown in your app.",
+            "codeFormat": "The code has 6 digits.",
             "passkeyAdded": "Passkey added",
             "passkeyRemoved": "Passkey removed",
             "appActivated": "Authenticator app turned on",
@@ -873,7 +879,7 @@ export default Object.freeze({
         },
         "recoveryCodes": {
             "title": "Save your recovery codes",
-            "warning": "This is the only time you will see them. With one of them you can sign in if you lose your phone or your passkey; each one works only once.",
+            "warning": "This is the only time you will see them. Each one works only once to sign in without your phone or your passkey.",
             "copyAll": "Copy all",
             "download": "Download .txt",
             "saved": "I saved them in a safe place",
@@ -881,22 +887,22 @@ export default Object.freeze({
             "fileTitle": "{{appName}} · recovery codes",
             "fileAccount": "Account: {{account}}",
             "fileGenerated": "Generated: {{date}}",
-            "fileHowTo": "Each code works ONLY once to sign in if you do not have your phone or your passkey.",
-            "fileKeepSafe": "Keep them in a safe place (a password manager or printed and locked away).",
+            "fileHowTo": "Each code works only once to sign in without your phone or your passkey.",
+            "fileKeepSafe": "Keep them in a safe place.",
             "fileName": "recovery-codes-{{date}}.txt"
         },
         "secondStep": {
-            "intro": "Your account has two-step verification. Confirm it is you to finish signing in.",
+            "intro": "Confirm it is you to finish signing in.",
             "usePasskey": "Use my passkey",
             "or": "or",
             "appCodeLabel": "Code from your authenticator app",
-            "appCodeHelp": "Open it (Google Authenticator, Microsoft Authenticator, 1Password…) and type the 6 digits.",
+            "appCodeHelp": "Type the 6 digits your app shows.",
             "recoveryCodeLabel": "Recovery code",
-            "recoveryCodeHelp": "One of the codes you saved when you turned on verification. Each one works only once.",
+            "recoveryCodeHelp": "One of those you saved when you turned on verification. Each one works only once.",
             "recoveryCodeRequired": "Type one of your recovery codes.",
             "recoveryCodeFormat": "They look like ABCDE-FGHJK.",
             "confirm": "Confirm",
-            "useRecovery": "I do not have my phone: use a recovery code",
+            "useRecovery": "Use a recovery code",
             "useApp": "Use the code from my authenticator app",
             "otherAccount": "Sign in with another account",
             "remainingAttempts_one": "You have {{count}} attempt left.",
@@ -904,7 +910,7 @@ export default Object.freeze({
         },
         "sessions": {
             "title": "My sessions",
-            "description": "Where your account is open. If you do not recognize a device, sign out of the others and change your password.",
+            "description": "Devices where you are signed in. If you do not recognize one, sign out of the others and change your password.",
             "current": "This device",
             "device": "{{browser}} on {{platform}}",
             "otherBrowser": "Another browser",
@@ -914,8 +920,8 @@ export default Object.freeze({
             "onlyThis": "Your session is only open on this device.",
             "closeOthers": "Sign out of the other devices",
             "confirmTitle": "Sign out of the other devices?",
-            "confirmText_one": "You will be signed out of {{count}} device. This one stays in, and on the other one you will have to sign in again with your password.",
-            "confirmText_other": "You will be signed out of {{count}} devices. This one stays in, and on the others you will have to sign in again with your password.",
+            "confirmText_one": "You will be signed out of {{count}} device. You will stay signed in on this one.",
+            "confirmText_other": "You will be signed out of {{count}} devices. You will stay signed in on this one.",
             "confirm": "Sign out of the others",
             "closed_one": "Signed out of {{count}} device",
             "closed_other": "Signed out of {{count}} devices",
@@ -923,7 +929,7 @@ export default Object.freeze({
         },
         "activity": {
             "title": "Account activity",
-            "description": "The latest things that happened with your account. If you see something that was not you, change your password and sign out of the other devices.",
+            "description": "Recent activity. If you do not recognize it, change your password.",
             "empty": "There is no activity yet.",
             "from": "{{device}} · network {{network}}",
             "kinds": {
@@ -996,7 +1002,7 @@ export default Object.freeze({
         "attachments_one": "{{count}} attachment",
         "attachments_other": "{{count}} attachments",
         "assignees": "Assigned to: {{names}}",
-        "instructions": "To move a card with the keyboard: space to lift it, arrows to move it and space to drop it. Escape leaves it where it was.",
+        "instructions": "Space to lift the card, arrows to move it and space to drop it. Escape cancels.",
         "lifted": "You lifted “{{title}}”, in {{column}}, position {{position}}.",
         "moving": "Going to {{column}}, position {{position}}.",
         "dropped": "You dropped “{{title}}” in {{column}}, position {{position}}.",
@@ -1006,7 +1012,7 @@ export default Object.freeze({
         "empty": "No cards. Drag one here."
     },
     "sortableTable": {
-        "instructions": "To move a row with the keyboard: space to lift it, up and down arrows to move it and space to drop it. Escape leaves it where it was.",
+        "instructions": "Space to lift the row, up and down arrows to move it and space to drop it. Escape cancels.",
         "handleHeader": "Move",
         "handle": "Move “{{title}}”, position {{position}}",
         "moveHeader": "Move up or down",
@@ -1018,10 +1024,10 @@ export default Object.freeze({
         "position": "Order",
         "lifted": "You lifted “{{title}}”, position {{position}} of {{total}}.",
         "moving": "“{{title}}” is going from position {{fromPosition}} to {{position}} of {{total}}.",
-        "movingBack": "“{{title}}” is back in its place: position {{position}} of {{total}}.",
-        "dropped": "You dropped “{{title}}”: it moved from position {{fromPosition}} to {{position}} of {{total}}.",
+        "movingBack": "“{{title}}” went back to position {{position}} of {{total}}.",
+        "dropped": "“{{title}}” moved from position {{fromPosition}} to {{position}} of {{total}}.",
         "cancelled": "“{{title}}” stayed in position {{position}}.",
-        "reverted": "“{{title}}” could not be moved: it went back to position {{position}}.",
+        "reverted": "“{{title}}” could not be moved. It went back to position {{position}}.",
         "empty": "No rows.",
         "noValue": "—"
     },
@@ -1050,10 +1056,10 @@ export default Object.freeze({
     "account": {
         "reset": {
             "title": "Choose a new password",
-            "subtitle": "You came here from the link in the email. Choose the password you will sign in with.",
+            "subtitle": "Type the password you will sign in with.",
             "done": "You can now sign in with your new password.",
             "goToSignIn": "Go to sign in",
-            "missingToken": "This link does not work: its key is missing. Ask for a new one from “Forgot your password?”.",
+            "missingToken": "The link is not valid. Ask for a new one in “Forgot your password?”.",
             "askAgain": "Ask for another link"
         },
         "profile": {
@@ -1068,26 +1074,26 @@ export default Object.freeze({
                 "text": "This is how other people see you in the app.",
                 "name": "Name",
                 "email": "Email",
-                "emailHelp": "It is the email you sign in with; to change it, ask whoever manages the app.",
+                "emailHelp": "To change it, contact the administrator.",
                 "phone": "Phone (optional)",
-                "phoneInvalid": "Enter digits only (7 to 15), with + at the start if it is from another country.",
+                "phoneInvalid": "Type 7 to 15 digits, with + at the start if it is from another country.",
                 "save": "Save",
                 "saved": "Your details were saved."
             },
             "password": {
                 "title": "Password",
-                "text": "Use a password you do not use on other sites. After changing it, you sign in with the new one next time."
+                "text": "Use a password different from the ones on other sites."
             },
             "preferences": {
                 "title": "Appearance",
-                "text": "How the app looks for you: text size, language and light or dark are remembered in this browser."
+                "text": "These preferences are saved in this browser."
             }
         },
         "demo": {
             "totpCode": "Use the sample code",
-            "totpCodeHelp": "Demo only: fills in the code your app would show right now, in case you do not have it at hand.",
-            "passkeyNote": "In the demo the passkey is really saved in your keychain (iCloud, Google or your password manager), but this page forgets it when you reload. When you are done trying it, delete it from your keychain too.",
-            "securityNote": "Demo server: verification works with your real phone (scan the QR or create a passkey with your fingerprint), but it lives in this tab’s memory: reloading turns it off. Sign out and back in to see the second step.",
+            "totpCodeHelp": "Demo only. Fills in the code your app would show.",
+            "passkeyNote": "The passkey is saved on your device. When you finish the test, delete it from your password manager.",
+            "securityNote": "Demo. Turn on verification, sign out and sign in again to see the second step. Reloading the page clears it.",
             "server": {
                 "wrongCredentialsTitle": "You could not sign in",
                 "wrongCredentials": "In the demo you sign in with {{email}} and any password.",
@@ -1098,11 +1104,11 @@ export default Object.freeze({
                 "passwordRequired": "Enter your password to confirm.",
                 "nameRequired": "Enter your name.",
                 "wrongCodeTitle": "The code does not match",
-                "wrongCode": "Check that it is the code your app shows right now.",
+                "wrongCode": "Type the code your app shows right now.",
                 "expiredTitle": "Time is up",
-                "expired": "More than 5 minutes went by: enter your password again.",
+                "expired": "More than 5 minutes went by. Type your password again.",
                 "lockedTitle": "Too many attempts",
-                "locked": "For security you need to start again: enter your password again.",
+                "locked": "Type your password again.",
                 "defaultPasskeyName": "Passkey {{number}}",
                 "profileSaved": "Your details were saved."
             }
