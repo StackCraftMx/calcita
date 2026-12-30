@@ -18,7 +18,8 @@ its version.
 
    If Calcita already has it, use that one; do not build another one with plain MUI.
 3. **The full options of a piece** are in its types file (`dist/types/…d.ts`, the «types» line of the catalog).
-4. **If the project has `calcita.json` (it came from `calcita new`), new things are made with the CLI** and then changed:
+4. **If the project came from `calcita new` (its `calcita.json` says `createdWithCalcita`), new things are made with the
+   CLI** and then changed:
 
    ```bash
    pnpm exec calcita make:module <module> --label-es "…" --label-en "…" --yes
@@ -26,5 +27,6 @@ its version.
    pnpm exec calcita make:form <module> <Form> --yes
    ```
 5. **Before saying it is done:**
-   - `pnpm lint`, `pnpm check:texts`, `pnpm test` and `pnpm build` (whichever the project has);
+   - `pnpm lint`, `pnpm check:texts`, `pnpm check:pieces`, `pnpm test` and `pnpm build` (whichever the project has). The two
+     Calcita checks work in any project: `npx calcita check:pieces` (with `--source resources/js` in Laravel);
    - the screen open with `pnpm dev`, with no warnings in the console.

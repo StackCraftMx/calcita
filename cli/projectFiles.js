@@ -45,7 +45,10 @@ export function packageJsonOf({packageName, answers, calcitaPackage}) {
         version: '0.1.0',
         private: true,
         type: 'module',
-        scripts: {dev: 'vite', build: 'vite build', preview: 'vite preview', test: 'vitest run', lint: 'eslint .', 'check:texts': 'calcita check:texts'},
+        scripts: {
+            dev: 'vite', build: 'vite build', preview: 'vite preview', test: 'vitest run', lint: 'eslint .',
+            'check:texts': 'calcita check:texts', 'check:pieces': 'calcita check:pieces',
+        },
         dependencies: sortedByKey({'@stackcraftmx/calcita': `^${calcitaPackage.version}`, ...versionsOf(dependencyNames, calcitaPackage)}),
         devDependencies: sortedByKey(versionsOf([...DEV_DEPENDENCIES], calcitaPackage)),
         engines: {node: '>=22'},

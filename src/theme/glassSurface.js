@@ -569,9 +569,9 @@ function fieldEdgeOf(color) {
     return `inset 0 0 0 1px ${color}`;
 }
 
-// los campos de un renglón de FormSection son cápsulas. OJO: así se aprobaron, aunque salían por accidente: el renglón
-// decía 12 y sx lo multiplicaba por el radio del tema (96 px). Con la variable el número se lee en px, así que la cápsula
-// se escribe tal cual (999 px: con 40 px de alto da lo mismo que 96)
+// los campos de una línea dentro de un renglón de FormSection son cápsulas. OJO: así se aprobaron, aunque salían por
+// accidente: el renglón decía 12 y sx lo multiplicaba por el radio del tema (96 px). Con la variable el número se lee en px,
+// así que la cápsula se escribe tal cual (999 px: con 40 px de alto da lo mismo que 96)
 const FORM_ROW_FIELD_RADIUS = '999px';
 
 /** Un radio en px: un número lleva «px» (en sx un número se multiplica por el radio del tema); un texto va tal cual. */
@@ -658,6 +658,9 @@ export function fieldVariablesOf(theme) {
 /**
  * El pozo de un campo leyendo las variables de su contenedor (fieldVariablesOf).
  *
+ * El de varios renglones (multiline) lleva las esquinas del campo suelto y no la cápsula: con 999 px la curva toma todo el
+ * alto de la caja y un campo de cinco renglones se veía como un óvalo.
+ *
  * @param {object} theme
  * @returns {object}
  */
@@ -667,6 +670,7 @@ export function fieldWellFromVariablesOf(theme) {
         backdropFilter: 'none',
         WebkitBackdropFilter: 'none',
         borderRadius: fieldRadiusOf(theme, FORM_ROW_FIELD_RADIUS),
+        '&.MuiInputBase-multiline': {borderRadius: fieldRadiusOf(theme, FIELD_WELL_RADIUS_PIXELS)},
         backgroundColor: 'var(--calcita-field-fill)',
         boxShadow: 'var(--calcita-field-edge)',
         '&:hover': {backgroundColor: 'var(--calcita-field-hover-fill)', boxShadow: 'var(--calcita-field-hover-edge)'},

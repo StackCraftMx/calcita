@@ -18,7 +18,8 @@ nueva. Lo de abajo apunta a la guía que viaja con el paquete instalado, así si
    Si Calcita ya la tiene, se usa esa; no se arma otra con MUI suelto.
 3. **Las opciones completas de una pieza** están en su archivo de tipos (`dist/types/…d.ts`, el renglón «tipos» del
    catálogo).
-4. **Si el proyecto tiene `calcita.json` (salió de `calcita new`), lo nuevo se arma con el CLI** y después se cambia:
+4. **Si el proyecto salió de `calcita new` (su `calcita.json` dice `createdWithCalcita`), lo nuevo se arma con el CLI** y
+   después se cambia:
 
    ```bash
    pnpm exec calcita make:module <módulo> --label-es "…" --label-en "…" --yes
@@ -26,5 +27,6 @@ nueva. Lo de abajo apunta a la guía que viaja con el paquete instalado, así si
    pnpm exec calcita make:form <módulo> <Formulario> --yes
    ```
 5. **Antes de decir que terminó:**
-   - `pnpm lint`, `pnpm check:texts`, `pnpm test` y `pnpm build` (los que tenga el proyecto);
+   - `pnpm lint`, `pnpm check:texts`, `pnpm check:pieces`, `pnpm test` y `pnpm build` (los que tenga el proyecto). Las dos
+     revisiones de Calcita sirven en cualquiera: `npx calcita check:pieces` (con `--source resources/js` en Laravel);
    - la pantalla abierta con `pnpm dev`, sin avisos en la consola.

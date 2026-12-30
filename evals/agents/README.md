@@ -15,7 +15,7 @@ Por cada encargo de `tasks.mjs` y cada condición:
    - sin las instrucciones personales de quien lo corre (`--setting-sources project,local`);
    - con permiso solo para editar, para `pnpm` y para comandos de lectura.
 3. **Se revisa el resultado:**
-   - `pnpm build`, `lint`, `check:texts` y `test`;
+   - `pnpm build`, `lint`, `check:texts`, `check:pieces` y `test`;
    - las piezas de Calcita que se esperan;
    - los errores de MUI 9 que no avisan;
    - la pantalla en Chrome: lo que pide el encargo, sin errores ni avisos en la consola.

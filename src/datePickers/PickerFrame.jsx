@@ -13,13 +13,19 @@ import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {enUS, esES} from '@mui/x-date-pickers/locales';
 
+import {monthPlaceholderOf} from '@/datePickers/pickerValues.js';
 import FieldFrame from '@/inputs/FieldFrame.jsx';
+
+/** Los textos del calendario de MUI X en un idioma, con la ayuda del mes de Calcita (monthPlaceholderOf). */
+function calendarTextsOf(muiLocale) {
+    return {...muiLocale.components.MuiLocalizationProvider.defaultProps.localeText, fieldMonthPlaceholder: monthPlaceholderOf};
+}
 
 // el idioma de dayjs (nombres de meses y días) y los textos del calendario de MUI X en cada idioma; el que no está aquí
 // sale en español, como desde antes
 const ADAPTER_BY_LANGUAGE = Object.freeze({
-    es: {adapterLocale: 'es', localeText: esES.components.MuiLocalizationProvider.defaultProps.localeText},
-    en: {adapterLocale: 'en', localeText: enUS.components.MuiLocalizationProvider.defaultProps.localeText},
+    es: {adapterLocale: 'es', localeText: calendarTextsOf(esES)},
+    en: {adapterLocale: 'en', localeText: calendarTextsOf(enUS)},
 });
 
 /**

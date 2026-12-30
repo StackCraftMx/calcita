@@ -10,7 +10,8 @@
 //   maxFiles       tope de archivos (solo con multiple)
 //   maxTotalSize   tope de lo que pesan todos juntos (solo con multiple), con unidades como maxSize
 //   validate       revisión del CONTENIDO al entrar: async (file) => true | 'mensaje de rechazo' (un .xml bien formado
-//                  puede no ser una factura); lo que no pasa no entra a la lista
+//                  puede no ser una factura); lo que no pasa no entra a la lista y su motivo sale debajo de la zona, igual
+//                  que el de pasarse de maxFiles (con onReject, la pantalla decide)
 //   server         subir cada archivo por su cuenta con su barra (createPondServer, o un process propio)
 //   instantUpload  con server, sube al soltar (por omisión NO: regla de la casa, sube cuando la persona oprime el botón,
 //                  que llama apiRef.current.processFiles())
@@ -27,11 +28,14 @@
 //   chunkRetryDelays  las esperas entre reintentos de un trozo, en milisegundos; null o [] = sin reintentos
 // Con createPondServer la barra es honesta: cuenta lo que el servidor ya confirmó y no dice 100 % antes de tiempo
 // (ver chunkedUpload.js).
+// Los trozos se prenden hasta que hay server: una pantalla puede armarlo al oprimir «Subir» y mientras se eligen y se quitan
+// archivos como siempre (ver NO_CHUNKS).
 //
 // pondProps: cualquier otra opción de FilePond, tal cual (maxParallelUploads, onaddfile, onprocessfiles…). Lo que la zona
 // ya maneja gana: name, server, files, los tipos y pesos, los textos y el candado (disabled y busy apagan soltar, elegir,
 // pegar y quitar aunque pondProps los prenda). Los eventos que la zona ya usa (onupdatefiles, onprocessfile, onwarning,
-// onerror, beforeAddFile) corren después de los suyos; beforeAddFile del proyecto revisa lo que ya pasó validate.
+// onerror, oninitfile, onremovefile, beforeAddFile) corren después de los suyos; beforeAddFile del proyecto revisa lo que ya
+// pasó validate.
 //
 // OJO, trampa pagada (react-filepond#198): react-filepond no siempre refresca sus funciones después de montar, y puede
 // quedarse para siempre con la del primer render: quitar el archivo no apagaba el botón porque se comparaba contra un
@@ -44,12 +48,13 @@
 // Los colores salen del tema (claro y oscuro) con selectores que le ganan a la hoja de FilePond sin importar el orden.
 //
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaPondDropzone con defaultProps y
-// styleOverrides de sus partes: root, summary, limits, actions, extra.
+// styleOverrides de sus partes: root, helper, summary, limits, actions, extra.
 //
 // Genérico del paquete: function (regla de la casa).
-import {useCallback, useEffect, useId, useMemo, useRef} from 'react';
+import {useCallback, useEffect, useId, useMemo, useRef, useState} from 'react';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import Box from '@mui/material/Box';
+import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import {FileStatus} from 'filepond';
@@ -61,10 +66,9 @@ import {FilePond, registerPlugin} from 'react-filepond';
 import 'filepond/dist/filepond.min.css';
 
 import ModalWaiting from '@/feedback/ModalWaiting.jsx';
-import {toastError} from '@/feedback/toast.jsx';
 import {accentTextStylesOf} from '@/theme/glassSurface.js';
 import {useFormatters} from '@/toolkit/useFormatters.js';
-import {FILE_REJECTION, parseFileSize, resolveAccept} from '@/upload/fileRules.js';
+import {FILE_REJECTION, acceptNamesOf, parseFileSize, resolveAccept} from '@/upload/fileRules.js';
 import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 
@@ -72,6 +76,7 @@ import {warnUnknownProps} from '@/toolkit/unknownProps.js';
 const THEME_NAME = 'CalcitaPondDropzone';
 // la raíz: el estilo de FilePond de Calcita abajo, el tema del proyecto encima y el sx de la pantalla al final
 const PondRoot = piecePart(THEME_NAME, 'Root', Box);
+const PondHelper = piecePart(THEME_NAME, 'Helper', FormHelperText);
 const PondSummary = piecePart(THEME_NAME, 'Summary', Typography);
 const PondLimits = piecePart(THEME_NAME, 'Limits', Typography);
 const PondActions = piecePart(THEME_NAME, 'Actions', Stack);
@@ -83,6 +88,10 @@ registerPlugin(FilePondPluginFileValidateType, FilePondPluginFileValidateSize);
 const AUTO_REJECT_DELAY_MILLISECONDS = 1800;
 // el aviso de FilePond cuando se sueltan más archivos de los permitidos
 const MAX_FILES_WARNING = 'max files';
+// sin server no hay a dónde mandar trozos. OJO, trampa pagada: con chunkUploads prendido y server en null, FilePond busca la
+// dirección del servidor al quitar un archivo y truena («Cannot read properties of null (reading 'url')»): el archivo se
+// quedaba en la zona y la persona no veía nada. Va en false y no solo ausente: FilePond conserva la última opción que recibió
+const NO_CHUNKS = Object.freeze({chunkUploads: false});
 
 /**
  * El tipo de un archivo para el complemento de tipos: el paquete habla de EXTENSIONES (.xlsx) y FilePond, por omisión,
@@ -242,7 +251,8 @@ function pondThemeSxOf(theme) {
  * @param {boolean} [props.instantUpload]
  * @param {{current: object|null}|null} [props.apiRef]
  * @param {(progress: {done: number, total: number}) => void} [props.onProcessProgress]
- * @param {(file: File|null, reason: string, message?: string) => void} [props.onReject] reason de FILE_REJECTION
+ * @param {(file: File|null, reason: string, message?: string) => void} [props.onReject] reason de FILE_REJECTION; sin él, el
+ *     motivo sale en la tarjeta del archivo o debajo de la zona
  * @param {boolean} [props.chunkUploads] sube por trozos lo que pase de chunkSize
  * @param {boolean} [props.chunkForce] por trozos todo, también lo chico
  * @param {number|string} [props.chunkSize] en bytes o con unidades ('1 MB'); por omisión 5 MB
@@ -274,10 +284,14 @@ function FileDropzoneContent(props) {
     const maxBytes = parseFileSize(maxSize);
     const maxTotalBytes = multiple ? parseFileSize(maxTotalSize) : null;
     const typeErrorLabel = t('upload.invalidTitle');
+    const acceptedNames = acceptNamesOf(resolvedAccept, t);
     const totalErrorLabel = t('upload.totalTooLargeShort');
     const files = useMemo(() => filesOf(value, multiple), [value, multiple]);
 
     const pondRef = useRef(null);
+    // el motivo de lo que no entró a la lista: sin tarjeta donde decirlo, va debajo de la zona. Con varios, cada motivo una vez
+    const [rejectionTexts, setRejectionTexts] = useState([]);
+    const addRejection = useCallback((text) => setRejectionTexts((current) => (current.includes(text) ? current : [...current, text])), []);
     // lo que las funciones fijas necesitan de afuera, siempre al día (ver la trampa del encabezado)
     const latest = useRef({});
     latest.current = {files, multiple, onChange, onReject, autoReject, validate, onProcessProgress, maxFiles, typeErrorLabel, totalErrorLabel, t, pondProps};
@@ -356,10 +370,10 @@ function FileDropzoneContent(props) {
         if (reject) {
             reject(item.file, FILE_REJECTION.content, message);
         } else {
-            toastError(`${item.file?.name}: ${message}`);
+            addRejection(`${item.file?.name}: ${message}`);
         }
         return false;
-    }, []);
+    }, [addRejection]);
 
     // el «subidos X de N» del modo server: cada archivo que termina su subida avisa la cuenta
     const handleProcessed = useCallback((error, processedItem) => {
@@ -378,10 +392,23 @@ function FileDropzoneContent(props) {
             if (reject) {
                 reject(null, FILE_REJECTION.count);
             } else {
-                toastError(translate('upload.tooManyFiles', {count: maxFileCount}));
+                addRejection(translate('upload.tooManyFiles', {count: maxFileCount}));
             }
         }
         projectOptions?.onwarning?.(warning, file, status);
+    }, [addRejection]);
+
+    // un intento nuevo borra el motivo del anterior. FilePond avisa de todos los archivos de un golpe antes de revisar el primero:
+    // con varios a la vez, los motivos no se borran entre ellos
+    const handleInitFile = useCallback((item) => {
+        setRejectionTexts([]);
+        latest.current.pondProps?.oninitfile?.(item);
+    }, []);
+
+    // al quitar un archivo ya hay lugar: «Se pueden subir 3 archivos como máximo» dejó de ser cierto
+    const handleRemoveFile = useCallback((error, item) => {
+        setRejectionTexts([]);
+        latest.current.pondProps?.onremovefile?.(error, item);
     }, []);
 
     // el cambio de la lista: el espejo de value y, después, el evento del proyecto
@@ -412,12 +439,14 @@ function FileDropzoneContent(props) {
         <PondRoot ownSx={(theme) => pondThemeSxOf(theme)} sx={sx}>
             <FilePond
                 {...pondOptions}
-                {...chunkOptionsOf({chunkUploads, chunkForce, chunkSize, chunkRetryDelays})}
+                {...(server ? chunkOptionsOf({chunkUploads, chunkForce, chunkSize, chunkRetryDelays}) : NO_CHUNKS)}
                 ref={pondRef}
                 name={pondName}
                 server={server}
                 instantUpload={instantUpload}
                 beforeAddFile={handleBeforeAdd}
+                oninitfile={handleInitFile}
+                onremovefile={handleRemoveFile}
                 onprocessfile={handleProcessed}
                 onupdatefiles={handleUpdateFiles}
                 allowMultiple={multiple}
@@ -431,7 +460,7 @@ function FileDropzoneContent(props) {
                 credits={false}
                 acceptedFileTypes={acceptedTypes}
                 fileValidateTypeDetectType={detectFileType}
-                fileValidateTypeLabelExpectedTypes={resolvedAccept ?? ''}
+                fileValidateTypeLabelExpectedTypes={acceptedNames ? t('upload.acceptedTypes', {accept: acceptedNames}) : ''}
                 maxFileSize={maxBytes ? String(maxBytes) : null}
                 maxTotalFileSize={maxTotalBytes ? String(maxTotalBytes) : null}
                 labelIdle={`${hintText} — <span class="filepond--label-action">${chooseText}</span>`}
@@ -444,6 +473,9 @@ function FileDropzoneContent(props) {
                 onerror={handleError}
                 {...pondLabelsOf(t)}
             />
+            {rejectionTexts.length > 0 && (
+                <PondHelper error role="alert" ownSx={{textAlign: 'center', mx: 0, mt: 1, overflowWrap: 'anywhere'}}>{rejectionTexts.join(' ')}</PondHelper>
+            )}
             {multiple && files.length > 0 && (
                 <PondSummary variant="body2" ownSx={{textAlign: 'center', mt: 1, fontWeight: 500}}>
                     {maxTotalBytes

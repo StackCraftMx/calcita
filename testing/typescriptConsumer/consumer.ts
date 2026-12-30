@@ -798,3 +798,12 @@ const rememberedTable = createElement(ServerTable, {
     fetchPage: async () => ({rows: [], total: 0}), queryKey: 'orders', columns: [], prefix: 'orders', listKey: 'orders', searchDelay: 800,
 });
 export {backAsLink, backByHistory, wrongBackMode, rememberedTable};
+// 0.81: el motivo de un archivo rechazado, junto al campo (useFilePicker) y con su parte propia en las dos zonas
+const TicketPicker = () => {
+    const picker = useFilePicker({accept: 'image', onAccept: (file: File) => file.name, rejectionInField: true});
+    const reason: string | null = picker.rejectionText;
+    return createElement('button', {type: 'button', onClick: picker.clearRejection}, reason);
+};
+// @ts-expect-error a propósito: rejectionInField es sí o no
+const wrongRejectionInField = () => useFilePicker({onAccept: () => undefined, rejectionInField: 'field'});
+export {TicketPicker, wrongRejectionInField};

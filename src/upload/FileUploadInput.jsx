@@ -48,7 +48,7 @@ import {piecePart, usePieceProps, withPieceSlots} from '@/theme/themePieces.js';
 import {useFormatters} from '@/toolkit/useFormatters.js';
 import {useToolkitTranslation} from '@/toolkit/useToolkitTranslation.js';
 import {warnUnknownProps} from '@/toolkit/unknownProps.js';
-import {FILE_REJECTION} from '@/upload/fileRules.js';
+import {FILE_REJECTION, acceptNamesOf} from '@/upload/fileRules.js';
 import {transferProgressOf} from '@/upload/transferProgress.js';
 import {buildUploadActors, uploadMachine} from '@/upload/uploadMachine.js';
 import {useFilePicker} from '@/upload/useFilePicker.js';
@@ -213,7 +213,7 @@ function FileUploadInputContent(props) {
             onBlur?.();
             setRejectedText(reason === FILE_REJECTION.size
                 ? t('upload.tooLarge', {name: file.name, max: formatFileSize(picker.maxBytes)})
-                : t('upload.invalidType', {name: file.name, accept: picker.resolvedAccept}));
+                : t('upload.invalidType', {name: file.name, accept: acceptNamesOf(picker.resolvedAccept, t)}));
         },
     });
     const remove = () => {
@@ -331,7 +331,7 @@ function FileUploadInputContent(props) {
                 usa el ancho de los botones de arriba y nunca lo ensancha. OJO: en un renglón que mide lo que ocupa (FormSection
                 con labelWidth auto) el avance, que cambia cada momento, empujaba el nombre del documento a cada rato */}
             <FileUploadHelper error={Boolean(errorText)} role={errorText ? 'alert' : (progressText ? 'status' : undefined)}
-                              ownSx={{textAlign: 'right', mx: 0, width: 0, minWidth: '100%'}}>
+                              ownSx={{textAlign: 'right', mx: 0, width: 0, minWidth: '100%', overflowWrap: 'anywhere'}}>
                 {errorText ?? progressText ?? helperText}
             </FileUploadHelper>
         </div>

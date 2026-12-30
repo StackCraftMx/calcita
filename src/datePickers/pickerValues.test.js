@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
 import {
-    INSTANT_FORMAT, displayFormatsOf, earliestInstantFromNow, instantPlusMinutes, instantTextOf, latestInstantOf, monthTextOf, pickerInstantOf, pickerMonthOf, pickerTimeOf, timeTextOf, timeZoneNameOf,
-    zonedDayjs,
+    INSTANT_FORMAT, displayFormatsOf, earliestInstantFromNow, instantPlusMinutes, instantTextOf, latestInstantOf, monthPlaceholderOf, monthTextOf, pickerInstantOf, pickerMonthOf, pickerTimeOf, timeTextOf,
+    timeZoneNameOf, zonedDayjs,
 } from '@/datePickers/pickerValues.js';
 import {minutesAfterRule, minutesFromNowRule} from '@/datePickers/dateTimeRules.js';
 
@@ -96,3 +96,9 @@ test('las reglas de yup: con anticipación desde ahora y con duración desde el 
     assert.equal(afterStart.test('2026-11-02T18:29:00Z', {parent: {startsAt: ''}}), true);
 });
 
+test('la ayuda del mes en un campo vacío lleva las letras de su formato', () => {
+    assert.equal(monthPlaceholderOf({contentType: 'letter', format: 'MMM'}), 'MMM');
+    assert.equal(monthPlaceholderOf({contentType: 'letter', format: 'MMMM'}), 'MMMM');
+    // en número siempre son dos, también con el formato de una sola letra
+    assert.equal(monthPlaceholderOf({contentType: 'digit', format: 'M'}), 'MM');
+});

@@ -10,7 +10,7 @@ export default Object.freeze({
             "records_other": "{{total}} registros",
             "capped": "más de {{total}} registros",
             "cappedTag": "total aproximado",
-            "cappedTooltip": "Hay al menos estos registros y puede haber más: agregue un filtro para verlos todos."
+            "cappedTooltip": "Puede haber más registros. Agregue un filtro para verlos todos."
         },
         "empty": {
             "default": "Sin registros",
@@ -23,7 +23,7 @@ export default Object.freeze({
             "clearAll": "Limpiar todo"
         },
         "columnFilter": {
-            "tooltip": "Filtrar (se aplica a todos los registros, no solo a esta página)",
+            "tooltip": "Filtrar en todos los registros",
             "activeTooltip_one": "{{count}} filtro en esta columna",
             "activeTooltip_other": "{{count}} filtros en esta columna",
             "clear": "Limpiar esta columna",
@@ -152,12 +152,12 @@ export default Object.freeze({
             "characterCount": "{{count}} de {{max}}",
             "copy": "Copiar",
             "copied": "Copiado",
-            "copyFailed": "No se pudo copiar: el navegador no dio permiso.",
+            "copyFailed": "No se pudo copiar.",
             "noOptions": "Ninguna opción coincide",
             "loadingOptions": "Cargando opciones…",
             "pickColor": "Elegir el color",
             "colorContrast": "Contraste sobre blanco: {{ratio}}:1",
-            "colorLowContrast": "Con ese color el texto casi no se leería sobre blanco. {{suggestion}} es el mismo tono, más oscuro.",
+            "colorLowContrast": "Este color se lee mal sobre blanco. Pruebe {{suggestion}}.",
             "colorUseSuggestion": "Usar {{color}}",
             "selectAll": "Elegir todos ({{count}})",
             "unselectAll": "Quitar todos",
@@ -180,12 +180,12 @@ export default Object.freeze({
             "maxRows_one": "Hasta {{count}} renglón",
             "maxRows_other": "Hasta {{count}} renglones",
             "confirmTitle": "¿Quitar «{{row}}»?",
-            "confirmText": "Ya estaba guardado: se quita de verdad al guardar el formulario.",
+            "confirmText": "Se eliminará al guardar el formulario.",
             "blockedTitle": "No se puede quitar",
             "understood": "Entendido",
             "rowHeader": "Renglón",
             "actionsHeader": "Acciones",
-            "confirmTextNow": "Se quita en este momento.",
+            "confirmTextNow": "Se eliminará en este momento.",
             "saveRow": "Guardar «{{row}}»",
             "discardRow": "Deshacer los cambios de «{{row}}»"
         },
@@ -194,11 +194,11 @@ export default Object.freeze({
             "pending_other": "{{count}} renglones con cambios sin guardar.",
             "saveAll": "Guardar todos",
             "discardAll": "Descartar",
-            "notSaved_one": "{{count}} renglón no se guardó: revise sus errores.",
-            "notSaved_other": "{{count}} renglones no se guardaron: revise sus errores.",
+            "notSaved_one": "{{count}} renglón no se guardó. Revise sus errores.",
+            "notSaved_other": "{{count}} renglones no se guardaron. Revise sus errores.",
             "confirmTitle": "¿Descartar los cambios sin guardar?",
-            "confirmText_one": "Hay {{count}} renglón con cambios sin guardar; si sigue, se pierden.",
-            "confirmText_other": "Hay {{count}} renglones con cambios sin guardar; si sigue, se pierden.",
+            "confirmText_one": "Se perderán los cambios de {{count}} renglón.",
+            "confirmText_other": "Se perderán los cambios de {{count}} renglones.",
             "discardAndContinue": "Descartar y seguir"
         },
         "transfer": {
@@ -213,7 +213,7 @@ export default Object.freeze({
             "returnAll": "Regresar todos a disponibles",
             "emptyAvailable": "No queda nada por elegir.",
             "noMatches": "Nada coincide con «{{text}}».",
-            "emptyChosen": "Todavía no hay elegidos: márquelos a la izquierda y páselos con ›."
+            "emptyChosen": "Sin elegidos. Márquelos a la izquierda y páselos con ›."
         },
         "help": {
             "button": "Ayuda de esta pantalla",
@@ -369,10 +369,16 @@ export default Object.freeze({
             "chooseMultiple": "Elegir archivos",
             "remove": "Quitar {{name}}",
             "invalidTitle": "Archivo no permitido",
-            "invalidType": "«{{name}}» no es de un tipo permitido. Se aceptan: {{accept}}.",
+            "invalidType": "Tipo de archivo no válido: «{{name}}».",
+            "acceptedTypes": "Tipos permitidos: {{accept}}",
+            "mediaNames": {
+                "image": "imagen",
+                "audio": "audio",
+                "video": "video"
+            },
             "tooLarge": "«{{name}}» pesa más de {{max}}.",
             "tooLargeShort": "Pesa más de lo permitido",
-            "totalTooLarge": "Con «{{name}}», entre todos pesan más de {{max}}.",
+            "totalTooLarge": "Con «{{name}}», los archivos pesan más de {{max}} en total.",
             "totalTooLargeShort": "Entre todos pesan más de lo permitido",
             "tooManyFiles_one": "Se puede subir {{count}} archivo como máximo.",
             "tooManyFiles_other": "Se pueden subir {{count}} archivos como máximo.",
@@ -390,7 +396,7 @@ export default Object.freeze({
             "download": "Bajar el archivo",
             "failed": "No se pudo subir el archivo. Intente otra vez.",
             "starting": "Empezando la subida…",
-            "processing": "Subido; el servidor lo está revisando…",
+            "processing": "Revisando el archivo…",
             "cancelled": "Se canceló la subida.",
             "amount": "{{loaded}} de {{total}}",
             "speed": "{{size}}/s",
@@ -413,7 +419,7 @@ export default Object.freeze({
                 "processingComplete": "Subido",
                 "processingAborted": "Subida cancelada",
                 "processingError": "No se pudo subir",
-                "noTransferId": "El servidor no dio el folio de la subida",
+                "noTransferId": "No se pudo iniciar la subida",
                 "revertError": "No se pudo deshacer",
                 "removeError": "No se pudo quitar",
                 "tapToCancel": "toque para cancelar",
@@ -488,9 +494,9 @@ export default Object.freeze({
             "more": "Más",
             "showTabs": "Ver las pestañas",
             "editTabs": "Editar la barra",
-            "editTabsHint": "Elija hasta {{count}} pantallas para la barra de abajo; las demás quedan en «Más».",
+            "editTabsHint": "Elija hasta {{count}} pantallas. Las demás quedan en «Más».",
             "tabInBar": "{{label}} en la barra",
-            "resetTabs": "Como venía",
+            "resetTabs": "Restablecer",
             "doneEditing": "Listo",
             "scrollDown": "Ver más del menú",
             "scrollUp": "Ver lo de arriba del menú",
@@ -535,7 +541,7 @@ export default Object.freeze({
         },
         "forgotPassword": {
             "title": "Recuperar su contraseña",
-            "subtitle": "Escriba el correo con el que entra y le enviaremos un enlace para elegir una contraseña nueva.",
+            "subtitle": "Escriba su correo. Le enviaremos un enlace para elegir una contraseña nueva.",
             "email": "Correo electrónico",
             "submit": "Enviar el enlace",
             "sentTitle": "Revise su correo",
@@ -550,8 +556,8 @@ export default Object.freeze({
             "submit": "Cambiar contraseña",
             "mismatch": "Las dos contraseñas nuevas no son iguales.",
             "sameAsCurrent": "La contraseña nueva debe ser distinta de la actual.",
-            "notAccepted": "La contraseña nueva no cumple con lo que se pide abajo.",
-            "done": "Su contraseña cambió. La próxima vez entre con la nueva."
+            "notAccepted": "La contraseña nueva no cumple los requisitos.",
+            "done": "Su contraseña cambió."
         },
         "passwordRules": {
             "title": "La contraseña nueva debe tener",
@@ -583,41 +589,41 @@ export default Object.freeze({
         "reload": "Recargar",
         "newVersion": {
             "title": "Hay una versión nueva",
-            "text": "Se publicó una actualización mientras tenía la página abierta. Recargue para seguir donde estaba."
+            "text": "Recargue la página para usarla."
         },
         "notFound": {
             "title": "Esta página no existe",
-            "text": "La dirección no corresponde a ninguna pantalla. Puede que el enlace esté incompleto o que la página ya no exista."
+            "text": "Revise que la dirección esté completa."
         },
         "forbidden": {
             "title": "No tiene permiso para ver esta pantalla",
-            "text": "Su usuario no tiene acceso a esta información. Si considera que es un error, comuníquese con el administrador."
+            "text": "Si necesita acceso, comuníquese con el administrador."
         },
         "serverError": {
             "title": "Algo falló de nuestro lado",
-            "text": "No pudimos mostrar esta pantalla. Inténtelo de nuevo en un momento; si el problema continúa, comuníquese con soporte."
+            "text": "No pudimos mostrar esta pantalla. Inténtelo en un momento o comuníquese con soporte."
         }
     },
     "problems": {
         "offline": {
             "title": "Sin conexión",
-            "detail": "No pudimos comunicarnos con el servidor. Revise su conexión e inténtelo de nuevo."
+            "detail": "No se pudo conectar. Revise su conexión e inténtelo de nuevo."
         },
         "unauthenticated": {
             "title": "Necesita iniciar sesión",
-            "detail": "Su sesión no es válida o ya terminó. Inicie sesión de nuevo para continuar."
+            "detail": "Su sesión terminó. Inicie sesión de nuevo."
         },
         "forbidden": {
             "title": "No tiene permiso para realizar esta acción",
-            "detail": "Su usuario no tiene acceso a esta información u operación. Si considera que es un error, comuníquese con el administrador."
+            "detail": "No tiene permiso para esta acción. Si lo necesita, comuníquese con el administrador."
         },
         "notFound": {
             "title": "No encontramos lo que busca",
-            "detail": "La dirección o el registro que solicitó no existe o ya no está disponible."
+            "detail": "Lo que busca no existe o ya no está disponible."
         },
         "conflict": {
             "title": "No se puede realizar en este momento",
-            "detail": "El registro cambió o no está en el estado que se necesita. Actualice la pantalla e inténtelo de nuevo."
+            "detail": "El registro ya no permite esta acción. Actualice la pantalla e inténtelo de nuevo."
         },
         "payloadTooLarge": {
             "title": "Lo que envió es demasiado grande",
@@ -625,7 +631,7 @@ export default Object.freeze({
         },
         "csrfTokenMismatch": {
             "title": "La página necesita actualizarse",
-            "detail": "Pasó demasiado tiempo o la página quedó desactualizada. Recárguela e inténtelo de nuevo."
+            "detail": "La página quedó desactualizada. Recárguela e inténtelo de nuevo."
         },
         "validation": {
             "title": "Los datos enviados no son válidos",
@@ -633,19 +639,19 @@ export default Object.freeze({
         },
         "tooManyRequests": {
             "title": "Demasiados intentos seguidos",
-            "detail": "Hizo muchas solicitudes en poco tiempo. Espere un momento e inténtelo de nuevo."
+            "detail": "Demasiados intentos seguidos. Espere un momento e inténtelo de nuevo."
         },
         "serverError": {
             "title": "No pudimos completar su solicitud",
-            "detail": "Ocurrió un problema en el servidor. Inténtelo en un momento; si el problema continúa, comuníquese con soporte."
+            "detail": "No pudimos completar su solicitud. Inténtelo en un momento o comuníquese con soporte."
         },
         "serviceUnavailable": {
             "title": "El servicio no está disponible",
-            "detail": "El servidor no está respondiendo en este momento. Inténtelo más tarde."
+            "detail": "El servicio no está disponible. Inténtelo más tarde."
         },
         "generic": {
             "title": "No pudimos completar su solicitud",
-            "detail": "Ocurrió un problema con su solicitud. Si continúa, comuníquese con soporte."
+            "detail": "No pudimos completar su solicitud. Si continúa, comuníquese con soporte."
         },
         "gone": {
             "title": "Esto ya no está disponible",
@@ -688,12 +694,12 @@ export default Object.freeze({
     "mexico": {
         "efirma": {
             "certificate": "Certificado (.cer)",
-            "certificateHelp": "El archivo .cer de la e.firma: se lee aquí, sin subirlo.",
+            "certificateHelp": "El archivo .cer de la e.firma.",
             "privateKey": "Llave privada (.key)",
-            "privateKeyHelp": "El archivo .key que va con ese certificado.",
+            "privateKeyHelp": "El archivo .key de la misma e.firma.",
             "password": "Contraseña de la llave",
-            "passwordHelp": "La de la e.firma; no se guarda en este navegador.",
-            "notCertificate": "El archivo no es un certificado: elija el .cer de la e.firma.",
+            "passwordHelp": "La de la e.firma. No se guarda.",
+            "notCertificate": "El archivo no es un certificado. Elija el .cer de la e.firma.",
             "otherRfc": "El certificado es del RFC {{rfc}}, no del {{expected}}.",
             "lockedNotValid": "Se habilita con un certificado vigente.",
             "lockedOtherRfc": "Se habilita con un certificado del RFC {{expected}}.",
@@ -705,17 +711,17 @@ export default Object.freeze({
             "validityRange": "Del {{from}} al {{to}}",
             "branch": "Sucursal",
             "verify": "Revisar la e.firma",
-            "verified": "La llave abre con esa contraseña y es de este certificado.",
+            "verified": "La llave y la contraseña son correctas.",
             "verifyFailed": "No se pudo revisar la e.firma. Intente de nuevo.",
             "problems": {
-                "notKey": "El archivo .key no es una llave privada: elija el .key de la e.firma.",
-                "wrongPassword": "La contraseña no abre la llave.",
-                "otherCertificate": "La llave abre, pero no es la de este certificado."
+                "notKey": "El archivo no es una llave privada. Elija el .key de la e.firma.",
+                "wrongPassword": "La contraseña no es correcta.",
+                "otherCertificate": "La llave no es de este certificado."
             },
             "status": {
                 "valid": "Vigente",
                 "expired": "Vencida",
-                "notYetValid": "Todavía no vale"
+                "notYetValid": "Aún no vigente"
             }
         },
         "cfdi": {
@@ -734,7 +740,7 @@ export default Object.freeze({
             "quantity": "Cantidad",
             "amount": "Importe",
             "otherReceiver": "La factura es para el RFC {{rfc}}, no para el {{expected}}.",
-            "notStamped": "No trae el timbre del SAT: todavía no es una factura válida.",
+            "notStamped": "La factura no es válida. Le falta el timbre del SAT.",
             "voucherTypes": {
                 "I": "Ingreso",
                 "E": "Egreso",
@@ -745,9 +751,9 @@ export default Object.freeze({
         }
     },
     "validation": {
-        "rfc": "El RFC no está bien escrito: revise sus letras, la fecha y la homoclave.",
-        "curp": "La CURP no está bien escrita: revise sus 18 caracteres.",
-        "clabe": "La CLABE no es válida: revise sus 18 dígitos.",
+        "rfc": "El RFC no es válido. Revise sus letras, la fecha y la homoclave.",
+        "curp": "La CURP no es válida. Revise sus 18 caracteres.",
+        "clabe": "La CLABE no es válida. Revise sus 18 dígitos.",
         "sameAs": "Debe ser igual a {{other}}.",
         "sameAsUnnamed": "No coincide.",
         "percent": "Escriba un porcentaje entre {{min}} y {{max}}.",
@@ -821,27 +827,27 @@ export default Object.freeze({
         },
         "twoStep": {
             "title": "Verificación en dos pasos",
-            "description": "Además de su contraseña, un segundo paso al entrar. Si alguien obtiene su contraseña, no podrá entrar sin él.",
+            "description": "Pide un segundo paso al entrar, además de su contraseña.",
             "active": "Activa",
             "activeSince": "Desde {{date}}",
             "inactive": "Sin activar",
             "inactiveTooltip": "Su cuenta solo está protegida por la contraseña.",
             "passkeysTitle": "Llaves de acceso",
             "add": "Agregar",
-            "passkeysEmpty": "La forma más segura: entra con la huella, el rostro o el PIN de su equipo.",
+            "passkeysEmpty": "Entre con la huella, el rostro o el PIN de su equipo.",
             "passkeyUsed": "Usada por última vez {{date}}",
             "passkeyCreated": "Creada {{date}}",
             "removePasskey": "Quitar {{name}}",
             "removePasskeyTooltip": "Quitar esta llave",
             "appTitle": "App autenticadora",
             "appActiveSince": "Activa desde {{date}}",
-            "appDescription": "Un código de 6 dígitos que cambia cada 30 segundos.",
+            "appDescription": "Entre con el código de 6 dígitos de su app.",
             "activate": "Activar",
             "deactivate": "Desactivar",
             "codesTitle": "Códigos de recuperación",
             "codesRemaining_one": "Le queda {{count}} código sin usar.",
             "codesRemaining_other": "Le quedan {{count}} códigos sin usar.",
-            "codesNone": "Ya no le quedan códigos: genere otros.",
+            "codesNone": "Ya no le quedan códigos. Genere otros.",
             "regenerate": "Generar nuevos",
             "passwordLabel": "Su contraseña actual",
             "passwordRequired": "Escriba su contraseña.",
@@ -854,18 +860,18 @@ export default Object.freeze({
             "regenerateText": "Los códigos que tenga ahora dejarán de servir.",
             "generate": "Generar",
             "passkeyDialogTitle": "Agregar una llave de acceso",
-            "passkeyDialogText": "Una llave de acceso usa la huella, el rostro o el PIN de este equipo o de su teléfono. No se puede robar con una página falsa y le permite entrar sin escribir su contraseña.",
+            "passkeyDialogText": "Podrá entrar con la huella, el rostro o el PIN de este equipo o de su teléfono, sin escribir su contraseña.",
             "passkeyName": "Nombre para reconocerla (opcional)",
             "passkeyNamePlaceholder": "Por ejemplo: MacBook del trabajo",
             "createPasskey": "Crear llave",
             "totpDialogTitle": "Activar la app autenticadora",
             "totpStep1": "1. Abra su app (Google Authenticator, Microsoft Authenticator, 1Password…) y escanee este código.",
             "totpQrAlt": "Código QR para la app autenticadora",
-            "totpCantScan": "¿No puede escanear? Escriba esta clave en su app:",
+            "totpCantScan": "Si no puede escanear, escriba esta clave en su app:",
             "totpStep2": "2. Escriba el código de 6 dígitos que muestra la app.",
             "codeLabel": "Código",
             "codeRequired": "Escriba el código de 6 dígitos.",
-            "codeFormat": "Son 6 dígitos, como aparecen en su app.",
+            "codeFormat": "El código tiene 6 dígitos.",
             "passkeyAdded": "Llave de acceso agregada",
             "passkeyRemoved": "Llave de acceso quitada",
             "appActivated": "App autenticadora activada",
@@ -873,7 +879,7 @@ export default Object.freeze({
         },
         "recoveryCodes": {
             "title": "Guarde sus códigos de recuperación",
-            "warning": "Es la única vez que los verá. Con uno de ellos podrá entrar si pierde su teléfono o su llave de acceso; cada uno sirve una sola vez.",
+            "warning": "Es la única vez que los verá. Cada uno sirve una sola vez para entrar sin su teléfono o su llave de acceso.",
             "copyAll": "Copiar todos",
             "download": "Descargar .txt",
             "saved": "Ya los guardé en un lugar seguro",
@@ -881,22 +887,22 @@ export default Object.freeze({
             "fileTitle": "{{appName}} · códigos de recuperación",
             "fileAccount": "Cuenta: {{account}}",
             "fileGenerated": "Generados: {{date}}",
-            "fileHowTo": "Cada código sirve UNA sola vez para entrar si no tiene su teléfono o su llave de acceso.",
-            "fileKeepSafe": "Guárdelos en un lugar seguro (un gestor de contraseñas o impresos bajo llave).",
+            "fileHowTo": "Cada código sirve una sola vez para entrar sin su teléfono o su llave de acceso.",
+            "fileKeepSafe": "Guárdelos en un lugar seguro.",
             "fileName": "codigos-recuperacion-{{date}}.txt"
         },
         "secondStep": {
-            "intro": "Su cuenta tiene verificación en dos pasos. Confirme que es usted para terminar de entrar.",
+            "intro": "Confirme que es usted para terminar de entrar.",
             "usePasskey": "Usar mi llave de acceso",
             "or": "o",
             "appCodeLabel": "Código de su app autenticadora",
-            "appCodeHelp": "Ábrala (Google Authenticator, Microsoft Authenticator, 1Password…) y escriba los 6 dígitos.",
+            "appCodeHelp": "Escriba los 6 dígitos que muestra su app.",
             "recoveryCodeLabel": "Código de recuperación",
-            "recoveryCodeHelp": "Uno de los códigos que guardó al activar la verificación. Cada uno sirve una sola vez.",
+            "recoveryCodeHelp": "Uno de los que guardó al activar la verificación. Cada uno sirve una sola vez.",
             "recoveryCodeRequired": "Escriba uno de sus códigos de recuperación.",
             "recoveryCodeFormat": "Tienen la forma ABCDE-FGHJK.",
             "confirm": "Confirmar",
-            "useRecovery": "No tengo mi teléfono: usar un código de recuperación",
+            "useRecovery": "Usar un código de recuperación",
             "useApp": "Usar el código de mi app autenticadora",
             "otherAccount": "Entrar con otra cuenta",
             "remainingAttempts_one": "Le queda {{count}} intento.",
@@ -904,7 +910,7 @@ export default Object.freeze({
         },
         "sessions": {
             "title": "Mis sesiones",
-            "description": "Dónde tiene la cuenta abierta. Si no reconoce un equipo, cierre la sesión en los demás y cambie su contraseña.",
+            "description": "Equipos con su sesión abierta. Si no reconoce alguno, cierre las demás sesiones y cambie su contraseña.",
             "current": "Este equipo",
             "device": "{{browser}} en {{platform}}",
             "otherBrowser": "Otro navegador",
@@ -914,8 +920,8 @@ export default Object.freeze({
             "onlyThis": "Solo tiene la sesión abierta en este equipo.",
             "closeOthers": "Cerrar la sesión en los demás equipos",
             "confirmTitle": "¿Cerrar la sesión en los demás equipos?",
-            "confirmText_one": "Se cerrará en {{count}} equipo. Este sigue dentro, y en el otro tendrá que volver a entrar con su contraseña.",
-            "confirmText_other": "Se cerrará en {{count}} equipos. Este sigue dentro, y en los demás tendrá que volver a entrar con su contraseña.",
+            "confirmText_one": "Se cerrará la sesión en {{count}} equipo. En este equipo seguirá abierta.",
+            "confirmText_other": "Se cerrará la sesión en {{count}} equipos. En este equipo seguirá abierta.",
             "confirm": "Cerrar las demás",
             "closed_one": "Se cerró la sesión en {{count}} equipo",
             "closed_other": "Se cerró la sesión en {{count}} equipos",
@@ -923,7 +929,7 @@ export default Object.freeze({
         },
         "activity": {
             "title": "Actividad de la cuenta",
-            "description": "Lo último que pasó con su cuenta. Si ve algo que no fue usted, cambie su contraseña y cierre la sesión en los demás equipos.",
+            "description": "Actividad reciente. Si no la reconoce, cambie su contraseña.",
             "empty": "Todavía no hay actividad.",
             "from": "{{device}} · red {{network}}",
             "kinds": {
@@ -996,7 +1002,7 @@ export default Object.freeze({
         "attachments_one": "{{count}} adjunto",
         "attachments_other": "{{count}} adjuntos",
         "assignees": "Responsables: {{names}}",
-        "instructions": "Para mover una tarjeta con el teclado: espacio para levantarla, flechas para moverla y espacio para soltarla. Escape la deja donde estaba.",
+        "instructions": "Espacio para levantar la tarjeta, flechas para moverla y espacio para soltarla. Escape cancela.",
         "lifted": "Levantó «{{title}}», en {{column}}, posición {{position}}.",
         "moving": "Va a {{column}}, posición {{position}}.",
         "dropped": "Soltó «{{title}}» en {{column}}, posición {{position}}.",
@@ -1006,7 +1012,7 @@ export default Object.freeze({
         "empty": "Sin tarjetas. Arrastre una aquí."
     },
     "sortableTable": {
-        "instructions": "Para mover un renglón con el teclado: espacio para levantarlo, flechas arriba y abajo para moverlo y espacio para soltarlo. Escape lo deja donde estaba.",
+        "instructions": "Espacio para levantar el renglón, flechas arriba y abajo para moverlo y espacio para soltarlo. Escape cancela.",
         "handleHeader": "Mover",
         "handle": "Mover «{{title}}», posición {{position}}",
         "moveHeader": "Subir o bajar",
@@ -1018,10 +1024,10 @@ export default Object.freeze({
         "position": "Orden",
         "lifted": "Levantó «{{title}}», posición {{position}} de {{total}}.",
         "moving": "«{{title}}» va de la posición {{fromPosition}} a la {{position}} de {{total}}.",
-        "movingBack": "«{{title}}» está otra vez en su lugar: posición {{position}} de {{total}}.",
-        "dropped": "Soltó «{{title}}»: pasó de la posición {{fromPosition}} a la {{position}} de {{total}}.",
+        "movingBack": "«{{title}}» regresó a la posición {{position}} de {{total}}.",
+        "dropped": "«{{title}}» pasó de la posición {{fromPosition}} a la {{position}} de {{total}}.",
         "cancelled": "«{{title}}» se quedó en la posición {{position}}.",
-        "reverted": "No se pudo mover «{{title}}»: regresó a la posición {{position}}.",
+        "reverted": "No se pudo mover «{{title}}». Regresó a la posición {{position}}.",
         "empty": "Sin renglones.",
         "noValue": "—"
     },
@@ -1050,10 +1056,10 @@ export default Object.freeze({
     "account": {
         "reset": {
             "title": "Elegir una contraseña nueva",
-            "subtitle": "Llegó aquí desde el enlace del correo. Elija la contraseña con la que va a entrar.",
+            "subtitle": "Escriba la contraseña con la que va a entrar.",
             "done": "Ya puede entrar con su contraseña nueva.",
             "goToSignIn": "Ir a iniciar sesión",
-            "missingToken": "Este enlace no sirve: le falta su clave. Pida uno nuevo desde «¿Olvidó su contraseña?».",
+            "missingToken": "El enlace no es válido. Pida uno nuevo en «¿Olvidó su contraseña?».",
             "askAgain": "Pedir otro enlace"
         },
         "profile": {
@@ -1068,26 +1074,26 @@ export default Object.freeze({
                 "text": "Así le ven las demás personas en la app.",
                 "name": "Nombre",
                 "email": "Correo",
-                "emailHelp": "Es el correo con el que entra; para cambiarlo, pídalo a quien administra la app.",
+                "emailHelp": "Para cambiarlo, comuníquese con el administrador.",
                 "phone": "Teléfono (opcional)",
-                "phoneInvalid": "Escriba solo dígitos (de 7 a 15), con + al inicio si es de otro país.",
+                "phoneInvalid": "Escriba de 7 a 15 dígitos, con + al inicio si es de otro país.",
                 "save": "Guardar",
                 "saved": "Se guardaron sus datos."
             },
             "password": {
                 "title": "Contraseña",
-                "text": "Use una contraseña que no use en otros sitios. Al cambiarla, la próxima vez entra con la nueva."
+                "text": "Use una contraseña distinta de la de otros sitios."
             },
             "preferences": {
                 "title": "Apariencia",
-                "text": "Cómo se ve la app para usted: el tamaño de letra, el idioma y claro u oscuro se recuerdan en este navegador."
+                "text": "Estas preferencias se guardan en este navegador."
             }
         },
         "demo": {
             "totpCode": "Usar el código de ejemplo",
-            "totpCodeHelp": "Solo en la demostración: llena el código que enseñaría su app ahorita, por si no la tiene a la mano.",
-            "passkeyNote": "En la demostración la llave se guarda de verdad en su llavero (iCloud, Google o su gestor de contraseñas), pero esta página la olvida al recargar. Cuando termine de probar, bórrela también de su llavero.",
-            "securityNote": "Servidor de demostración: la verificación funciona con su teléfono de verdad (escanee el QR o cree una llave con su huella), pero vive en la memoria de la pestaña: al recargar se apaga. Salga y vuelva a entrar para ver el segundo paso.",
+            "totpCodeHelp": "Solo en la demostración. Llena el código que mostraría su app.",
+            "passkeyNote": "La llave queda guardada en su equipo. Al terminar la prueba, bórrela de su gestor de contraseñas.",
+            "securityNote": "Demostración. Active la verificación, salga y vuelva a entrar para ver el segundo paso. Al recargar la página se borra.",
             "server": {
                 "wrongCredentialsTitle": "No pudo entrar",
                 "wrongCredentials": "En la demostración se entra con {{email}} y cualquier contraseña.",
@@ -1098,11 +1104,11 @@ export default Object.freeze({
                 "passwordRequired": "Escriba su contraseña para confirmar.",
                 "nameRequired": "Escriba su nombre.",
                 "wrongCodeTitle": "El código no coincide",
-                "wrongCode": "Revise que sea el código que enseña su app ahorita.",
+                "wrongCode": "Escriba el código que muestra su app en este momento.",
                 "expiredTitle": "Se acabó el tiempo",
-                "expired": "Pasaron más de 5 minutos: vuelva a escribir su contraseña.",
+                "expired": "Pasaron más de 5 minutos. Vuelva a escribir su contraseña.",
                 "lockedTitle": "Demasiados intentos",
-                "locked": "Por seguridad hay que empezar de nuevo: vuelva a escribir su contraseña.",
+                "locked": "Vuelva a escribir su contraseña.",
                 "defaultPasskeyName": "Llave {{number}}",
                 "profileSaved": "Se guardaron sus datos."
             }

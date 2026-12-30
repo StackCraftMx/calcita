@@ -7,7 +7,11 @@ For an agent (Claude Code, Codex, Cursor or another) that builds or changes scre
 ## 1. Before writing code
 
 - **Look for the piece before building it.** The catalog of each entry (`pieces/<entry>.md`, next to this guide) says
-  what exists and what it is for. If Calcita already has it, use Calcita's; do not build another one with plain MUI.
+  what exists and what it is for. If Calcita already has it, use Calcita's; do not build another one with plain MUI. The
+  ones that slip through most often, and that `check:pieces` looks for:
+  - a dropdown list is `SelectInput` or `FormSelectField`, not `<TextField select>`;
+  - a confirmation is `ConfirmDialog`, not a `<Dialog>` with two buttons;
+  - a status is `StatusChip`, not a `<Chip color="success">`.
 - **The full options of a piece are in its types file.** The «types» line of the catalog points to
   `node_modules/@stackcraftmx/calcita/dist/types/…d.ts`, with every option and its explanation (in Spanish).
 - **To copy a usage that already works, follow the catalog «example».** It is the Made with Calcita demo of this version,
@@ -64,14 +68,26 @@ pnpm exec calcita make:component OrderTotals --module purchase-orders --yes
 5. **No visible text is written in the JSX.**
    - It goes in the `*Texts.js` of the module, in Spanish and English, and is read with `useToolkitTranslation('<namespace>')`.
    - A key of another namespace is written `t('other:key')`.
-   - The texts of the Calcita pieces are already there; they are changed with `ToolkitProvider texts`.
+   - The texts of the Calcita pieces are already there; they are changed with `ToolkitProvider texts`, in the same namespace
+     and with the same key (`common.upload.invalidType`). Anywhere else nobody reads them and the built-in one still shows.
+   - **How to write one:**
+     - one idea per text: what happened and, if needed, what to do;
+     - no chatty tone;
+     - no explaining how it works inside;
+     - no technical names: the person reads «PDF», not `application/pdf`.
+
+     «File type not valid.», not «That file is not one of those you can upload here: check its extension». If a text that was
+     already there does not follow this, do not copy its tone.
 6. **Server errors arrive as RFC 9457:**
    - in a form, `applyServerProblem` and `FormProblemAlert`: what belongs to each field shows in its field and the rest,
      on top;
    - outside a form, `toastProblem` or `problemMessage`.
 7. **Forms with formik + yup** (`/forms`) **or with react-hook-form** (`/react-hook-form`), whichever the project uses: the
-   fields have the same names in both. The yup schema is a function (`buildXSchema()`), not a constant: yup takes its
-   messages when it is built, and built on import it would come out in English.
+   fields have the same names in both.
+   - The yup schema is a function (`buildXSchema()`), not a constant: yup takes its messages when it is built, and built on
+     import it would come out in English.
+   - The formik `<Form>` and the react-hook-form `<form>` always carry `noValidate`. Without it the browser validates first,
+     shows its own bubble in its own language («Please fill out this field») and the schema does not run.
 8. **Money is handled with `Money`** (`/money`): whole cents. Never add up a `number` with decimals.
 9. **Dates travel as text:**
    - a date, `'2026-11-01'`;
@@ -182,10 +198,17 @@ In a `calcita new` project:
 
 ```bash
 pnpm lint          # variables that do not exist, hooks out of order
-pnpm check:texts   # every t('key') exists in both languages
+pnpm check:texts   # every t('key') exists in both languages, and which texts nobody reads
+pnpm check:pieces  # the Calcita piece where a plain MUI one was left, and noValidate on every form
 pnpm test          # the screen tests (they open the whole app with the fake server)
 pnpm build
 ```
+
+In any other project, the two Calcita checks run with `npx calcita check:texts` and `npx calcita check:pieces`; if the code is
+not in `src`, with `--source resources/js`.
+
+What `check:pieces` points out gets changed. Only if it is like that on purpose is it written down in `calcita.json`, with
+its reason: the message says how.
 
 Then open the screen with `pnpm dev` and check the console. In development, Calcita warns there:
 - when a piece receives an option it does not know («MetricCard no conoce la opción «countNoun»»);

@@ -45,6 +45,19 @@ const DISPLAY_FORMATS_BY_LANGUAGE = Object.freeze({
 });
 // la hora en pantalla según el hourCycle del proveedor: 15:10 o 03:10 p. m.
 const TIME_DISPLAY_FORMATS = Object.freeze({h23: 'HH:mm', h12: 'hh:mm a'});
+// lo que dice el mes de un campo vacío cuando va en número
+const NUMBER_MONTH_PLACEHOLDER = 'MM';
+
+/**
+ * Lo que dice el mes de un campo vacío. Con letras, lo mismo que pide su formato: «DD/MMM/AAAA» si el campo enseña
+ * 16/jul/2029. MUI X escribe cuatro letras para todo mes en letras, aunque el formato pida tres.
+ *
+ * @param {{contentType: string, format: string}} section la parte del mes, como la da MUI X (contentType: letter o digit)
+ * @returns {string}
+ */
+export function monthPlaceholderOf({contentType, format}) {
+    return contentType === 'letter' ? format : NUMBER_MONTH_PLACEHOLDER;
+}
 
 /**
  * dayjs con las zonas horarias puestas (sus complementos utc y timezone). Los campos de fecha con hora la usan por dentro
