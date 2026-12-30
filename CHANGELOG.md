@@ -4,6 +4,53 @@ Lo que cambia en Calcita en cada versión. El formato sigue [Keep a Changelog](h
 y las versiones, [SemVer](https://semver.org/lang/es/): mientras sea 0.x, cada versión con funciones nuevas sube el
 número de en medio (0.9.0 → 0.10.0 → 0.11.0) y cada arreglo, el último.
 
+## [0.81.0] - 2026-12-30
+
+Dos revisiones que avisan de lo que se escapa, el motivo de un archivo rechazado junto a su campo y los textos de Calcita, más
+cortos.
+
+### Agregado
+
+- CLI: `calcita check:pieces` avisa, con archivo y renglón, dónde quedó una pieza de MUI suelta y cuál de Calcita va:
+  `TextField` con `select`, `Dialog` que solo confirma, `Chip` con el color de un estatus y un `<form>` (o el `Form` de formik)
+  sin `noValidate`. Lo que va así a propósito se anota en `calcita.json` con su motivo; una excepción sin motivo, o que ya no
+  hace falta, también es un problema.
+- CLI: `calcita check:texts` avisa de los textos que no lee ni el código ni Calcita y, si es uno de Calcita puesto en otro
+  lugar, dice cuál es su llave. Es un aviso: falla solo con `--fail-unread`. Las llaves que manda el servidor se anotan en
+  `calcita.json`.
+- La guía para agentes dice cómo se escribe un texto (qué pasó y, si hace falta, qué hacer; sin plática, sin explicar por
+  dentro y sin nombres técnicos), trae la revisión de piezas en «Antes de decir que terminó» y recuerda `noValidate`. El
+  proyecto de `calcita new` ya trae `pnpm check:pieces`.
+- `useFilePicker`: con `rejectionInField` el motivo de lo rechazado llega en `rejectionText`, para pintarlo junto a su campo, y
+  `clearRejection` lo borra. Sin la opción, el aviso de siempre.
+- Parte `helper` en `CalcitaFileDropzone` y `CalcitaPondDropzone`: el motivo de un archivo rechazado, debajo de la zona.
+- Textos `common.upload.acceptedTypes` («Tipos permitidos: PDF, Excel») y `common.upload.mediaNames`.
+- Ejemplos: «Un cargador propio» pinta el motivo en su tarjeta.
+
+### Cambiado
+
+- Un archivo rechazado en `FileInput`, `ImageInput`, `AttachmentsInput` y las dos `FileDropzone` se explica junto al campo, en
+  rojo, hasta el siguiente intento; antes salía en un aviso que se iba solo. Con `onReject` nada cambia: decide la pantalla.
+- Los tipos permitidos se dicen con palabras: «PDF, Excel» y no `application/pdf`. Vale para `{{accept}}` y para la tarjeta de
+  FilePond.
+- 82 textos por omisión dicen una sola idea, en español y en inglés. Las llaves y las variables son las mismas, y el
+  texto que el proyecto ya cambió se queda como lo puso. Una prueba que busque el texto viejo se cae. Los de botones y
+  etiquetas son tres: «Como venía» es «Restablecer», «No tengo mi teléfono: usar un código de recuperación» es «Usar un
+  código de recuperación» y «Todavía no vale» es «Aún no vigente».
+
+### Arreglado
+
+- Un campo de varios renglones dentro de `FormSection` salía como un óvalo: tomaba las esquinas de cápsula de los de un
+  renglón. Ahora va con esquinas de 12 px.
+- `DateInput` vacío enseñaba «DD/MMMM/AAAA» con el formato `DD/MMM/YYYY`: la ayuda ahora sale del formato que recibe.
+- `FileDropzone` de `/filepond` con `chunkUploads` y sin `server`: la × no quitaba el archivo. Los trozos se prenden cuando
+  llega el `server`.
+- `FileUploadInput`: el motivo de un archivo con nombre largo y sin espacios se cortaba en el teléfono. Baja de renglón, como
+  en los demás cargadores.
+- `calcita check:texts` marcaba como faltante un texto de Calcita del namespace `common` cuando el proyecto ponía otro en ese
+  mismo namespace.
+- Un `calcita.json` mal escrito o sin `forms` se explica, en lugar de tronar a media orden.
+
 ## [0.80.0] - 2026-12-17
 
 El paginador de MUI habla el idioma de la app, y el pie de la tabla escribe el total como la app.
