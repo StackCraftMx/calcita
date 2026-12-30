@@ -4,7 +4,7 @@
 //
 // Solo ELIGE (controlado: value / onChange), con las mismas reglas que la zona grande (accept, maxSize; useFilePicker):
 // enviarlo es de la pantalla. value puede ser un archivo nuevo (File) o uno que ya está guardado ({name, size?}), para
-// editar un registro que ya lo tiene.
+// editar un registro que ya lo tiene. El motivo de un archivo rechazado sale abajo, en rojo; con onReject la pantalla decide.
 //
 // Huecos: template («Descargar la plantilla» junto al botón), actions (botones suyos en el mismo renglón), emptyText,
 // buttonLabel y texts. Con formik: FormFileField (/forms); con react-hook-form, el del mismo nombre (/react-hook-form).
@@ -53,7 +53,7 @@ const FileInputEmpty = piecePart(THEME_NAME, 'Empty', Typography);
  * @param {boolean} [props.disabled]
  * @param {boolean} [props.required] obligatorio: el asterisco en la etiqueta (lo revisa el esquema del formulario)
  * @param {boolean} [props.busy] candado mientras se sube: no se puede elegir, soltar ni quitar
- * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, un aviso
+ * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, el motivo sale abajo
  * @param {Parameters<typeof import('@/upload/TemplateDownloadButton.jsx').default>[0]} [props.template] «Descargar la
  *     plantilla» junto al botón
  * @param {import('react').ReactNode} [props.actions] botones suyos en el mismo renglón
@@ -74,13 +74,18 @@ function FileInputContent(props) {
     const validationTextOf = useValidationText({name, label, messages});
     const generatedId = useId();
     const buttonId = `${name ?? 'file'}-${generatedId}`;
-    const errorText = validationTextOf(error);
     const isLocked = disabled || busy;
     const change = (file) => {
         onChange(file);
         onBlur?.();
     };
-    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: change, onReject, texts});
+    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: change, onReject, rejectionInField: true, texts});
+    const remove = () => {
+        picker.clearRejection();
+        change(null);
+    };
+    // lo último que pasó con el campo va primero
+    const errorText = picker.rejectionText ?? validationTextOf(error);
 
     return (
         <FieldFrame inputId={buttonId} label={label} required={required}>
@@ -103,14 +108,17 @@ function FileInputContent(props) {
                     </FileInputButton>
                     {value ? (
                         <FileChip file={value} ChipComponent={FileInputChip} removeLabel={t('upload.remove', {name: value.name})}
-                                  onRemove={isLocked ? undefined : () => change(null)} />
+                                  onRemove={isLocked ? undefined : remove} />
                     ) : (
                         <FileInputEmpty variant="body2" color="textSecondary">{emptyText ?? t('upload.empty')}</FileInputEmpty>
                     )}
                     {template && <TemplateDownloadButton size="small" texts={texts} {...template} />}
                     {actions}
                 </FileInputRoot>
-                <FormHelperText error={Boolean(errorText)}>{errorText ?? helperText}</FormHelperText>
+                {/* un nombre de archivo casi nunca trae espacios: sin overflowWrap, uno largo se corta en el teléfono */}
+                <FormHelperText error={Boolean(errorText)} role={picker.rejectionText ? 'alert' : undefined} sx={{overflowWrap: 'anywhere'}}>
+                    {errorText ?? helperText}
+                </FormHelperText>
             </div>
         </FieldFrame>
     );

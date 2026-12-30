@@ -5,7 +5,8 @@
 // Solo ELIGE (controlado: value / onChange recibe la lista completa), con las reglas de los demás cargadores (accept,
 // maxSize por archivo, maxFiles y maxTotalSize; useFilePicker) y minFiles: con menos archivos avisa en rojo («Adjunte al
 // menos 2 archivos.»); ninguno es cosa de required (fieldLimits.js). La lista puede mezclar archivos nuevos (File) con los que ya
-// están guardados ({id?, name, size?}): al editar un registro, los de antes se ven igual y también se quitan.
+// están guardados ({id?, name, size?}): al editar un registro, los de antes se ven igual y también se quitan. El motivo de lo
+// que se rechaza sale abajo, en rojo; con onReject la pantalla decide.
 //
 // Huecos: showButton={false} + pickerRef para abrir la ventana desde un botón suyo (el clip de la barra de un correo);
 // template («Descargar la plantilla»); actions (botones suyos junto a «Adjuntar»); onRemove (avisar al API que se quitó uno
@@ -70,7 +71,7 @@ const AttachmentsLimits = piecePart(THEME_NAME, 'Limits', Typography);
  * @param {boolean} [props.disabled]
  * @param {boolean} [props.required] obligatorio: el asterisco en la etiqueta (lo revisa el esquema del formulario)
  * @param {boolean} [props.busy] candado mientras se sube: no se puede agregar ni quitar
- * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, un aviso
+ * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, el motivo sale abajo
  * @param {Parameters<typeof import('@/upload/TemplateDownloadButton.jsx').default>[0]} [props.template] «Descargar la
  *     plantilla» junto a «Adjuntar»
  * @param {import('react').ReactNode} [props.actions] botones suyos junto a «Adjuntar»
@@ -96,7 +97,6 @@ function AttachmentsInputContent(props) {
     const buttonId = `${name ?? 'attachments'}-${generatedId}`;
     // el error del formulario o el del mínimo de archivos (lo que falta no se inventa: siempre avisa)
     const limit = useLimitWarning({error, validationTextOf, limitProblem: filesLimitProblemOf(value, {minFiles})});
-    const errorText = limit.errorText;
     const isLocked = disabled || busy;
     const change = (files) => {
         limit.markLeft();
@@ -104,11 +104,15 @@ function AttachmentsInputContent(props) {
         onBlur?.();
     };
     const picker = useFilePicker({
-        accept, maxSize, multiple: true, maxFiles, maxTotalSize, keptFiles: value, disabled: isLocked, onAccept: change, onReject, texts,
+        accept, maxSize, multiple: true, maxFiles, maxTotalSize, keptFiles: value, disabled: isLocked, onAccept: change, onReject,
+        rejectionInField: true, texts,
     });
+    // lo último que pasó con el campo va primero
+    const errorText = picker.rejectionText ?? limit.errorText;
     useImperativeHandle(pickerRef, () => ({open: picker.open}), [picker.open]);
 
     const remove = (file) => {
+        picker.clearRejection();
         onRemove?.(file);
         change(value.filter((item) => item !== file));
     };
@@ -153,7 +157,10 @@ function AttachmentsInputContent(props) {
             {limitsText && (
                 <AttachmentsLimits variant="caption" color="textSecondary" ownSx={{display: 'block', mt: 0.5}}>{limitsText}</AttachmentsLimits>
             )}
-            {bottomText && <FormHelperText error={Boolean(errorText)}>{bottomText}</FormHelperText>}
+            {/* un nombre de archivo casi nunca trae espacios: sin overflowWrap, uno largo se corta en el teléfono */}
+            {bottomText && (
+                <FormHelperText error={Boolean(errorText)} role={picker.rejectionText ? 'alert' : undefined} sx={{overflowWrap: 'anywhere'}}>{bottomText}</FormHelperText>
+            )}
         </AttachmentsRoot>
     );
 

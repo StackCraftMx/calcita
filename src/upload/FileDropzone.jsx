@@ -14,18 +14,19 @@
 // Configuración: accept y maxSize (upload/fileRules.js); busy pone el candado mientras se sube (no se puede quitar ni
 // cambiar el archivo a media subida) y busyModal además bloquea toda la pantalla con ModalWaiting.
 //
-// Lo que se rechaza se avisa con toastError y los textos del paquete; con onReject la pantalla decide qué hacer
-// (useFilePicker, el mismo de los demás cargadores).
+// El motivo de un archivo rechazado sale dentro de la zona, en rojo, debajo de los botones; con onReject la pantalla decide
+// qué hacer (useFilePicker, el mismo de los demás cargadores).
 //
 // Mobile primero: en el teléfono no hay arrastrar; el botón es el camino y los botones se apilan a lo ancho.
 //
 // Se cambia desde el tema del proyecto, como las piezas de MUI: components.CalcitaFileDropzone con defaultProps y
-// styleOverrides de sus partes: root, fileArea, fileChip, hint, actions, limits, extra.
+// styleOverrides de sus partes: root, fileArea, fileChip, hint, actions, helper, limits, extra.
 //
 // Genérico del paquete: function (regla de la casa).
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import FormHelperText from '@mui/material/FormHelperText';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -46,6 +47,7 @@ const DropzoneFileArea = piecePart(THEME_NAME, 'FileArea', Box);
 const DropzoneFileChip = piecePart(THEME_NAME, 'FileChip', Chip);
 const DropzoneHint = piecePart(THEME_NAME, 'Hint', Typography);
 const DropzoneActions = piecePart(THEME_NAME, 'Actions', Stack);
+const DropzoneHelper = piecePart(THEME_NAME, 'Helper', FormHelperText);
 const DropzoneLimits = piecePart(THEME_NAME, 'Limits', Typography);
 const DropzoneExtra = piecePart(THEME_NAME, 'Extra', Box);
 
@@ -60,7 +62,8 @@ const DropzoneExtra = piecePart(THEME_NAME, 'Extra', Box);
  * @param {boolean} [props.disabled]
  * @param {boolean} [props.busy] candado mientras se sube: no se puede soltar, elegir ni quitar
  * @param {boolean|{title?: string, text?: string}} [props.busyModal] además bloquea la pantalla mientras busy
- * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, un aviso
+ * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, el motivo sale
+ *     debajo de los botones
  * @param {Parameters<typeof import('@/upload/TemplateDownloadButton.jsx').default>[0]} [props.template] «Descargar la
  *     plantilla» junto a «Elegir archivo»: {href} de un archivo fijo o {request} al API
  * @param {import('react').ReactNode} [props.actions]
@@ -80,7 +83,11 @@ function FileDropzoneContent(props) {
     const {formatFileSize} = useFormatters();
     const isLocked = disabled || busy;
     const hintText = hint ?? t('upload.hint');
-    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: onChange, onReject, texts});
+    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: onChange, onReject, rejectionInField: true, texts});
+    const remove = () => {
+        picker.clearRejection();
+        onChange(null);
+    };
 
     return (
         <DropzoneRoot
@@ -103,7 +110,7 @@ function FileDropzoneContent(props) {
             {value ? (
                 <DropzoneFileArea ownSx={{mb: 2}}>
                     <FileChip file={value} ChipComponent={DropzoneFileChip} removeLabel={t('upload.remove', {name: value.name})}
-                              onRemove={isLocked ? undefined : () => onChange(null)} />
+                              onRemove={isLocked ? undefined : remove} />
                 </DropzoneFileArea>
             ) : (
                 <DropzoneHint variant="body1" ownSx={{mb: 2, overflowWrap: 'anywhere'}}>{hintText}</DropzoneHint>
@@ -113,6 +120,9 @@ function FileDropzoneContent(props) {
                 {template && <TemplateDownloadButton texts={texts} {...template} />}
                 {actions}
             </DropzoneActions>
+            {picker.rejectionText && (
+                <DropzoneHelper error role="alert" ownSx={{textAlign: 'center', mx: 0, mt: 1.5, overflowWrap: 'anywhere'}}>{picker.rejectionText}</DropzoneHelper>
+            )}
             {/* el límite, discreto, solo si hay límite */}
             {picker.maxBytes && (
                 <DropzoneLimits variant="caption" color="textSecondary" ownSx={{display: 'block', mt: 1.5}}>

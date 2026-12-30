@@ -4,7 +4,7 @@
 //
 // Solo ELIGE (controlado), con las reglas de los demás cargadores (accept, por omisión imágenes; maxSize; useFilePicker).
 // value es la imagen nueva (File), la que ya está guardada (su dirección, en texto) o null; onChange recibe File o null.
-// Enviarla es de la pantalla.
+// Enviarla es de la pantalla. El motivo de una imagen rechazada sale abajo, en rojo; con onReject la pantalla decide.
 //
 // La vista previa de un archivo nuevo se pinta en el navegador, sin subirlo (URL.createObjectURL); se libera al cambiarla.
 //
@@ -92,7 +92,7 @@ function usePreviewUrl(value) {
  * @param {boolean} [props.disabled]
  * @param {boolean} [props.required] obligatorio: el asterisco en la etiqueta (lo revisa el esquema del formulario)
  * @param {boolean} [props.busy] candado mientras se sube
- * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, un aviso
+ * @param {(file: File, reason: string) => void} [props.onReject] reason es uno de FILE_REJECTION; sin él, el motivo sale abajo
  * @param {object} [props.sx]
  * @param {Record<string, string|object>} [props.messages] el texto del error de este campo, por regla de validación
  *     ({required: 'Escriba el RFC', matches: 'El RFC lleva 12 o 13 caracteres'}): gana al de Calcita y al de los textos
@@ -113,14 +113,19 @@ function ImageInputContent(props) {
     // las dos partes del nombre del botón de la vista previa (aria-labelledby): lo que se ve sin imagen y la acción
     const placeholderId = `${previewId}-placeholder`;
     const pickTextId = `${previewId}-pick`;
-    const errorText = validationTextOf(error);
     const isLocked = disabled || busy;
     const previewUrl = usePreviewUrl(value);
     const change = (file) => {
         onChange(file);
         onBlur?.();
     };
-    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: change, onReject, texts});
+    const picker = useFilePicker({accept, maxSize, disabled: isLocked, onAccept: change, onReject, rejectionInField: true, texts});
+    const remove = () => {
+        picker.clearRejection();
+        change(null);
+    };
+    // lo último que pasó con el campo va primero
+    const errorText = picker.rejectionText ?? validationTextOf(error);
     const pickText = chooseLabel ?? t(value ? 'upload.changeImage' : 'upload.chooseImage');
 
     return (
@@ -159,13 +164,16 @@ function ImageInputContent(props) {
                     <ImageActions ownSx={{alignItems: 'flex-start', gap: 0.5}}>
                         <Button size="small" variant="outlined" onClick={picker.open} disabled={isLocked}>{pickText}</Button>
                         {value && (
-                            <Button size="small" color="error" onClick={() => change(null)} disabled={isLocked}>
+                            <Button size="small" color="error" onClick={remove} disabled={isLocked}>
                                 {removeLabel ?? t('upload.removeImage')}
                             </Button>
                         )}
                     </ImageActions>
                 </ImageRoot>
-                <FormHelperText error={Boolean(errorText)}>{errorText ?? helperText}</FormHelperText>
+                {/* un nombre de archivo casi nunca trae espacios: sin overflowWrap, uno largo se corta en el teléfono */}
+                <FormHelperText error={Boolean(errorText)} role={picker.rejectionText ? 'alert' : undefined} sx={{overflowWrap: 'anywhere'}}>
+                    {errorText ?? helperText}
+                </FormHelperText>
             </div>
         </FieldFrame>
     );

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {FILE_REJECTION, matchesAccept, parseFileSize, resolveAccept, screenFiles} from '@/upload/fileRules.js';
+import {FILE_REJECTION, acceptNamesOf, matchesAccept, parseFileSize, resolveAccept, screenFiles} from '@/upload/fileRules.js';
 
 test('el accept acepta nombres del menú, listas y lo de siempre del input, mezclados', () => {
     assert.equal(resolveAccept('excel'), '.xlsx,.xls');
@@ -10,6 +10,17 @@ test('el accept acepta nombres del menú, listas y lo de siempre del input, mezc
     assert.equal(resolveAccept(['Excel', '.dat']), '.xlsx,.xls,.dat');
     assert.equal(resolveAccept('image/*'), 'image/*');
     assert.equal(resolveAccept(undefined), undefined);
+});
+
+test('los tipos se dicen con el nombre que conoce la persona, sin tipos técnicos', () => {
+    const t = (key) => ({'upload.mediaNames.image': 'imagen'})[key];
+    assert.equal(acceptNamesOf(resolveAccept(['excel', 'pdf']), t), 'Excel, PDF');
+    assert.equal(acceptNamesOf('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/zip', t), 'Excel, ZIP');
+    assert.equal(acceptNamesOf('image/*,.dat', t), 'imagen, DAT');
+    assert.equal(acceptNamesOf('image/png,image/jpeg,image/svg+xml', t), 'PNG, JPG, SVG');
+    // un tipo técnico que nadie conoce no se nombra; sin accept, nada
+    assert.equal(acceptNamesOf('application/x-pkcs7,.pdf', t), 'PDF');
+    assert.equal(acceptNamesOf(undefined, t), '');
 });
 
 test('un archivo pasa por su extensión, por su tipo exacto o por su familia', () => {

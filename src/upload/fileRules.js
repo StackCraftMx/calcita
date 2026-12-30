@@ -32,6 +32,26 @@ export const FILE_ACCEPT_PRESETS = Object.freeze({
     video: 'video/*',
 });
 
+// los tipos técnicos (MIME) de los archivos de oficina, con su extensión: con ella se nombran
+const EXTENSION_BY_MIME_TYPE = Object.freeze({
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+    'application/vnd.ms-excel': '.xls',
+    'text/csv': '.csv',
+    'application/pdf': '.pdf',
+    'application/msword': '.doc',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+    'text/plain': '.txt',
+    'application/json': '.json',
+    'application/xml': '.xml',
+    'text/xml': '.xml',
+    'application/zip': '.zip',
+    'application/x-zip-compressed': '.zip',
+});
+// las extensiones que la persona conoce por otro nombre; las demás van en mayúsculas («PDF», «CSV»)
+const NAME_BY_EXTENSION = Object.freeze({'.xlsx': 'Excel', '.xls': 'Excel', '.doc': 'Word', '.docx': 'Word', '.jpeg': 'JPG', '.svg+xml': 'SVG'});
+// image/*, image/png: la familia y, si viene, el formato
+const MEDIA_TYPE = /^(image|audio|video)\/(.+)$/;
+
 // bytes de cada unidad que se puede escribir en maxSize
 const BYTES_BY_UNIT = Object.freeze({b: 1, kb: 1e3, mb: 1e6, gb: 1e9});
 const SIZE_TEXT = /^\s*(\d+(?:\.\d+)?)\s*(b|kb|mb|gb)?\s*$/i;
@@ -50,6 +70,38 @@ export function resolveAccept(accept) {
     }
     const parts = Array.isArray(accept) ? accept : [accept];
     return parts.map((part) => FILE_ACCEPT_PRESETS[String(part).toLowerCase()] ?? part).join(ACCEPT_SEPARATOR);
+}
+
+/** El nombre de una extensión: '.xlsx' → 'Excel', '.pdf' → 'PDF'. */
+function extensionNameOf(extension) {
+    return NAME_BY_EXTENSION[extension] ?? extension.slice(1).toUpperCase();
+}
+
+/**
+ * Los tipos que se aceptan, con el nombre que conoce la persona: «PDF, Excel» y no «application/pdf,.xlsx». Un tipo técnico
+ * que no está en la tabla de arriba no se nombra.
+ *
+ * @param {string|undefined} resolvedAccept lo que regresa resolveAccept
+ * @param {(key: string) => string} t el de los textos de `common` (cómo se dice imagen, audio y video)
+ * @returns {string} '' si no hay ninguno que nombrar
+ */
+export function acceptNamesOf(resolvedAccept, t) {
+    const rules = (resolvedAccept ?? '').split(ACCEPT_SEPARATOR).map((rule) => rule.trim().toLowerCase()).filter(Boolean);
+    const names = rules.map((rule) => {
+        if (rule.startsWith('.')) {
+            return extensionNameOf(rule);
+        }
+        if (EXTENSION_BY_MIME_TYPE[rule]) {
+            return extensionNameOf(EXTENSION_BY_MIME_TYPE[rule]);
+        }
+        const [, family, format] = MEDIA_TYPE.exec(rule) ?? [];
+        if (!family) {
+            return null;
+        }
+        return format === '*' ? t(`upload.mediaNames.${family}`) : extensionNameOf(`.${format}`);
+    });
+    // xlsx y xls son los dos «Excel»: se dice una vez
+    return [...new Set(names.filter(Boolean))].join(', ');
 }
 
 /**
