@@ -6,7 +6,11 @@ Para un agente (Claude Code, Codex, Cursor u otro) que arma o cambia pantallas e
 ## 1. Antes de escribir código
 
 - **Busque la pieza antes de armarla.** El catálogo de cada puerta (`piezas/<puerta>.md`, al lado de esta guía) dice qué
-  hay y para qué sirve. Si Calcita ya la tiene, se usa la de Calcita; no se arma otra con MUI suelto.
+  hay y para qué sirve. Si Calcita ya la tiene, se usa la de Calcita; no se arma otra con MUI suelto. Las que más se
+  escapan, y que `check:pieces` revisa:
+  - una lista desplegable es `SelectInput` o `FormSelectField`, no `<TextField select>`;
+  - una confirmación es `ConfirmDialog`, no un `<Dialog>` con dos botones;
+  - un estatus es `StatusChip`, no un `<Chip color="success">`.
 - **Las opciones completas de una pieza están en su archivo de tipos.** El renglón «tipos» del catálogo lleva a
   `node_modules/@stackcraftmx/calcita/dist/types/…d.ts`, con cada opción y su explicación.
 - **Para copiar un uso que ya funciona, siga el «ejemplo» del catálogo.** Es la demo de Hecho en Calcita de esta versión,
@@ -62,13 +66,25 @@ pnpm exec calcita make:component OrderTotals --module purchase-orders --yes
 5. **Ningún texto visible se escribe en el JSX.**
    - Va en el `*Texts.js` del módulo, en español e inglés, y se lee con `useToolkitTranslation('<namespace>')`.
    - Una llave de otro namespace se escribe `t('otro:llave')`.
-   - Los textos de las piezas de Calcita ya vienen; se cambian con `ToolkitProvider texts`.
+   - Los textos de las piezas de Calcita ya vienen; se cambian con `ToolkitProvider texts`, en su mismo namespace y con su
+     misma llave (`common.upload.invalidType`). En otro lugar nadie los lee y sigue saliendo el de fábrica.
+   - **Cómo se escribe:**
+     - una idea por texto: qué pasó y, si hace falta, qué hacer;
+     - sin tono de plática;
+     - sin explicar cómo funciona por dentro;
+     - sin nombres técnicos: la persona lee «PDF», no `application/pdf`.
+
+     «Tipo de archivo no válido.», no «Ese archivo no es de los que se pueden subir aquí: revise su extensión». Si un texto
+     que ya estaba no cumple esto, no copie su tono.
 6. **Los errores del servidor llegan como RFC 9457:**
    - en un formulario, `applyServerProblem` y `FormProblemAlert`: lo de cada campo sale en su campo y lo demás, arriba;
    - fuera de un formulario, `toastProblem` o `problemMessage`.
 7. **Formularios con formik + yup** (`/forms`) **o con react-hook-form** (`/react-hook-form`), el que use el proyecto: los
-   campos se llaman igual en los dos. El esquema de yup es una función (`buildXSchema()`), no una constante: yup toma sus
-   mensajes al armarlo, y armado al importar saldría en inglés.
+   campos se llaman igual en los dos.
+   - El esquema de yup es una función (`buildXSchema()`), no una constante: yup toma sus mensajes al armarlo, y armado al
+     importar saldría en inglés.
+   - El `<Form>` de formik y el `<form>` de react-hook-form llevan siempre `noValidate`. Sin él, el navegador valida primero,
+     saca su globo en su idioma («Please fill out this field») y el esquema no corre.
 8. **El dinero se maneja con `Money`** (`/money`): centavos enteros. Nunca se suma un `number` con decimales.
 9. **Las fechas viajan en texto:**
    - una fecha, `'2026-11-01'`;
@@ -178,10 +194,17 @@ En un proyecto de `calcita new`:
 
 ```bash
 pnpm lint          # variables que no existen, hooks fuera de orden
-pnpm check:texts   # cada t('llave') existe en los dos idiomas
+pnpm check:texts   # cada t('llave') existe en los dos idiomas, y qué textos no lee nadie
+pnpm check:pieces  # la pieza de Calcita donde quedó una de MUI suelta, y noValidate en cada formulario
 pnpm test          # las pruebas de pantalla (abren la app completa con el servidor de mentira)
 pnpm build
 ```
+
+En otro proyecto, las dos revisiones de Calcita se corren con `npx calcita check:texts` y `npx calcita check:pieces`; si el
+código no está en `src`, con `--source resources/js`.
+
+Lo que marque `check:pieces` se cambia. Solo si va así a propósito se anota en `calcita.json`, con su motivo: el aviso dice
+cómo.
 
 Luego se abre la pantalla con `pnpm dev` y se revisa la consola. En desarrollo, Calcita avisa ahí:
 - cuando una pieza recibe una opción que no conoce («MetricCard no conoce la opción «countNoun»»);

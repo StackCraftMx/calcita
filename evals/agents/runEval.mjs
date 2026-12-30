@@ -5,8 +5,8 @@
 //      «con guía» trae .claude/skills/calcita; «sin guía» no la trae y se le borra dist/agents al paquete instalado;
 //   2. Claude Code (claude -p) hace el encargo solo, sin preguntas, sin las instrucciones personales de quien lo corre
 //      (--setting-sources project,local) y con permiso solo para editar y para pnpm y comandos de lectura;
-//   3. se revisa el resultado: pnpm build, lint, check:texts y test; las piezas de Calcita que se esperan; los errores de
-//      MUI 9 que no avisan; y la pantalla en Chrome (sin avisos en consola y lo que pide el encargo).
+//   3. se revisa el resultado: pnpm build, lint, check:texts, check:pieces y test; las piezas de Calcita que se esperan; los
+//      errores de MUI 9 que no avisan; y la pantalla en Chrome (sin avisos en consola y lo que pide el encargo).
 // Al final escribe un resumen (resumen.md) con cada encargo y cada condición, y lo de cada corrida en su carpeta.
 //
 //   node evals/agents/runEval.mjs                                     todos los encargos, con y sin guía
@@ -147,7 +147,7 @@ function runAgent({projectFolder, prompt, transcriptFile}) {
 /** Lo que se revisa sin navegador: los comandos del proyecto, las piezas esperadas y los errores de MUI 9. */
 function staticChecks({projectFolder, task}) {
     const results = [];
-    for (const script of ['build', 'lint', 'check:texts', 'test']) {
+    for (const script of ['build', 'lint', 'check:texts', 'check:pieces', 'test']) {
         const {isOk, output} = runCommand('pnpm', ['run', script], {cwd: projectFolder});
         results.push([`pnpm ${script}`, isOk, isOk ? '' : output]);
     }
