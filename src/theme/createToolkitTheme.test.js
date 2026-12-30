@@ -438,6 +438,13 @@ test('los campos de un renglón de FormSection son cápsulas de fábrica, y la v
     assert.equal(fieldWellFromVariablesOf(createToolkitTheme({fields: {radius: '0.5rem'}})).borderRadius, '0.5rem');
 });
 
+test('un campo de varios renglones dentro de una FormSection es un recuadro de 12 px, no una cápsula estirada', () => {
+    const multilineRadiusOf = (theme) => fieldWellFromVariablesOf(theme)['&.MuiInputBase-multiline'].borderRadius;
+    assert.equal(multilineRadiusOf(createToolkitTheme({glass: true})), 'var(--calcita-field-radius, 12px)');
+    // las esquinas que pidió el proyecto mandan, igual que en los demás campos
+    assert.equal(multilineRadiusOf(createToolkitTheme({fields: {radius: 8}})), '8px');
+});
+
 test('fields.radius les llega a los campos sueltos en los tres estilos, igual que a los renglones de una FormSection', () => {
     const rootsOf = (theme) => {
         const rootOf = (name, ownerState = {}) => theme.components[name].styleOverrides.root({theme, ownerState});
