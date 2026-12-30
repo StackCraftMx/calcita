@@ -1,7 +1,11 @@
 // calcita check:texts — revisa los textos del proyecto sin abrir la app:
 //   1. que cada t('llave') escrita tal cual en el código exista en todos los idiomas (con su namespace: el de
 //      useToolkitTranslation('orders') del archivo, o el que trae la llave, 'common:actions.save');
-//   2. que cada idioma tenga las mismas llaves que los demás (lo que falta en inglés se pintaría en español… o como llave).
+//   2. que cada idioma tenga las mismas llaves que los demás (lo que falta en inglés se pintaría en español… o como llave);
+//   3. lo contrario: que cada texto del proyecto lo lea alguien, su código o Calcita (unreadTexts.js). Eso avisa y no falla,
+//      salvo que se le pida (--fail-unread). La llave que manda el servidor se anota en calcita.json, con su motivo, y no se avisa
+//      (con * al final, todas las que empiezan así):
+//      {"checkTexts": {"exceptions": [{"key": "orders:document_*", "reason": "El servidor manda la llave del documento."}]}}
 // Sin esto, una llave que no existe se descubre cuando alguien la ve en la pantalla («profile:tabs.documents»).
 //
 // Lo que NO revisa: las llaves armadas con una variable (t(`status.${value}`)) ni las que llevan defaultValue (son opcionales).
@@ -17,15 +21,16 @@
 //
 // Solo node, sin dependencias (el CLI corre antes de que el proyecto tenga nada instalado): function (regla de la casa).
 // Pruebas en checkTexts.test.js.
-import {readdir, readFile, stat} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import * as nodeModule from 'node:module';
-import {join, relative} from 'node:path';
+import {relative} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const SOURCE_EXTENSIONS = /\.(jsx?|tsx?)$/;
-const TEST_FILE = /\.test\.(jsx?|tsx?)$/;
+import {exceptionProblemsOf, readOptionalProjectConfig} from './projectConfig.js';
+import {filesOf, isAppCode, sourceFolderOf} from './sourceFiles.js';
+import {unreadTextsOf} from './unreadTexts.js';
+
 const TEXT_FILE = /(?:^|\/)(?:texts|[A-Za-z0-9]+Texts)\.js$/;
-const IGNORED_FOLDERS = new Set(['node_modules', 'dist', 'coverage', '.git']);
 // el namespace de un archivo: useToolkitTranslation('orders') o useToolkitTranslation(['orders', …])
 const NAMESPACE_CALL = /useToolkitTranslation\(\s*\[?\s*(['"])([\w-]+)\1/g;
 // una llave escrita tal cual: t('list.title') o t("common:actions.save"); con lo que sigue, para ver si trae defaultValue
@@ -56,22 +61,9 @@ function understandAlias() {
     isAliasRegistered = true;
 }
 
-/**
- * Los archivos de una carpeta y sus subcarpetas, sin node_modules ni dist.
- *
- * @param {string} folder
- * @returns {Promise<string[]>}
- */
-async function filesOf(folder) {
-    const entries = await readdir(folder, {withFileTypes: true}).catch(() => []);
-    const nested = await Promise.all(entries.map(async (entry) => {
-        const path = join(folder, entry.name);
-        if (entry.isDirectory()) {
-            return IGNORED_FOLDERS.has(entry.name) ? [] : filesOf(path);
-        }
-        return [path];
-    }));
-    return nested.flat();
+/** ¿Es un archivo de textos? (texts.js u ordersTexts.js) */
+function isTextFile(file) {
+    return TEXT_FILE.test(file.replaceAll('\\', '/'));
 }
 
 /**
@@ -133,6 +125,16 @@ function leafKeysOf(object, prefix = '') {
     });
 }
 
+/** Las llaves de los textos de un idioma, con su namespace: ['orders:list.title', …]. */
+function fullKeysOf(namespaces) {
+    return Object.entries(namespaces ?? {}).flatMap(([namespace, keys]) => leafKeysOf(keys).map((key) => `${namespace}:${key}`));
+}
+
+/** ¿La excepción es de esta llave? ('orders:document_*' es de todas las que empiezan así) */
+function isExceptionOf({key: exceptionKey = ''}, key) {
+    return exceptionKey.endsWith('*') ? key.startsWith(exceptionKey.slice(0, -1)) : key === exceptionKey;
+}
+
 /**
  * Los textos de Calcita (common, table, validation…), del dist/ del paquete que corre este CLI. Sin dist/ (el repo del paquete
  * sin construir), ninguno: las llaves de esos namespaces no se revisan.
@@ -157,16 +159,15 @@ async function packageTextsOf() {
  * @param {string} options.projectRoot la carpeta del proyecto
  * @param {string} [options.sourceFolder] dónde está el código (por omisión src; en Laravel, resources/js): `--source` del CLI
  * @param {Record<string, object>} [options.packageTexts] los textos de Calcita (por omisión, los de su dist/)
- * @returns {Promise<{problems: string[], checkedKeys: number, textFiles: string[], languages: string[], sourceFolder: string}>}
+ * @returns {Promise<{problems: string[], unreadTexts: Array<{key: string, file: string, packageKey: string|null}>, checkedKeys: number,
+ *     textFiles: string[], languages: string[], sourceFolder: string}>} unreadTexts: los del proyecto que nadie lee, con el archivo
+ *     donde están y, si Calcita tiene uno que se llama igual, el suyo
  */
 export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src', packageTexts}) {
-    // 'resources/js/' y 'resources/js' son la misma carpeta (el mensaje la dice sin la diagonal de más)
-    const sourceFolder = askedFolder.replace(/[\\/]+$/, '');
-    const sourceRoot = join(projectRoot, sourceFolder);
-    const nothingChecked = {checkedKeys: 0, textFiles: [], languages: [], sourceFolder};
-    const isFolder = await stat(sourceRoot).then((found) => found.isDirectory(), () => false);
-    if (!isFolder) {
-        return {...nothingChecked, problems: [`No existe la carpeta ${sourceFolder}/ en el proyecto: no hay código que revisar (si está en otra, --source resources/js)`]};
+    const {sourceFolder, sourceRoot, problem: folderProblem} = await sourceFolderOf(projectRoot, askedFolder);
+    const nothingChecked = {unreadTexts: [], checkedKeys: 0, textFiles: [], languages: [], sourceFolder};
+    if (folderProblem) {
+        return {...nothingChecked, problems: [folderProblem]};
     }
     const files = await filesOf(sourceRoot);
     const problems = [];
@@ -176,7 +177,8 @@ export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src'
     // 1. los textos del proyecto
     const projectTexts = {};
     const duplicates = [];
-    const textFiles = files.filter((file) => TEXT_FILE.test(file.replaceAll('\\', '/')));
+    const textFiles = files.filter(isTextFile);
+    const fileOfKey = new Map();
     const readTextFiles = [];
     const unreadTextFiles = [];
     const addedTexts = new Set();
@@ -198,6 +200,7 @@ export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src'
             exported.filter((fileTexts) => !addedTexts.has(fileTexts)).forEach((fileTexts) => {
                 addedTexts.add(fileTexts);
                 addTexts(projectTexts, fileTexts, duplicates, fileName);
+                Object.values(fileTexts).flatMap(fullKeysOf).forEach((key) => fileOfKey.set(key, fileName));
             });
         } catch (error) {
             unreadTextFiles.push(fileName);
@@ -234,10 +237,15 @@ export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src'
 
     // 3. cada t('llave') escrita tal cual
     const calcitaTexts = packageTexts ?? await packageTextsOf();
-    const textsOf = (language, namespace) => projectTexts[language]?.[namespace] ?? calcitaTexts[language]?.[namespace];
+    // en los del proyecto o en los de Calcita: un proyecto que cambia un texto de common sigue teniendo los demás de Calcita
+    const isTextIn = (language, namespace, key) => hasKey(projectTexts[language]?.[namespace], key) || hasKey(calcitaTexts[language]?.[namespace], key);
     let checkedKeys = 0;
-    for (const file of files.filter((path) => SOURCE_EXTENSIONS.test(path) && !TEST_FILE.test(path))) {
+    const codes = [];
+    for (const file of files.filter(isAppCode)) {
         const code = await readFile(file, 'utf8');
+        if (!isTextFile(file)) {
+            codes.push(code);
+        }
         const fileNamespaces = [...code.matchAll(NAMESPACE_CALL)].map((match) => match[2]);
         for (const match of code.matchAll(KEY_CALL)) {
             const [, , key, rest] = match;
@@ -254,7 +262,7 @@ export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src'
             }
             checkedKeys += 1;
             for (const language of languages.length > 0 ? languages : ['es']) {
-                const found = candidates.some((namespace) => hasKey(textsOf(language, namespace), plainKey));
+                const found = candidates.some((namespace) => isTextIn(language, namespace, plainKey));
                 if (!found) {
                     problems.push(`${place}  «${explicitNamespace ? key : `${candidates[0]}:${key}`}» no existe en ${language}`);
                 }
@@ -262,5 +270,16 @@ export async function checkTexts({projectRoot, sourceFolder: askedFolder = 'src'
         }
     }
 
-    return {problems, checkedKeys, textFiles: readTextFiles, languages, sourceFolder};
+    // 4. cada texto del proyecto, que lo lea alguien. Sin los textos de Calcita (su repo sin construir) no se sabe cuáles lee ella
+    const packageKeys = Object.values(calcitaTexts).flatMap(fullKeysOf);
+    const allUnreadTexts = packageKeys.length === 0 ? [] : unreadTextsOf({textKeys: [...fileOfKey.keys()], codes, packageKeys});
+    const config = await readOptionalProjectConfig(projectRoot);
+    const exceptions = config?.checkTexts?.exceptions ?? [];
+    const usedExceptions = new Set(exceptions.filter((exception) => allUnreadTexts.some(({key}) => isExceptionOf(exception, key))));
+    problems.push(...exceptionProblemsOf(exceptions, usedExceptions, ({key}) => `«${key}»`));
+    const unreadTexts = allUnreadTexts
+        .filter(({key}) => !exceptions.some((exception) => isExceptionOf(exception, key)))
+        .map((unread) => ({...unread, file: fileOfKey.get(unread.key)}));
+
+    return {problems, unreadTexts, checkedKeys, textFiles: readTextFiles, languages, sourceFolder};
 }

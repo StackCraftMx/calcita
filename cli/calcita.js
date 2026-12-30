@@ -14,6 +14,7 @@ import {argv, cwd, exit, stdin, stdout} from 'node:process';
 import {parseArgs} from 'node:util';
 
 import {askQuestions} from './askQuestions.js';
+import {checkPieces} from './checkPieces.js';
 import {checkTexts} from './checkTexts.js';
 import {AGENT_GUIDE_LANGUAGES, AGENT_GUIDE_PATH, makeAgentGuide} from './makeAgentGuide.js';
 import {makeComponent} from './makeComponent.js';
@@ -22,6 +23,7 @@ import {makeModule} from './makeModule.js';
 import {makePage} from './makePage.js';
 import {namesOf} from './names.js';
 import {newProject} from './newProject.js';
+import {PROJECT_CONFIG_FILE} from './projectConfig.js';
 import {QUESTIONS, answersFromFlags, checkedAnswers, defaultAnswersOf} from './projectAnswers.js';
 import {screenLabelsOf} from './screenLabels.js';
 import {CliError} from './templateFiles.js';
@@ -37,9 +39,13 @@ const HELP = `Calcita: proyectos y esqueletos con la forma de los ejemplos.
        --module <módulo>                     … o solo de un módulo
   calcita make:agent-guide [es|en]           la guía de Calcita para Claude Code en .claude/skills/calcita (el proyecto
                                              nuevo ya la trae; esto es para uno que ya existe, también uno de Laravel)
-  calcita check:texts                        revisa que cada t('llave') exista en todos los idiomas, y que los idiomas tengan
-                                             las mismas llaves (lo que si no se descubre en la pantalla)
-       --source <carpeta>                    … con el código en otra carpeta (por omisión src; en Laravel, resources/js)
+  calcita check:texts                        revisa que cada t('llave') exista en todos los idiomas, que los idiomas tengan
+                                             las mismas llaves (lo que si no se descubre en la pantalla) y avisa de los
+                                             textos que nadie lee
+       --fail-unread                         … y si hay alguno que nadie lee, falla
+  calcita check:pieces                       revisa que se use la pieza de Calcita donde hay una de MUI suelta (una lista, una
+                                             confirmación, un estatus) y que los formularios lleven noValidate
+       --source <carpeta>                    … los dos, con el código en otra carpeta (por omisión src; en Laravel, resources/js)
 
 Opciones:
   -y, --yes                 sin preguntas: lo recomendado, más lo que diga cada opción
@@ -59,6 +65,7 @@ const {values: options, positionals} = parseArgs({
         'help': {type: 'boolean', short: 'h'},
         'module': {type: 'string'},
         'source': {type: 'string'},
+        'fail-unread': {type: 'boolean'},
         'label-es': {type: 'string'},
         'label-en': {type: 'string'},
         ...ANSWER_OPTIONS,
@@ -143,15 +150,40 @@ async function runMakeAgentGuide(language = AGENT_GUIDE_LANGUAGES[0]) {
     stdout.write('\nListo: Claude Code la lee sola en este proyecto. Apunta a la guía que viaja en node_modules/@stackcraftmx/calcita/dist/agents/.\n');
 }
 
+/** Imprime los problemas de una revisión, uno por renglón. */
+function printProblems(problems) {
+    stdout.write(`\n${problems.map((problem) => `  ✗ ${problem}`).join('\n')}\n`);
+}
+
 async function runCheckTexts() {
-    const {problems, checkedKeys, textFiles, languages, sourceFolder} = await checkTexts({projectRoot: cwd(), sourceFolder: options.source});
+    const {problems, unreadTexts, checkedKeys, textFiles, languages, sourceFolder} = await checkTexts({projectRoot: cwd(), sourceFolder: options.source});
     stdout.write(`Revisé ${checkedKeys} llaves escritas en el código de ${sourceFolder}/ contra ${textFiles.length} archivos de textos (${languages.join(', ') || 'sin idiomas'}).\n`);
+    if (unreadTexts.length > 0) {
+        stdout.write(`\nTextos que no lee el código ni Calcita: ${unreadTexts.length}. Sobran o están en otro lugar.\n`);
+        stdout.write(`${unreadTexts.map(({key, file, packageKey}) => `  ! ${key} (${file})${packageKey ? `: Calcita lee «${packageKey}»` : ''}`).join('\n')}\n`);
+        stdout.write(`\nSi la llave la manda el servidor, se anota en ${PROJECT_CONFIG_FILE} con su motivo (con * al final, todas las que empiezan así):\n  {"checkTexts": {"exceptions": [{"key": "orders:document_*", "reason": "…"}]}}\n`);
+    }
+    if (problems.length > 0) {
+        printProblems(problems);
+        throw new CliError(`${problems.length} problema(s) con los textos.`);
+    }
+    if (unreadTexts.length === 0) {
+        stdout.write('Todo en su lugar.\n');
+    } else if (options['fail-unread']) {
+        throw new CliError(`${unreadTexts.length} texto(s) sin leer.`);
+    }
+}
+
+async function runCheckPieces() {
+    const {problems, checkedFiles, exceptions, sourceFolder} = await checkPieces({projectRoot: cwd(), sourceFolder: options.source});
+    stdout.write(`Revisé las piezas de ${checkedFiles} archivos de ${sourceFolder}/${exceptions > 0 ? ` (excepciones anotadas: ${exceptions})` : ''}.\n`);
     if (problems.length === 0) {
         stdout.write('Todo en su lugar.\n');
         return;
     }
-    stdout.write(`\n${problems.map((problem) => `  ✗ ${problem}`).join('\n')}\n`);
-    throw new CliError(`${problems.length} problema(s) con los textos.`);
+    printProblems(problems);
+    stdout.write(`\nLa que va así a propósito se anota en ${PROJECT_CONFIG_FILE}, con su motivo:\n  {"checkPieces": {"exceptions": [{"file": "…", "piece": "Chip", "reason": "…"}]}}\n`);
+    throw new CliError(`${problems.length} pieza(s) por revisar.`);
 }
 
 const COMMANDS = Object.freeze({
@@ -163,6 +195,7 @@ const COMMANDS = Object.freeze({
     'make:component': runMakeComponent,
     'make:agent-guide': runMakeAgentGuide,
     'check:texts': runCheckTexts,
+    'check:pieces': runCheckPieces,
 });
 
 try {

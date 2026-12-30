@@ -41,6 +41,12 @@ test('todo en su lugar: sin problemas, y cuenta las llaves revisadas', async () 
     assert.equal(result.checkedKeys, 3);
 });
 
+test('un proyecto que cambia un texto de Calcita sigue teniendo los demás de ese namespace', async () => {
+    const texts = {common: {upload: {invalidType: 'No es PDF.'}}, orders: {title: 'Pedidos'}};
+    const projectRoot = await projectWith({ordersTexts: {es: texts, en: texts}, pageCode: "t('common:actions.save'); t('common:upload.invalidType'); t('orders:title');\n"});
+    assert.deepEqual((await checkTexts({projectRoot, packageTexts: PACKAGE_TEXTS})).problems, []);
+});
+
 test('una llave que no existe se dice con su archivo, su renglón y su idioma; con defaultValue no', async () => {
     const projectRoot = await projectWith({
         ordersTexts: {es: {orders: {title: 'Pedidos'}}, en: {orders: {title: 'Orders'}}},
@@ -58,6 +64,36 @@ test('lo que está en un idioma y falta en otro se dice', async () => {
     });
     const {problems} = await checkTexts({projectRoot, packageTexts: PACKAGE_TEXTS});
     assert.deepEqual(problems, ['«orders:empty» está en es y falta en en']);
+});
+
+test('un texto que nadie lee se avisa aparte, con su archivo, y no cuenta como problema', async () => {
+    const texts = {orders: {title: 'Pedidos', old: 'Viejo'}, upload: {save: 'Guardar'}, common: {actions: {save: 'Guardar'}}};
+    const projectRoot = await projectWith({
+        ordersTexts: {es: {...texts, orders: {...texts.orders, actions: {save: 'Guardar'}}}, en: {...texts, orders: {...texts.orders, actions: {save: 'Save'}}}},
+        pageCode: "const {t} = useToolkitTranslation('orders');\nt('title');\n",
+    });
+    const {problems, unreadTexts} = await checkTexts({projectRoot, packageTexts: PACKAGE_TEXTS});
+    assert.deepEqual(problems, []);
+    const file = 'src/modules/orders/ordersTexts.js';
+    // common:actions.save cambia el de Calcita: ese sí se lee
+    assert.deepEqual(unreadTexts, [
+        {key: 'orders:old', packageKey: null, file},
+        {key: 'orders:actions.save', packageKey: 'common:actions.save', file},
+        {key: 'upload:save', packageKey: null, file},
+    ]);
+});
+
+test('la llave que manda el servidor se anota con su motivo y no se avisa; una excepción de más se dice', async () => {
+    const texts = {orders: {title: 'Pedidos', document_1: 'Acta', document_2: 'Poder', old: 'Viejo'}};
+    const projectRoot = await projectWith({ordersTexts: {es: texts, en: texts}, pageCode: "const {t} = useToolkitTranslation('orders');\nt('title');\n"});
+    const exceptions = [{key: 'orders:document_*', reason: 'La manda el servidor.'}, {key: 'orders:title', reason: 'Se usaba.'}, {key: 'orders:old'}];
+    await writeFile(join(projectRoot, 'calcita.json'), JSON.stringify({checkTexts: {exceptions}}));
+    const {problems, unreadTexts} = await checkTexts({projectRoot, packageTexts: PACKAGE_TEXTS});
+    assert.deepEqual(unreadTexts, []);
+    assert.deepEqual(problems, [
+        'calcita.json: la excepción de «orders:title» ya no hace falta: quítela',
+        'calcita.json: la excepción de «orders:old» no dice su motivo (reason)',
+    ]);
 });
 
 test('el archivo que junta los textos (con el glob de Vite) se salta: no es un archivo de textos', async () => {
